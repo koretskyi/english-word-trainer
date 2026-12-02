@@ -5889,3 +5889,102 @@ button:disabled {
 .audition-panel .answer-result-card.is-correct .feedback-fireworks {
   pointer-events: none;
 }
+
+
+/* Standalone grammar practice */
+.grammar-panel {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.grammar-progress-track {
+  width: 100%;
+  height: 7px;
+  margin: 14px 0 28px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9edf5;
+}
+.grammar-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 180ms ease;
+}
+.grammar-question {
+  margin: 12px 0 24px;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.35;
+}
+.grammar-options {
+  display: grid;
+  gap: 10px;
+}
+.grammar-option {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 15px;
+  color: #263247;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.grammar-option:hover {
+  border-color: #9aaeea;
+}
+.grammar-option.selected {
+  border-color: var(--primary);
+  background: #f0f4ff;
+  box-shadow: 0 0 0 1px var(--primary) inset;
+}
+.grammar-option-letter {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: #52617b;
+  background: #eef1f7;
+  border-radius: 9px;
+  font-weight: 700;
+}
+.grammar-option.selected .grammar-option-letter {
+  color: #fff;
+  background: var(--primary);
+}
+.grammar-submit {
+  margin-top: 22px;
+}
+.grammar-test-footnote,
+.grammar-result-caption {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.grammar-result-score {
+  margin-top: 20px;
+  font-size: 48px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--primary);
+}
+.grammar-topic-results {
+  display: grid;
+  gap: 0;
+  margin: 26px 0;
+  border-top: 1px solid var(--border);
+}
+.grammar-topic-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.grammar-topic-result strong {
+  white-space: nowrap;
+}
