@@ -670,10 +670,10 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
                 <span className="voice-button-label">{voiceModeActive ? "Выйти из режима" : "Ответить голосом"}</span>
               </button>
-              <button className={`button audition-replay-button${replayPending ? " is-pending" : ""}${replayPlaying ? " is-playing" : ""}`} type="button" onClick={playSentenceAndListen} disabled={result === "correct"} aria-pressed={replayPlaying}>
+              <button className={`button audition-replay-button${replayPending ? " is-pending" : ""}${replayPlaying ? " is-playing" : ""}`} style={{ backgroundColor: replayPending || replayPlaying ? "#e9eeff" : "#3157d5", borderColor: replayPending || replayPlaying ? "#dce6ff" : "#3157d5", color: "#3157d5" === (replayPending || replayPlaying ? "#3157d5" : "") ? "#3157d5" : (replayPending || replayPlaying ? "#3157d5" : "#ffffff") }} type="button" onClick={playSentenceAndListen} disabled={result === "correct"} aria-pressed={replayPlaying}>
                 {replayPlaying ? "Воспроизводится…" : replayPending ? "Подготовка звука…" : "Прослушать ещё раз"}
               </button>
-              <button className="button button-secondary button-dont-know" type="button" onClick={handleDontKnow}
+              <button className="button button-secondary button-dont-know" style={{ backgroundColor: "#fde8ee", borderColor: "#f0b8c7", color: "#963f59" }} type="button" onClick={handleDontKnow}
                 disabled={dontKnowCountdown !== null}>
                 Подсказка
               </button>
