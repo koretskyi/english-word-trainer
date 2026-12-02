@@ -7043,9 +7043,19 @@ button:disabled {
 
 /* Vocabulary prompt sits at the top; give its illustration more room. */
 .grammar-question-study-card .grammar-vocabulary-prompt-eyebrow {
-  order: -1;
-  align-self: flex-start;
-  margin: 0 0 2px;
+  align-self: center;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 11px 16px;
+  border: 1px solid #b9e8ff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e7f6ff 0%, #d8efff 100%);
+  color: #12618f;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(32, 130, 190, 0.12);
 }
 .grammar-question-study-card .study-card-image-slot {
   flex-basis: 290px;
