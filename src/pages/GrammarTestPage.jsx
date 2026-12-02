@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createVocabularyQuestions } from "./VocabularyTestPage.jsx";
 
 function normalizeWord(part) {
   return part.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9'-]+$/gi, "");
@@ -200,45 +201,79 @@ const QUESTIONS = [
   }
 ];
 
-const TOPICS = ["Present Simple", "Present Continuous", "Present Perfect", "Present Perfect Continuous", "Passive Voice"];
+const TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
-export default function GrammarTestPage() {
+function createFullTestQuestions() {
+  const vocabulary = createVocabularyQuestions().map((item) => ({
+    type: "vocabulary",
+    level: "B1",
+    word: item.word,
+    prompt: `What does “${item.word}” mean?`,
+    options: item.options,
+    correct: item.options.indexOf(item.meaning),
+    note: item.meaning,
+  }));
+  return [...QUESTIONS, ...vocabulary];
+}
+
+export default function GrammarTestPage({ includeAllSections = false }) {
+  const [questions, setQuestions] = useState(() => includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
-  const [startedAt, setStartedAt] = useState(() => Date.now());
-  const [finalTime, setFinalTime] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState(15 * 60);
+  const question = questions[index];
+  const progress = Math.round((answers.length / questions.length) * 100);
+  const correctCount = answers.filter((answer) => answer.correct).length;
 
-  function formatTime(totalSeconds) {
+  useEffect(() => {
+    if (!includeAllSections || finished) return undefined;
+    const timer = window.setInterval(() => {
+      setRemainingSeconds((current) => {
+        if (current <= 1) {
+          window.clearInterval(timer);
+          setFinished(true);
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [includeAllSections, finished]);
+
+  function formatCountdown(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
     const seconds = (totalSeconds % 60).toString().padStart(2, "0");
     return minutes + ":" + seconds;
   }
 
-  const question = QUESTIONS[index];
-  const progress = Math.round((answers.length / QUESTIONS.length) * 100);
-
   function answerQuestion(optionIndex) {
     const nextAnswers = [...answers, { correct: optionIndex === question.correct, selected: optionIndex, correctOption: question.correct, questionIndex: index }];
     setAnswers(nextAnswers);
-    if (index === QUESTIONS.length - 1) {
-      setFinalTime(Math.floor((Date.now() - startedAt) / 1000));
-      setFinished(true);
-    }
+    if (index === questions.length - 1) setFinished(true);
     else setIndex((value) => value + 1);
   }
-  function restart() { setIndex(0); setAnswers([]); setFinished(false); setStartedAt(Date.now()); setFinalTime(0); }
+
+  function restart() {
+    setQuestions(includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
+    setIndex(0);
+    setAnswers([]);
+    setFinished(false);
+    setRemainingSeconds(15 * 60);
+  }
 
   if (finished) {
     return (
       <section className="panel study-panel grammar-panel">
         <div className="card-topline">
-          <span>Грамматика</span>
+          <span>{includeAllSections ? "Итоговый тест" : "Грамматика"}</span>
           <span className="level-badge">Завершено</span>
         </div>
         <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
-          <strong className="known-result-message">✓ Все задания выполнены</strong>
+          <strong className="known-result-message">✓ {includeAllSections ? "Тест завершён" : "Все упражнения выполнены"}</strong>
+          {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {answers.length}</span>}
         </div>
+        <button type="button" className="button button-primary grammar-submit" onClick={restart}>Пройти ещё раз</button>
       </section>
     );
   }
@@ -246,8 +281,11 @@ export default function GrammarTestPage() {
   return (
     <section className="panel study-panel grammar-panel">
       <div className="card-topline">
-        <span>Вопрос {index + 1} из {QUESTIONS.length}</span>
-        <span className="level-badge">{question.type === "reading" ? question.level + " · Чтение" : question.topic}</span>
+        <span>Вопрос {index + 1} из {questions.length}</span>
+        <div className="grammar-test-meta">
+          <span className="level-badge">{question.type === "reading" ? question.level + " · Чтение" : question.type === "vocabulary" ? "B1 · Слово" : question.topic}</span>
+          {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
+        </div>
       </div>
       <div className="progress-track" aria-label={"Прогресс теста: " + progress + "%"}>
         <div className="progress-fill" style={{ width: progress + "%" }} />
@@ -259,6 +297,11 @@ export default function GrammarTestPage() {
           {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
           <h2 className="grammar-question">{question.prompt}</h2>
         </>
+      ) : question.type === "vocabulary" ? (
+        <>
+          <p className="eyebrow">КАРТОЧКА СЛОВА · ВЫБЕРИ ЗНАЧЕНИЕ</p>
+          <div className="grammar-vocabulary-card"><span>ENGLISH WORD</span><strong>{question.word}</strong></div>
+        </>
       ) : (
         <>
           <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
@@ -269,11 +312,11 @@ export default function GrammarTestPage() {
         {question.options.map((option, optionIndex) => (
           <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
             <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-            <span>{question.type === "reading" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
+            <span>{question.type === "reading" || question.type === "vocabulary" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
           </button>
         ))}
       </div>
-      <p className="grammar-test-footnote">После ответа откроется следующий вопрос. Результат не влияет на прогресс в разделе «Слова».</p>
+      {includeAllSections && <p className="grammar-test-footnote">В тест входят времена, чтение и 20 карточек слов. На выполнение — 15 минут.</p>}
     </section>
   );
 }
