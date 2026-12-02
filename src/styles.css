@@ -7082,3 +7082,43 @@ button:disabled {
     max-height: 200px;
   }
 }
+
+
+/* Make the listening action stand out as a clear, tappable control. */
+.grammar-question-study-card .grammar-listening-player {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 18px 0 22px;
+  padding: 20px 16px;
+  gap: 10px;
+  border: 1px solid #c8d8ee;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #f0f5ff 0%, #e7effb 100%);
+}
+.grammar-question-study-card .grammar-listening-play {
+  min-width: 230px;
+  min-height: 52px;
+  padding: 13px 24px;
+  border: 1px solid #315fa8;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3978cf 0%, #2856a2 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 5px 13px rgba(39, 83, 151, .24);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.grammar-question-study-card .grammar-listening-play:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 7px 17px rgba(39, 83, 151, .3);
+}
+.grammar-question-study-card .grammar-listening-play:focus-visible {
+  outline: 3px solid rgba(57, 120, 207, .28);
+  outline-offset: 3px;
+}
+.grammar-question-study-card .grammar-listening-player p {
+  color: #536985;
+  font-size: 13px;
+  line-height: 1.4;
+}
