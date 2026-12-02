@@ -383,6 +383,12 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
       },
       onError: (message) => {
         if (attemptId !== voiceAttemptIdRef.current) return;
+        if (/доступ к микрофону/i.test(message || "")) {
+          // Permission errors will not resolve by retrying; stop the voice loop.
+          stopContinuousVoiceMode();
+          setSpeechError(message);
+          return;
+        }
         scheduleVoiceRetry(message || "Не удалось записать звук. Повторная попытка…");
       },
       onNoSpeech: () => {
