@@ -1,3 +1,5 @@
+import GrammarTestPage from "./GrammarTestPage.jsx";
+
 const GRAMMAR_TOPICS = [
   { title: "Present Simple", description: "Привычки, регулярные действия, факты и расписания.", formula: "I / you / we / they + verb · he / she / it + verb-s", examples: ["She usually goes to work by bus.", "The train leaves at 8:15."], tip: "В вопросах и отрицаниях используй do/does; после does основной глагол — без -s." },
   { title: "Present Continuous", description: "Действие происходит сейчас или в текущий временный период.", formula: "am / is / are + verb-ing", examples: ["They are discussing a new project now.", "I'm staying with a friend this week."], tip: "Не путай временную ситуацию с постоянной привычкой в Present Simple." },
@@ -26,6 +28,14 @@ export default function GrammarPage() {
           </article>
         ))}
       </div>
+      <section className="grammar-practice-section">
+        <div className="panel grammar-intro-panel grammar-practice-intro">
+          <p className="eyebrow">ПРАКТИКА</p>
+          <h2>Проверь, как усвоил материал</h2>
+          <p className="grammar-intro-copy">10 заданий по пяти грамматическим темам и 5 заданий на понимание английского текста. После каждого ответа переходи к следующему вопросу, а в конце увидишь результат по каждой теме.</p>
+        </div>
+        <GrammarTestPage />
+      </section>
     </section>
   );
 }
