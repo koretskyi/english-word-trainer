@@ -62,11 +62,6 @@ const THEORY = [
 function TheoryView() {
   return (
     <>
-      <section className="panel grammar-intro-panel">
-        <p className="eyebrow">ТЕОРИЯ · 5 ТЕМ</p>
-        <h2>Времена и пассивный залог</h2>
-        <p className="grammar-intro-copy">Краткие правила, формулы и примеры. Разбирай тему, а затем переходи к упражнениям во вкладке «Практика».</p>
-      </section>
       <div className="grammar-learning-grid">
         {THEORY.map((topic, index) => (
           <article className="panel grammar-topic-card" key={topic.title}>
