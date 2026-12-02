@@ -4,6 +4,7 @@ import CorrectFeedback from "./components/CorrectFeedback.jsx";
 import AuditionPage from "./pages/AuditionPage.jsx";
 import VideoPage from "./pages/VideoPage.jsx";
 import GrammarPage from "./pages/GrammarPage.jsx";
+import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -2071,10 +2072,9 @@ export default function App() {
             </button>
             <button
               type="button"
-              className={page === "grammar" && grammarSection === "theory" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
+              className={page === "grammar" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
               onClick={() => {
                 setPage("grammar");
-                setGrammarSection("theory");
                 setShowStats(false);
               }}
             >
@@ -2083,10 +2083,9 @@ export default function App() {
             </button>
             <button
               type="button"
-              className={page === "grammar" && grammarSection === "practice" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
+              className={page === "test" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
               onClick={() => {
-                setPage("grammar");
-                setGrammarSection("practice");
+                setPage("test");
                 setShowStats(false);
               }}
             >
@@ -2181,7 +2180,9 @@ export default function App() {
             wordLearningData={learningData.words}
           />
         ) : page === "grammar" ? (
-          <GrammarPage activeSection={grammarSection} onSectionChange={setGrammarSection} />
+          <GrammarPage />
+        ) : page === "test" ? (
+          <GrammarTestPage includeAllSections />
         ) : page === "video" ? (
           <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} />
         ) : (
