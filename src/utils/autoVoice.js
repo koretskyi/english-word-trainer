@@ -23,6 +23,13 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
     if (audioContext && audioContext.state !== "closed") audioContext.close().catch(() => {});
   };
 
+  const finish = () => {
+    if (cancelled || !recorder || recorder.state === "inactive") return;
+    stopped = true;
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    recorder.stop();
+  };
+
   const start = async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -176,5 +183,5 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
     }
   };
 
-  return { start, stop };
+  return { start, stop, finish };
 }
