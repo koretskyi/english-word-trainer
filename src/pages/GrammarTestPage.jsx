@@ -18,6 +18,18 @@ function renderComparedSentence(sentence, sharedWords) {
 
 
 const VOCABULARY_BANK = [
+  { level: "A1", word: "borrow", russian: "брать взаймы", options: ["borrow", "lend", "bring", "take"], query: "person borrowing a book from a library" },
+  { level: "A1", word: "quiet", russian: "тихий / спокойный", options: ["quiet", "quite", "quick", "quite"], query: "quiet peaceful reading room in a library" },
+  { level: "A1", word: "thirsty", russian: "испытывающий жажду", options: ["thirsty", "hungry", "tired", "sleepy"], query: "person drinking a glass of water after a walk" },
+  { level: "A1", word: "cheap", russian: "дешёвый", options: ["cheap", "cheerful", "clean", "cheer"], query: "low price tag on an everyday product" },
+  { level: "A1", word: "early", russian: "рано / ранний", options: ["early", "easily", "nearly", "always"], query: "sunrise over a town early in the morning" },
+
+  { level: "A2", word: "crowded", russian: "переполненный / многолюдный", options: ["crowded", "empty", "busy", "narrow"], query: "crowded public bus during rush hour" },
+  { level: "A2", word: "improve", russian: "улучшать", options: ["improve", "increase", "develop", "repair"], query: "student improving skills while studying" },
+  { level: "A2", word: "instead", russian: "вместо этого", options: ["instead", "rather", "although", "unless"], query: "person choosing tea instead of coffee" },
+  { level: "A2", word: "appointment", russian: "встреча / запись на приём", options: ["appointment", "application", "opportunity", "agreement"], query: "calendar showing a scheduled doctor appointment" },
+  { level: "A2", word: "complain", russian: "жаловаться", options: ["complain", "explain", "contain", "compare"], query: "customer politely making a complaint at a service desk" },
+
   { level: "B1", word: "avoid", russian: "избегать", options: ["avoid", "prevent", "deny", "escape"], query: "person avoiding an obstacle on a path" },
   { level: "B1", word: "require", russian: "требовать / нуждаться", options: ["require", "request", "provide", "allow"], query: "workplace checklist of required documents" },
   { level: "B1", word: "maintain", russian: "поддерживать / сохранять", options: ["maintain", "remain", "repair", "obtain"], query: "mechanic maintaining a machine" },
@@ -52,12 +64,11 @@ function shuffleQuestions(items) {
 }
 
 function createVocabularyQuestions() {
-  const selected = [
-    ...shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === "B1")).slice(0, 5),
-    ...shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === "B2")).slice(0, 8),
-    ...shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === "C1")).slice(0, 7)
-  ];
-  return shuffleQuestions(selected).map((item) => {
+  const levelCounts = { A1: 5, A2: 5, B1: 5, B2: 8, C1: 7 };
+  const selected = Object.entries(levelCounts).flatMap(([level, count]) =>
+    shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === level)).slice(0, count)
+  );
+  return selected.map((item) => {
     const options = shuffleQuestions(item.options);
     return { ...item, options, correct: options.indexOf(item.word) };
   });
@@ -456,7 +467,6 @@ export default function GrammarTestPage({ includeAllSections = false }) {
               <VocabularyQuestionImage question={question} />
             </div>
             <h2 className="russian-sentence">{question.russian}</h2>
-            <span className="grammar-vocabulary-level">{question.level}</span>
             <div className="grammar-options grammar-vocabulary-options">
               {question.options.map((option, optionIndex) => (
                 <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
