@@ -451,6 +451,7 @@ const WordImage = ({ sentence, onReady }) => {
   const word = sentence?.word;
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     if (!word) {
@@ -462,6 +463,7 @@ const WordImage = ({ sentence, onReady }) => {
 
     const controller = new AbortController();
     setImage(null);
+    setImageLoaded(false);
     setStatus("loading");
 
     async function loadWordImage() {
@@ -520,9 +522,9 @@ const WordImage = ({ sentence, onReady }) => {
   }
 
   return (
-    <figure className="word-image-card">
-      <img src={image.src} alt={`Иллюстрация: ${word}`} loading="eager"
-        onLoad={() => onReady?.()}
+    <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}>
+      <img src={image.src} alt={`Иллюстрация: ${word}`} loading="eager" decoding="async"
+        onLoad={() => { setImageLoaded(true); onReady?.(); }}
         onError={() => { setImage(null); setStatus("error"); onReady?.(); }} />
     </figure>
   );
