@@ -6937,19 +6937,31 @@ button:disabled {
   color: #263247;
 }
 .grammar-vocabulary-level-result > strong {
+  min-width: 0;
   justify-self: start;
   text-align: left;
 }
 .grammar-vocabulary-level-result > span:nth-child(2) {
+  min-width: 42px;
   justify-self: center;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .grammar-vocabulary-level-result > span:last-child {
+  min-width: 0;
   justify-self: end;
   text-align: right;
   font-size: 12px;
   font-weight: 700;
+}
+.grammar-final-results .grammar-vocabulary-level-result {
+  grid-template-columns: minmax(0, 1.45fr) 64px minmax(100px, 1fr);
+}
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(2) {
+  justify-self: center;
+}
+.grammar-final-results .grammar-vocabulary-level-result > span:last-child {
+  min-width: 100px;
 }
 .grammar-vocabulary-level-result .is-passed { color: #527f24; }
 .grammar-vocabulary-level-result .is-not-passed { color: #788394; }
