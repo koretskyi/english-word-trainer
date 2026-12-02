@@ -6386,3 +6386,65 @@ button:disabled {
   background: #3157a5;
   border-color: #3157a5;
 }
+
+
+/* Combined 15-minute assessment */
+.grammar-test-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.grammar-countdown {
+  min-width: 66px;
+  padding: 7px 10px;
+  border: 1px solid #b8c9e5;
+  border-radius: 10px;
+  background: #edf3fc;
+  color: #294b7b;
+  font-size: 15px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.grammar-countdown.is-warning {
+  color: #a33c35;
+  border-color: #e8aaa5;
+  background: #fff0ee;
+}
+.grammar-vocabulary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 138px;
+  margin: 18px 0;
+  padding: 24px;
+  border: 1px solid #c9d9ef;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f5f8fd, #eaf1fb);
+  text-align: center;
+}
+.grammar-vocabulary-card span {
+  color: #6d7f98;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+.grammar-vocabulary-card strong {
+  color: #244878;
+  font-size: clamp(28px, 5vw, 38px);
+  line-height: 1.15;
+}
+.grammar-test-score {
+  display: block;
+  margin-top: 8px;
+  color: #42613a;
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .grammar-test-meta { gap: 6px; }
+  .grammar-countdown { min-width: 60px; padding: 6px 8px; font-size: 14px; }
+}
