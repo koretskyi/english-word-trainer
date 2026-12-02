@@ -1755,6 +1755,7 @@ export default function App() {
   const [completedVideoIds, setCompletedVideoIds] = useState(loadCompletedVideoIds);
   const [page, setPage] = useState("study");
   const [showStats, setShowStats] = useState(false);
+  const [grammarSection, setGrammarSection] = useState("theory");
   const [storageWarning, setStorageWarning] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("A1");
   const [statsLevel, setStatsLevel] = useState("A1");
@@ -2081,6 +2082,18 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={page === "grammar" && grammarSection === "practice" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
+              onClick={() => {
+                setPage("grammar");
+                setGrammarSection("practice");
+                setShowStats(false);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
+              <span>Тест</span>
+            </button>
+            <button
+              type="button"
               className={page === "video" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
               onClick={() => {
                 setPage("video");
@@ -2167,7 +2180,7 @@ export default function App() {
             wordLearningData={learningData.words}
           />
         ) : page === "grammar" ? (
-          <GrammarPage />
+          <GrammarPage activeSection={grammarSection} onSectionChange={setGrammarSection} />
         ) : page === "video" ? (
           <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} />
         ) : (
