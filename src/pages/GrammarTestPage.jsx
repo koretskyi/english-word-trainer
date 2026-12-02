@@ -270,7 +270,7 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         </div>
         <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
           <strong className="known-result-message">✓ {includeAllSections ? "Тест завершён" : "Все упражнения выполнены"}</strong>
-          {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {answers.length}</span>}
+          {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {questions.length}</span>}
         </div>
         <button type="button" className="button button-primary grammar-submit" onClick={restart}>Пройти ещё раз</button>
       </section>
