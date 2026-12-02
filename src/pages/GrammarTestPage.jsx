@@ -570,6 +570,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   return (
     <section className="panel study-panel grammar-panel">
       <div className="grammar-vocabulary-study-card grammar-question-study-card">
+
         <div className="card-topline grammar-vocabulary-card-topline">
           <span>Вопрос {index + 1} из {questions.length}</span>
           <div className="grammar-test-meta">
