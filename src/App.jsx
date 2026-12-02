@@ -1756,7 +1756,6 @@ export default function App() {
   const [completedVideoIds, setCompletedVideoIds] = useState(loadCompletedVideoIds);
   const [page, setPage] = useState("study");
   const [showStats, setShowStats] = useState(false);
-  const [grammarSection, setGrammarSection] = useState("theory");
   const [storageWarning, setStorageWarning] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("A1");
   const [statsLevel, setStatsLevel] = useState("A1");
