@@ -6925,7 +6925,7 @@ button:disabled {
 }
 .grammar-vocabulary-level-result {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 64px 72px minmax(110px, 1fr);
   align-items: center;
   gap: 12px;
   padding: 11px 14px;
@@ -6934,7 +6934,12 @@ button:disabled {
   background: #fff;
   color: #263247;
 }
+.grammar-vocabulary-level-result > span:nth-child(2) {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
 .grammar-vocabulary-level-result > span:last-child {
+  justify-self: start;
   font-size: 12px;
   font-weight: 700;
 }
