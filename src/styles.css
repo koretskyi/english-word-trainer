@@ -6841,16 +6841,21 @@ button:disabled {
 .grammar-vocabulary-study-card .grammar-option {
   min-height: 54px;
   padding: 11px 14px;
-  border: 1px solid #dce7d0;
+  border: 1px solid #b9c9df;
   border-radius: 13px;
-  background: #fff;
+  background: #edf3fc;
   color: #263247;
   text-align: left;
+  box-shadow: 0 1px 3px rgba(37, 63, 100, .06);
 }
 .grammar-vocabulary-study-card .grammar-option:hover {
-  border-color: #a8cf70;
-  background: #f4faeb;
-  box-shadow: 0 2px 8px rgba(105, 151, 49, .10);
+  border-color: #7899c4;
+  background: #e2ebf8;
+  box-shadow: 0 2px 8px rgba(49, 87, 145, .12);
+}
+.grammar-vocabulary-study-card .grammar-option:focus-visible {
+  outline: 3px solid rgba(49, 87, 165, .22);
+  outline-offset: 2px;
 }
 .grammar-vocabulary-study-card .grammar-option-letter {
   color: #36577f;
