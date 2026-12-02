@@ -430,6 +430,8 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
     setSentenceVoiceAnswers((current) => ({ ...current, [sentenceIndex]: "" }));
     setVoiceError("");
     const capture = startAutoVoiceCapture({
+      expectedWord: sentence.text,
+      transcriptionMode: "sentence",
       onStatus: setVoiceStatus,
       onError: (message) => { setVoiceError(message); setRecordingSentenceIndex(null); },
       onText: (recognizedText) => {
