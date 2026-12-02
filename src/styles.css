@@ -6097,3 +6097,33 @@ button:disabled {
     order: 3;
   }
 }
+
+
+/* Grammar section switcher: theory and practice */
+.grammar-section-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 20px;
+}
+.grammar-section-tab {
+  min-width: 150px;
+  padding: 11px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text-color, #263247);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.grammar-section-tab.active {
+  color: #173b78;
+  background: #c5d9ff;
+  border-color: #8eaff0;
+  box-shadow: 0 2px 8px rgba(36, 78, 145, .12);
+}
+@media (max-width: 480px) {
+  .grammar-section-tab { flex: 1; min-width: 0; }
+}
