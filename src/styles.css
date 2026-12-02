@@ -5988,3 +5988,16 @@ button:disabled {
 .grammar-topic-result strong {
   white-space: nowrap;
 }
+
+
+/* Grammar test: highlight only the words that differ between answer options. */
+.grammar-option .grammar-difference {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: #e3f5c9;
+  color: #355b18;
+  font-weight: 750;
+}
+.grammar-option:active {
+  background: #f0f4ff;
+}
