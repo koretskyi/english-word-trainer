@@ -201,6 +201,50 @@ const QUESTIONS = [
   }
 ];
 
+
+const LISTENING_QUESTIONS = [
+  {
+    type: "listening",
+    audioText: "The train to Manchester has been delayed by twenty minutes. Passengers should wait on platform three. We apologise for the inconvenience.",
+    prompt: "How long is the train delayed?",
+    options: ["Ten minutes", "Fifteen minutes", "Twenty minutes", "Thirty minutes"],
+    correct: 2,
+    note: "The announcement says the train has been delayed by twenty minutes."
+  },
+  {
+    type: "listening",
+    audioText: "Hi, this is Daniel. I'm calling about the apartment viewing on Thursday. Could we move it from six o'clock to half past six? Please call me back.",
+    prompt: "What does Daniel want to change?",
+    options: ["The day of the viewing", "The time of the viewing", "The address of the apartment", "The length of the viewing"],
+    correct: 1,
+    note: "Daniel asks to move the viewing from six to half past six."
+  },
+  {
+    type: "listening",
+    audioText: "We expected the hotel to be busy in August, but the biggest problem was not the number of guests. Several rooms were unavailable because the renovation had not been completed on time.",
+    prompt: "What caused the main problem at the hotel?",
+    options: ["There were too many guests", "The staff went on strike", "Some rooms were still being renovated", "The hotel had overbooked its restaurant"],
+    correct: 2,
+    note: "The renovation was not finished on time, so several rooms could not be used."
+  },
+  {
+    type: "listening",
+    audioText: "The council's new transport plan is often presented as an environmental measure. Yet its success will depend less on the number of electric buses purchased than on whether routes become frequent and reliable enough for people to leave their cars at home.",
+    prompt: "According to the speaker, what will determine the plan's success?",
+    options: ["The price of electric buses", "The reliability and frequency of services", "The number of new roads", "The age of the existing bus fleet"],
+    correct: 1,
+    note: "The speaker stresses frequent, reliable routes as the factor that could persuade people to stop using cars."
+  },
+  {
+    type: "listening",
+    audioText: "Some critics argue that remote work has weakened office culture. However, the evidence is mixed: employees report greater flexibility, while newer colleagues sometimes find it harder to build informal relationships. The question is not whether one model is universally better, but how organisations support different needs.",
+    prompt: "What is the speaker's overall position on remote work?",
+    options: ["It is clearly worse than office work", "It benefits every employee equally", "It has advantages and drawbacks that require different support", "It should be limited to experienced employees"],
+    correct: 2,
+    note: "The speaker presents both benefits and drawbacks and argues that organisations should respond to different needs."
+  }
+];
+
 const TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
 function createFullTestQuestions() {
@@ -213,7 +257,9 @@ function createFullTestQuestions() {
     correct: item.options.indexOf(item.meaning),
     note: item.meaning,
   }));
-  return [...QUESTIONS, ...vocabulary];
+  const grammar = QUESTIONS.filter((question) => !question.type);
+  const reading = QUESTIONS.filter((question) => question.type === "reading");
+  return [...vocabulary, ...grammar, ...reading, ...LISTENING_QUESTIONS];
 }
 
 export default function GrammarTestPage({ includeAllSections = false }) {
@@ -239,6 +285,21 @@ export default function GrammarTestPage({ includeAllSections = false }) {
       setFinished(true);
     }
   }, [includeAllSections, finished, remainingSeconds]);
+
+  function playListeningAudio() {
+    if (!question?.audioText || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(question.audioText);
+    const voices = window.speechSynthesis.getVoices().filter((voice) => /^en(-|_)/i.test(voice.lang));
+    const voice = voices.find((item) => /microsoft.*jenny|jenny.*microsoft/i.test(item.name))
+      || voices.find((item) => /aria|samantha|ava|zira|susan|karen|victoria/i.test(item.name))
+      || voices.find((item) => /^en-US/i.test(item.lang))
+      || voices[0];
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || "en-US";
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  }
 
   function formatCountdown(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -282,14 +343,25 @@ export default function GrammarTestPage({ includeAllSections = false }) {
       <div className="card-topline">
         <span>Вопрос {index + 1} из {questions.length}</span>
         <div className="grammar-test-meta">
-          <span className="level-badge">{question.type === "reading" ? question.level + " · Чтение" : question.type === "vocabulary" ? "B1 · Слово" : question.topic}</span>
+          <span className="level-badge">Тест</span>
           {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
         </div>
       </div>
       <div className="progress-track" aria-label={"Прогресс теста: " + progress + "%"}>
         <div className="progress-fill" style={{ width: progress + "%" }} />
       </div>
-      {question.type === "reading" ? (
+      {question.type === "listening" ? (
+        <>
+          <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
+          <div className="grammar-listening-player">
+            <button type="button" className="button button-secondary grammar-listening-play" onClick={playListeningAudio}>
+              ▶ Прослушать запись
+            </button>
+            <p>Можно прослушать запись несколько раз.</p>
+          </div>
+          <h2 className="grammar-question">{question.prompt}</h2>
+        </>
+      ) : question.type === "reading" ? (
         <>
           <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
           <div className="grammar-reading-passage">{question.passage}</div>
@@ -315,7 +387,7 @@ export default function GrammarTestPage({ includeAllSections = false }) {
           </button>
         ))}
       </div>
-      {includeAllSections && <p className="grammar-test-footnote">В тест входят времена, чтение и 20 карточек слов. На выполнение — 15 минут.</p>}
+      {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 15 минут.</p>}
     </section>
   );
 }
