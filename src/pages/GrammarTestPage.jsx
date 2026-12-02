@@ -652,7 +652,6 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
               <div className="grammar-vocabulary-assessed-level">{overallLevel}</div>
               <div className="grammar-final-average">
                 {isOverallPreliminary ? "Предварительная оценка" : "Подтверждённая оценка"}
-                <span>Уверенность: {overallConfidence.label.toLowerCase()}</span>
               </div>
               <div className="grammar-final-results">
                 {sectionResults.map((item) => (
@@ -660,12 +659,11 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
                     <strong>{item.name}</strong>
                     <span>{item.level}</span>
                     <span>{item.correct}/{item.total}</span>
-                    <span>{item.confidence.label} уверенность</span>
                   </div>
                 ))}
               </div>
               <p className="grammar-vocabulary-assessment-note">
-                Общий уровень ограничен самым слабым навыком — {weakestSection?.name.toLowerCase()}. Уверенность зависит от количества вопросов по каждому навыку; короткие разделы пока дают предварительную оценку.
+                Общий уровень ограничен самым слабым навыком — {weakestSection?.name.toLowerCase()}.
               </p>
               {testHistory.length > 0 && (
                 <>
