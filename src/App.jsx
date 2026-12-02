@@ -3,6 +3,7 @@ import WordGap from "./components/LetterGap.jsx";
 import CorrectFeedback from "./components/CorrectFeedback.jsx";
 import AuditionPage from "./pages/AuditionPage.jsx";
 import VideoPage from "./pages/VideoPage.jsx";
+import GrammarPage from "./pages/GrammarPage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -2069,6 +2070,17 @@ export default function App() {
             </button>
             <button
               type="button"
+              className={page === "grammar" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
+              onClick={() => {
+                setPage("grammar");
+                setShowStats(false);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h16M4 20h10" /></svg>
+              <span>Грамматика</span>
+            </button>
+            <button
+              type="button"
               className={page === "video" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
               onClick={() => {
                 setPage("video");
@@ -2154,6 +2166,8 @@ export default function App() {
             reviewWords={reviewWords}
             wordLearningData={learningData.words}
           />
+        ) : page === "grammar" ? (
+          <GrammarPage />
         ) : page === "video" ? (
           <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} />
         ) : (
