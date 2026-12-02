@@ -6476,3 +6476,174 @@ button:disabled {
 .grammar-listening-play {
   min-width: 210px;
 }
+
+
+/* Grammar theory: match the clean white cards, lime accents and blue-grey typography of Words. */
+.grammar-learning-grid {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  gap: 18px;
+}
+.grammar-topic-card.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid #e1e8d9;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(45, 65, 37, .055);
+}
+.grammar-topic-card.panel::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #8bcf35;
+  content: "";
+}
+.grammar-topic-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.grammar-topic-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid #c8e3a7;
+  border-radius: 9px;
+  background: #e6f4d2;
+  color: #31551a;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+.grammar-topic-kicker {
+  color: #84916f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.grammar-topic-card h3 {
+  margin: 13px 0 7px;
+  color: #263247;
+  font-size: clamp(19px, 2vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.grammar-topic-card .grammar-topic-description {
+  min-height: 44px;
+  margin: 0 0 17px;
+  color: #68758a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.grammar-theory-block {
+  margin-top: 2px;
+}
+.grammar-theory-label {
+  margin: 0 0 8px;
+  color: #8792a3;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+.grammar-topic-card .grammar-formula {
+  display: grid;
+  gap: 0;
+  margin: 0 0 16px;
+  padding: 5px 13px;
+  border: 1px solid #e3ebd9;
+  border-radius: 12px;
+  background: #f7fbea;
+  color: #34445f;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.grammar-formula-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: baseline;
+  padding: 8px 0;
+}
+.grammar-formula-line + .grammar-formula-line {
+  border-top: 1px solid #e7efdf;
+}
+.grammar-formula-kind {
+  color: #71805e;
+  font-size: 12px;
+  font-weight: 650;
+}
+.grammar-formula-line strong {
+  color: #31551a;
+  font-weight: 800;
+}
+.grammar-topic-card .grammar-examples {
+  gap: 7px;
+  margin-bottom: 15px;
+}
+.grammar-topic-card .grammar-example {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1px solid #e7edf5;
+  border-left: 3px solid #9bd653;
+  border-radius: 9px;
+  background: #fbfcfe;
+}
+.grammar-topic-card .grammar-example strong {
+  color: #294b7b;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.grammar-topic-card .grammar-example span {
+  color: #7b8798;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.grammar-topic-card .grammar-topic-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 10px 11px;
+  border: 1px solid #dce7f5;
+  border-radius: 10px;
+  background: #f1f6fd;
+  color: #526782;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.grammar-topic-tip p {
+  margin: 0;
+}
+.grammar-tip-mark {
+  display: grid;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dceaff;
+  color: #3157a5;
+  font-size: 11px;
+  font-weight: 850;
+}
+@media (max-width: 680px) {
+  .grammar-learning-grid {
+    gap: 13px;
+  }
+  .grammar-topic-card.panel {
+    padding: 19px 16px 17px;
+  }
+  .grammar-topic-card .grammar-topic-description {
+    min-height: 0;
+  }
+}
