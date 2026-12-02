@@ -207,16 +207,7 @@ export default function GrammarTestPage() {
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const [startedAt, setStartedAt] = useState(() => Date.now());
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [finalTime, setFinalTime] = useState(0);
-
-  useEffect(() => {
-    if (finished) return undefined;
-    const timer = window.setInterval(() => {
-      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [finished, startedAt]);
 
   function formatTime(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -236,12 +227,12 @@ export default function GrammarTestPage() {
     }
     else setIndex((value) => value + 1);
   }
-  function restart() { setIndex(0); setAnswers([]); setFinished(false); setStartedAt(Date.now()); setElapsedSeconds(0); setFinalTime(0); }
+  function restart() { setIndex(0); setAnswers([]); setFinished(false); setStartedAt(Date.now()); setFinalTime(0); }
 
   if (finished) {
     const score = answers.filter((answer) => answer.correct).length;
     return (
-      <section className="panel grammar-panel">
+      <section className="panel study-panel grammar-panel">
         <p className="eyebrow">ПРОВЕРКА ЗНАНИЙ</p>
         <h2>Тест завершён</h2>
         <div className="grammar-result-score">{score} из {QUESTIONS.length}</div>
@@ -261,15 +252,13 @@ export default function GrammarTestPage() {
   }
 
   return (
-    <section className="panel grammar-panel">
+    <section className="panel study-panel grammar-panel">
       <div className="card-topline">
         <span>Вопрос {index + 1} из {QUESTIONS.length}</span>
-        <span className="grammar-live-time">Время: <strong>{formatTime(elapsedSeconds)}</strong></span>
         <span className="level-badge">{question.type === "reading" ? question.level + " · Чтение" : question.topic}</span>
       </div>
-      <div className="learning-progress-card" aria-label={"Прогресс теста: " + progress + "%"}>
-        <div className="learning-progress-heading"><span>Прогресс</span><strong>{progress}%</strong></div>
-        <div className="learning-progress-track"><div className="learning-progress-fill" style={{ width: progress + "%" }} /></div>
+      <div className="progress-track" aria-label={"Прогресс теста: " + progress + "%"}>
+        <div className="progress-fill" style={{ width: progress + "%" }} />
       </div>
       {question.type === "reading" ? (
         <>
