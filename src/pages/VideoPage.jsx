@@ -631,7 +631,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
                     <button className={`button button-secondary${recordingSentenceIndex === sentenceIndex ? " is-active" : ""}`} type="button"
                       onClick={() => startVoiceCapture(sentence, sentenceIndex)}
                       disabled={voiceStatus === "listening" || voiceStatus === "transcribing"}>
-                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6" /></svg><span>{recordingSentenceIndex === sentenceIndex ? "Говорите…" : "Записать ответ"}</span></>
+                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6" /></svg><span>{recordingSentenceIndex === sentenceIndex ? "Говорите…" : "Ответить голосом"}</span></>
                     </button>
                   </div>
                   {sentenceVoiceAnswers[sentenceIndex] && (
