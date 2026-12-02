@@ -260,7 +260,7 @@ export default function GrammarTestPage() {
             const topicCorrect = topicQuestions.filter((item) => answers[item.questionIndex]?.correct).length;
             return <div className="grammar-topic-result" key={topic}><span>{topic}</span><strong>{topicCorrect}/{topicQuestions.length}</strong></div>;
           })}
-          <div className="grammar-topic-result"><span>Понимание текста</span><strong>{answers.filter((answer) => QUESTIONS[answer.questionIndex]?.type === "reading" && answer.correct).length}/5</strong></div>
+          <div className="grammar-topic-result"><span>Понимание текста</span><strong>{answers.filter((answer) => QUESTIONS[answer.questionIndex]?.type === "reading" && answer.correct).length}/7</strong></div>
         </div>
         <button className="button button-primary" type="button" onClick={restart}>Пройти ещё раз</button>
       </section>
