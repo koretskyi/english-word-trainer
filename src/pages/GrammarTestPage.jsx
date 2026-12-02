@@ -398,18 +398,40 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   }
   const getSectionScore = (start, end) => {
     const sectionAnswers = answers.filter((answer) => answer.questionIndex >= start && answer.questionIndex <= end);
-    return { correct: sectionAnswers.filter((answer) => answer.correct).length, total: end - start + 1 };
+    return { correct: sectionAnswers.filter((answer) => answer.correct).length, answered: sectionAnswers.length, total: end - start + 1 };
   };
   const getCeLevel = (percent) => percent >= 90 ? "C1" : percent >= 75 ? "B2" : percent >= 60 ? "B1" : percent >= 40 ? "A2" : "A1";
+  const getConfidence = (sampleSize) => sampleSize < 6
+    ? { label: "Низкая", rank: 0 }
+    : sampleSize < 12
+      ? { label: "Средняя", rank: 1 }
+      : { label: "Высокая", rank: 2 };
+  const vocabularySectionScore = getSectionScore(0, 19);
   const sectionResults = [
-    { key: "vocabulary", name: "Словарный запас", ...getSectionScore(0, 19) },
+    {
+      key: "vocabulary",
+      name: "Словарный запас",
+      ...vocabularySectionScore,
+      percent: Math.round(vocabularySectionScore.correct / vocabularySectionScore.total * 100),
+      level: assessedVocabularyLevel
+    },
     { key: "grammar", name: "Грамматика", ...getSectionScore(20, 29) },
     { key: "reading", name: "Чтение", ...getSectionScore(30, 34) },
     { key: "listening", name: "Аудирование", ...getSectionScore(35, 39) }
-  ].map((item) => ({ ...item, percent: Math.round(item.correct / item.total * 100) }))
-    .map((item) => ({ ...item, level: getCeLevel(item.percent) }));
-  const averagePercent = Math.round(sectionResults.reduce((sum, item) => sum + item.percent, 0) / sectionResults.length);
-  const averageLevel = getCeLevel(averagePercent);
+  ].map((item) => ({
+    ...item,
+    percent: item.percent ?? Math.round(item.correct / item.total * 100),
+    level: item.level ?? getCeLevel(Math.round(item.correct / item.total * 100)),
+    confidence: getConfidence(item.total)
+  }));
+  const ceLevelRanks = { "Ниже A1": 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
+  const weakestSection = [...sectionResults].sort((a, b) => ceLevelRanks[a.level] - ceLevelRanks[b.level])[0];
+  const overallLevel = weakestSection?.level ?? "A1";
+  const overallConfidence = sectionResults.reduce(
+    (lowest, item) => item.confidence.rank < lowest.rank ? item.confidence : lowest,
+    { label: "Высокая", rank: 2 }
+  );
+  const isOverallPreliminary = sectionResults.some((item) => item.answered < 6);
 
   useEffect(() => {
     if (!includeAllSections || finished) return undefined;
@@ -553,16 +575,24 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
           {includeAllSections && (
             <>
               <p className="eyebrow grammar-final-eyebrow">ИТОГОВАЯ ОЦЕНКА ПО ВСЕМ РАЗДЕЛАМ</p>
-              <div className="grammar-vocabulary-assessed-level">{averageLevel}</div>
-              <div className="grammar-final-average">{averagePercent}% <span>средний результат</span></div>
+              <div className="grammar-vocabulary-assessed-level">{overallLevel}</div>
+              <div className="grammar-final-average">
+                {isOverallPreliminary ? "Предварительная оценка" : "Подтверждённая оценка"}
+                <span>Уверенность: {overallConfidence.label.toLowerCase()}</span>
+              </div>
               <div className="grammar-final-results">
                 {sectionResults.map((item) => (
                   <div className="grammar-vocabulary-level-result" key={item.key}>
-                    <strong>{item.name}</strong><span>{item.level}</span><span>{item.correct}/{item.total}</span>
+                    <strong>{item.name}</strong>
+                    <span>{item.level}</span>
+                    <span>{item.correct}/{item.total}</span>
+                    <span>{item.confidence.label} уверенность</span>
                   </div>
                 ))}
               </div>
-              <p className="grammar-vocabulary-assessment-note">Средний уровень рассчитан по среднему проценту четырёх разделов: слова, грамматика, чтение и аудирование.</p>
+              <p className="grammar-vocabulary-assessment-note">
+                Общий уровень ограничен самым слабым навыком — {weakestSection?.name.toLowerCase()}. Уверенность зависит от количества вопросов по каждому навыку; короткие разделы пока дают предварительную оценку.
+              </p>
               <p className="eyebrow grammar-final-eyebrow">СЛОВАРНЫЙ ЗАПАС ПО УРОВНЯМ</p>
               <div className="grammar-vocabulary-level-results">
                 {vocabularyScores.map((level) => (
