@@ -385,7 +385,7 @@ function createFullTestQuestions() {
   return [...vocabulary, ...grammar, ...reading, ...LISTENING_QUESTIONS];
 }
 
-export default function GrammarTestPage({ includeAllSections = false }) {
+export default function GrammarTestPage({ includeAllSections = false, onStartLearning }) {
   const [questions, setQuestions] = useState(() => includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
@@ -580,7 +580,8 @@ export default function GrammarTestPage({ includeAllSections = false }) {
               </div>
             </>
           )}
-          <button type="button" className="button button-primary grammar-submit" onClick={restart}>Пройти ещё раз</button>
+          {includeAllSections && <button type="button" className="button button-primary grammar-submit" onClick={() => onStartLearning?.(assessedVocabularyLevel === "Ниже A1" ? "A1" : assessedVocabularyLevel)}>Начать обучение</button>}
+          <button type="button" className="button button-secondary grammar-submit" onClick={restart}>Пройти ещё раз</button>
         </div>
       </section>
     );
