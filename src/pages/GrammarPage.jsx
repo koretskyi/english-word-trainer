@@ -200,8 +200,14 @@ export default function GrammarPage() {
         <span>Вопрос {index + 1} из {QUESTIONS.length}</span>
         <span className="level-badge">{question.topic}</span>
       </div>
-      <div className="grammar-progress-track" aria-label="Прогресс теста">
-        <div className="grammar-progress-fill" style={{ width: `${((index + 1) / QUESTIONS.length) * 100}%` }} />
+      <div className="learning-progress-card" aria-label={`Прогресс теста: ${Math.round(((index + 1) / QUESTIONS.length) * 100)}%`}>
+        <div className="learning-progress-heading">
+          <span>Прогресс</span>
+          <strong>{Math.round(((index + 1) / QUESTIONS.length) * 100)}%</strong>
+        </div>
+        <div className="learning-progress-track">
+          <div className="learning-progress-fill" style={{ width: `${((index + 1) / QUESTIONS.length) * 100}%` }} />
+        </div>
       </div>
       <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
       <h2 className="grammar-question">{question.russian}</h2>
