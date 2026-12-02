@@ -373,6 +373,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   const [questions, setQuestions] = useState(() => includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
   const [finished, setFinished] = useState(false);
   const [vocabularyFinished, setVocabularyFinished] = useState(false);
   const [sectionCheckpoint, setSectionCheckpoint] = useState(null);
@@ -443,6 +444,15 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
     const seconds = (totalSeconds % 60).toString().padStart(2, "0");
     return minutes + ":" + seconds;
+  }
+
+  function selectAnswer(optionIndex) {
+    if (selectedOption !== null) return;
+    setSelectedOption(optionIndex);
+    window.setTimeout(() => {
+      setSelectedOption(null);
+      answerQuestion(optionIndex);
+    }, 260);
   }
 
   function answerQuestion(optionIndex) {
@@ -616,7 +626,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
         {question.type !== "vocabulary" && (
           <div className="grammar-options">
             {question.options.map((option, optionIndex) => (
-              <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
+              <button type="button" key={option} onClick={() => selectAnswer(optionIndex)} disabled={selectedOption !== null} className={`grammar-option${selectedOption === optionIndex ? " selected" : ""}`}>
                 <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
                 <span>{question.type === "reading" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
               </button>
@@ -634,7 +644,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
           </div>
         )}
       </div>
-      {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 15 минут.</p>}
+      {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 10 минут.</p>}
     </section>
   );
 }
