@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 
 function normalizeWord(part) {
@@ -357,6 +357,20 @@ const LISTENING_QUESTIONS = [
 
 const TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
+const ASSESSMENT_STORAGE_KEY = "english-word-trainer-assessment-v1";
+
+function readAssessmentStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ASSESSMENT_STORAGE_KEY) || "{}");
+    return {
+      activeAttempt: saved.activeAttempt && Array.isArray(saved.activeAttempt.questions) ? saved.activeAttempt : null,
+      history: Array.isArray(saved.history) ? saved.history : []
+    };
+  } catch {
+    return { activeAttempt: null, history: [] };
+  }
+}
+
 function createFullTestQuestions() {
   const vocabulary = createVocabularyQuestions().map((item) => ({
     ...item,
@@ -364,20 +378,26 @@ function createFullTestQuestions() {
     prompt: item.russian,
     note: item.word
   }));
-  const grammar = QUESTIONS.filter((question) => !question.type);
-  const reading = QUESTIONS.filter((question) => question.type === "reading");
-  return [...vocabulary, ...grammar, ...reading, ...LISTENING_QUESTIONS];
+  const grammar = shuffleQuestions(QUESTIONS.filter((question) => !question.type));
+  const reading = shuffleQuestions(QUESTIONS.filter((question) => question.type === "reading"));
+  const listening = shuffleQuestions(LISTENING_QUESTIONS);
+  return [...vocabulary, ...grammar, ...reading, ...listening];
 }
 
 export default function GrammarTestPage({ includeAllSections = false, onStartLearning }) {
-  const [questions, setQuestions] = useState(() => includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState([]);
+  const [storedAssessment] = useState(() => readAssessmentStorage());
+  const [questions, setQuestions] = useState(() => includeAllSections
+    ? storedAssessment.activeAttempt?.questions || createFullTestQuestions()
+    : TENSE_QUESTIONS);
+  const [index, setIndex] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.index || 0 : 0);
+  const [answers, setAnswers] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.answers || [] : []);
   const [selectedOption, setSelectedOption] = useState(null);
   const [finished, setFinished] = useState(false);
-  const [vocabularyFinished, setVocabularyFinished] = useState(false);
-  const [sectionCheckpoint, setSectionCheckpoint] = useState(null);
-  const [remainingSeconds, setRemainingSeconds] = useState(10 * 60);
+  const [vocabularyFinished, setVocabularyFinished] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.vocabularyFinished || false : false);
+  const [sectionCheckpoint, setSectionCheckpoint] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.sectionCheckpoint || null : null);
+  const [remainingSeconds, setRemainingSeconds] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.remainingSeconds ?? 10 * 60 : 10 * 60);
+  const [testHistory, setTestHistory] = useState(() => includeAllSections ? storedAssessment.history : []);
+  const completionSaved = useRef(false);
   const question = questions[index];
   const correctCount = answers.filter((answer) => answer.correct).length;
   const vocabularyLevels = [
@@ -447,6 +467,57 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     }
   }, [includeAllSections, finished, remainingSeconds]);
 
+  useEffect(() => {
+    if (!includeAllSections || finished) return;
+    try {
+      localStorage.setItem(ASSESSMENT_STORAGE_KEY, JSON.stringify({
+        activeAttempt: {
+          questions,
+          index,
+          answers,
+          remainingSeconds,
+          vocabularyFinished,
+          sectionCheckpoint,
+          updatedAt: new Date().toISOString()
+        },
+        history: testHistory
+      }));
+    } catch (error) {
+      console.warn("Не удалось сохранить прогресс теста", error);
+    }
+  }, [includeAllSections, finished, questions, index, answers, remainingSeconds, vocabularyFinished, sectionCheckpoint, testHistory]);
+
+  useEffect(() => {
+    if (!includeAllSections || !finished || completionSaved.current) return;
+    completionSaved.current = true;
+    const attempt = {
+      id: Date.now(),
+      completedAt: new Date().toISOString(),
+      correct: answers.filter((answer) => answer.correct).length,
+      total: questions.length,
+      overallLevel,
+      confidence: overallConfidence.label,
+      preliminary: isOverallPreliminary,
+      sections: sectionResults.map((item) => ({
+        key: item.key,
+        name: item.name,
+        level: item.level,
+        correct: item.correct,
+        total: item.total
+      }))
+    };
+    const nextHistory = [attempt, ...testHistory].slice(0, 20);
+    setTestHistory(nextHistory);
+    try {
+      localStorage.setItem(ASSESSMENT_STORAGE_KEY, JSON.stringify({
+        activeAttempt: null,
+        history: nextHistory
+      }));
+    } catch (error) {
+      console.warn("Не удалось сохранить историю тестов", error);
+    }
+  }, [includeAllSections, finished]);
+
   function playListeningAudio() {
     if (!question?.audioText || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -506,6 +577,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   }
 
   function restart() {
+    completionSaved.current = false;
     setQuestions(includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
     setIndex(0);
     setAnswers([]);
@@ -593,6 +665,20 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
               <p className="grammar-vocabulary-assessment-note">
                 Общий уровень ограничен самым слабым навыком — {weakestSection?.name.toLowerCase()}. Уверенность зависит от количества вопросов по каждому навыку; короткие разделы пока дают предварительную оценку.
               </p>
+              {testHistory.length > 0 && (
+                <>
+                  <p className="eyebrow grammar-final-eyebrow">ИСТОРИЯ ПОСЛЕДНИХ ТЕСТИРОВАНИЙ</p>
+                  <div className="grammar-final-results">
+                    {testHistory.slice(0, 5).map((attempt) => (
+                      <div className="grammar-vocabulary-level-result" key={attempt.id}>
+                        <strong>{new Date(attempt.completedAt).toLocaleDateString("ru-RU")}</strong>
+                        <span>{attempt.overallLevel}{attempt.preliminary ? " · предварительно" : ""}</span>
+                        <span>{attempt.correct}/{attempt.total}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
               <p className="eyebrow grammar-final-eyebrow">СЛОВАРНЫЙ ЗАПАС ПО УРОВНЯМ</p>
               <div className="grammar-vocabulary-level-results">
                 {vocabularyScores.map((level) => (
