@@ -8,7 +8,7 @@ const GRAMMAR_TOPICS = [
   { title: "Passive Voice", description: "Используется, когда важнее действие или объект, чем тот, кто его совершил.", formula: "be + past participle (V3)", examples: ["This bridge was built in 1998.", "The results will be published tomorrow."], tip: "Время выражается формой be; смысловой глагол остаётся в третьей форме." }
 ];
 
-export default function GrammarPage() {
+export default function GrammarPage({ activeSection = "theory", onSectionChange = () => {} }) {
   return (
     <section className="grammar-learning-page">
       <div className="panel grammar-panel grammar-intro-panel">
@@ -16,7 +16,11 @@ export default function GrammarPage() {
         <h2>Грамматика</h2>
         <p className="grammar-intro-copy">Краткие объяснения основных времён и грамматических конструкций. Изучай правило, сравнивай примеры и возвращайся к сложным темам.</p>
       </div>
-      <div className="grammar-learning-grid">
+      <div className="grammar-section-tabs" role="tablist" aria-label="Раздел грамматики">
+        <button type="button" role="tab" aria-selected={activeSection === "theory"} className={activeSection === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => onSectionChange("theory")}>Теория</button>
+        <button type="button" role="tab" aria-selected={activeSection === "practice"} className={activeSection === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => onSectionChange("practice")}>Практика</button>
+      </div>
+      {activeSection === "theory" && <div className="grammar-learning-grid">
         {GRAMMAR_TOPICS.map((topic, index) => (
           <article className="panel grammar-topic-card" key={topic.title}>
             <div className="card-topline"><span className="grammar-topic-number">0{index + 1}</span><span className="level-badge">{topic.title}</span></div>
@@ -27,15 +31,15 @@ export default function GrammarPage() {
             <p className="grammar-topic-tip">{topic.tip}</p>
           </article>
         ))}
-      </div>
-      <section className="grammar-practice-section">
+      </div>}
+      {activeSection === "practice" && <section className="grammar-practice-section">
         <div className="panel grammar-intro-panel grammar-practice-intro">
           <p className="eyebrow">ПРАКТИКА</p>
           <h2>Проверь, как усвоил материал</h2>
           <p className="grammar-intro-copy">10 заданий по пяти грамматическим темам и 7 текстов на понимание — от A2 до C1. Время прохождения засчитывается автоматически, без ограничения по времени. В конце увидишь результат по каждой теме.</p>
         </div>
         <GrammarTestPage />
-      </section>
+      </section>}
     </section>
   );
 }
