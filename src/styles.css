@@ -6017,3 +6017,38 @@ button:disabled {
 .grammar-topic-tip { margin-bottom: 0; font-size: 13px; }
 .grammar-reading-passage { margin: 8px 0 22px; padding: 18px 20px; border: 1px solid #e5eaf2; border-left: 4px solid #9bd653; border-radius: 12px; background: #f8faff; color: #263247; font-size: 16px; line-height: 1.75; }
 @media (max-width: 680px) { .grammar-learning-grid { grid-template-columns: 1fr; } }
+
+
+/* Stronger contrast for the currently selected navigation item */
+.app-header .nav-main-button.active,
+.app-header .nav-utility-button.active {
+  color: #173b78;
+  background: #c5d9ff;
+  border-color: #8eaff0;
+  box-shadow: 0 2px 0 rgba(36, 78, 145, 0.12), 0 3px 10px rgba(36, 78, 145, 0.16);
+  font-weight: 750;
+}
+
+.app-header .nav-main-button.active svg {
+  color: #174ea6;
+}
+
+.app-header .nav-main-button.active:hover,
+.app-header .nav-utility-button.active:hover {
+  color: #12356f;
+  background: #b8d0ff;
+  border-color: #7fa4ed;
+}
+
+.app-header .sound-toggle:not(.sound-toggle-off) {
+  color: #174a86;
+  background: #dceaff;
+  border-color: #9bbcf0;
+  box-shadow: 0 2px 8px rgba(36, 78, 145, 0.16);
+}
+
+.app-header .sound-toggle.sound-toggle-off {
+  color: #64748b;
+  background: #f1f4f8;
+  border-color: #d7dee8;
+}
