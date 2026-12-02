@@ -6324,3 +6324,52 @@ button:disabled {
   color: var(--muted);
   text-align: center;
 }
+
+
+/* Grammar palette: match the lime-green accents used throughout the Words tab. */
+.grammar-panel .level-badge {
+  color: #31551a;
+  background: #e6f4d2;
+  border: 1px solid #c8e3a7;
+}
+.grammar-panel .progress-track {
+  background: #e8f0df;
+}
+.grammar-panel .progress-fill {
+  background: #8bcf35;
+}
+.grammar-panel .grammar-option {
+  border-color: #dce7d0;
+  background: #fff;
+  color: #263247;
+}
+.grammar-panel .grammar-option:hover {
+  border-color: #a8cf70;
+  background: #f4faeb;
+  box-shadow: 0 2px 8px rgba(105, 151, 49, .10);
+}
+.grammar-panel .grammar-option:active {
+  border-color: #8bcf35;
+  background: #e6f4d2;
+}
+.grammar-panel .grammar-option-letter {
+  color: #31551a;
+  background: #e6f4d2;
+  border: 1px solid #c8e3a7;
+}
+.grammar-panel .grammar-reading-passage {
+  border-color: #dce7d0;
+  border-left-color: #8bcf35;
+  background: #f7fbea;
+}
+.grammar-panel .grammar-source a {
+  color: #527f24;
+}
+.grammar-panel .grammar-finished-feedback {
+  background: #e6f4d2;
+  border: 1px solid #c8e3a7;
+  color: #31551a;
+}
+.grammar-panel .grammar-finished-feedback .known-result-message {
+  color: #31551a;
+}
