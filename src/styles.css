@@ -6127,3 +6127,88 @@ button:disabled {
 @media (max-width: 480px) {
   .grammar-section-tab { flex: 1; min-width: 0; }
 }
+
+/* Random B1 vocabulary test */
+.grammar-practice-tabs {
+  margin: 0 auto 18px;
+  flex-wrap: wrap;
+}
+.vocabulary-test-panel {
+  max-width: 900px;
+}
+.vocabulary-test-questions {
+  display: grid;
+  gap: 18px;
+  margin-top: 14px;
+}
+.vocabulary-test-question {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fbfcfe;
+}
+.vocabulary-test-question h3 {
+  margin: 0 0 14px;
+  color: #263247;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.vocabulary-test-question h3 > span {
+  margin-right: 5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.vocabulary-test-question h3 strong {
+  color: #244b98;
+}
+.vocabulary-review-list {
+  display: grid;
+  gap: 0;
+  margin: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.vocabulary-review-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.vocabulary-review-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.vocabulary-review-heading > strong {
+  color: #244b98;
+  font-size: 17px;
+}
+.vocabulary-review-item p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.vocabulary-review-item p strong {
+  color: #263247;
+}
+.vocabulary-result-correct {
+  color: #34783b;
+  font-size: 13px;
+  font-weight: 800;
+}
+.vocabulary-result-wrong {
+  color: #a94350;
+  font-size: 13px;
+  font-weight: 800;
+}
+.vocabulary-test-panel .grammar-submit:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+}
+@media (max-width: 560px) {
+  .vocabulary-test-question {
+    padding: 14px 11px;
+  }
+  .vocabulary-review-heading {
+    align-items: flex-start;
+  }
+}
