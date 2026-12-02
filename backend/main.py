@@ -289,14 +289,21 @@ async def transcribe_audio(request: Request):
     ]
     recognized_tokens = [token for token in recognized_tokens if token]
 
-    # Match the target against individual recognized words, allowing up to
-    # three character edits (insertions, deletions or substitutions).
+    # Scale the allowed edit distance to the target length. Short words need
+    # stricter matching; retain up to three edits for longer vocabulary.
+    target_length = len(expected_normalized)
+    max_edit_distance = (
+        0 if target_length <= 2 else
+        1 if target_length <= 5 else
+        2 if target_length <= 8 else
+        3
+    )
     distances = [
         levenshtein_distance(expected_normalized, token)
         for token in recognized_tokens
     ] if expected_normalized else []
     best_distance = min(distances) if distances else None
-    is_correct = best_distance is not None and best_distance <= 3
+    is_correct = best_distance is not None and best_distance <= max_edit_distance
 
     logger.info(
         "Word check: expected=%r recognized=%r distance=%r correct=%s",
