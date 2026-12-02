@@ -266,7 +266,7 @@ function loadVideos() {
     const saved = localStorage.getItem(VIDEO_LIBRARY_KEY);
     const parsed = saved ? JSON.parse(saved) : [];
     return Array.isArray(parsed)
-      ? parsed.filter((item) => item && item.id && item.url).map(({ transcript, ...item }) => item)
+      ? parsed.filter((item) => item && item.id && item.url).map((item) => Object.fromEntries(Object.entries(item).filter(([key]) => key !== "transcript")))
       : [];
   } catch {
     return [];
@@ -1390,7 +1390,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
             window.alert("Введи корректную ссылку YouTube.");
             return;
           }
-          onSaveVideo({ id: createId(), title, url, level, transcript: "" });
+          onSaveVideo({ id: createId(), title, url, level });
           event.currentTarget.reset();
         }}>
           <label>Название ролика
@@ -1433,13 +1433,13 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                     onSave={(startTime) => onSaveVideo({
                       ...video,
                       startTime,
-                      ...(startTime !== (video.startTime || "0:00") ? { transcript: "", subtitleCues: [] } : {}),
+                      ...(startTime !== (video.startTime || "0:00") ? { subtitleCues: [] } : {}),
                     })} />
                   <VideoTimeFields label="Конец фрагмента" value={video.endTime || ""}
                     allowEmpty onSave={(endTime) => onSaveVideo({
                       ...video,
                       endTime,
-                      ...(endTime !== (video.endTime || "") ? { transcript: "", subtitleCues: [] } : {}),
+                      ...(endTime !== (video.endTime || "") ? { subtitleCues: [] } : {}),
                     })} />
                   <small className="muted">Оставь минуты и секунды конца пустыми, чтобы использовать остаток ролика.</small>
                 </div>
