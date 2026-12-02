@@ -1,5 +1,20 @@
 import { useState } from "react";
 
+function normalizeWord(part) {
+  return part.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9'-]+$/gi, "");
+}
+function getSharedWords(options) {
+  const wordSets = options.map((option) => new Set(option.split(/\s+/).map(normalizeWord).filter(Boolean)));
+  return new Set([...wordSets[0]].filter((word) => word && wordSets.every((set) => set.has(word))));
+}
+function renderComparedSentence(sentence, sharedWords) {
+  return sentence.split(/(\s+)/).map((part, index) => {
+    if (!part || /^\s+$/.test(part)) return part;
+    const word = normalizeWord(part);
+    return sharedWords.has(word) ? part : <span className="grammar-difference" key={index}>{part}</span>;
+  });
+}
+
 const QUESTIONS = [
   {
     topic: "Present Simple",
@@ -125,21 +140,18 @@ const QUESTIONS = [
 
 export default function GrammarPage() {
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const question = QUESTIONS[index];
   const correctCount = answers.filter((answer) => answer.correct).length;
 
-  function submitAnswer() {
-    if (selected === null) return;
+  function answerQuestion(optionIndex) {
     const nextAnswers = [...answers, {
-      correct: selected === question.correct,
-      selected,
+      correct: optionIndex === question.correct,
+      selected: optionIndex,
       correctOption: question.correct
     }];
     setAnswers(nextAnswers);
-    setSelected(null);
     if (index === QUESTIONS.length - 1) {
       setFinished(true);
     } else {
@@ -149,7 +161,6 @@ export default function GrammarPage() {
 
   function restart() {
     setIndex(0);
-    setSelected(null);
     setAnswers([]);
     setFinished(false);
   }
@@ -199,18 +210,14 @@ export default function GrammarPage() {
           <button
             type="button"
             key={option}
-            className={selected === optionIndex ? "grammar-option selected" : "grammar-option"}
-            onClick={() => setSelected(optionIndex)}
-            aria-pressed={selected === optionIndex}
+            className="grammar-option"
+            onClick={() => answerQuestion(optionIndex)}
           >
             <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-            <span>{option}</span>
+            <span>{renderComparedSentence(option, getSharedWords(question.options))}</span>
           </button>
         ))}
       </div>
-      <button className="button button-primary grammar-submit" type="button" disabled={selected === null} onClick={submitAnswer}>
-        Ответить
-      </button>
       <p className="grammar-test-footnote">После ответа откроется следующий вопрос. Результат не влияет на прогресс в разделе «Слова».</p>
     </section>
   );
