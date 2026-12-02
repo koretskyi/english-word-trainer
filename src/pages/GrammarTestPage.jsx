@@ -518,7 +518,7 @@ export default function GrammarTestPage({ includeAllSections = false }) {
               <div className="grammar-vocabulary-level-result" key={level.name}>
                 <strong>{level.name}</strong>
                 <span>{level.score} / 4</span>
-                <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Пока нет"}</span>
+                <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Не пройден"}</span>
               </div>
             ))}
           </div>
@@ -577,7 +577,7 @@ export default function GrammarTestPage({ includeAllSections = false }) {
                 {vocabularyScores.map((level) => (
                   <div className="grammar-vocabulary-level-result" key={level.name}>
                     <strong>{level.name}</strong><span>{level.score}/4</span>
-                    <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Пока нет"}</span>
+                    <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Не пройден"}</span>
                   </div>
                 ))}
               </div>
