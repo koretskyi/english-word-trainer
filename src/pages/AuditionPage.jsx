@@ -8,6 +8,7 @@ function AuditionWordImage({ sentence }) {
   const word = sentence?.word;
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState("loading");
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     if (!word) {
@@ -17,6 +18,7 @@ function AuditionWordImage({ sentence }) {
     }
     const controller = new AbortController();
     setImage(null);
+    setImageLoaded(false);
     setStatus("loading");
     async function loadImage() {
       try {
@@ -55,8 +57,9 @@ function AuditionWordImage({ sentence }) {
 
   if (status === "loading") return <div className="word-image-placeholder" aria-live="polite">Подбираю изображение…</div>;
   if (status !== "ready" || !image?.src) return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
-  return <figure className="word-image-card"><img src={image.src} alt={`Иллюстрация к предложению: ${word}`} loading="eager"
-    onError={() => { setImage(null); setStatus("error"); }} /></figure>;
+  return <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}><img src={image.src} alt={`Иллюстрация к предложению: ${word}`} loading="eager"
+    onLoad={() => setImageLoaded(true)}
+    onError={() => { setImage(null); setImageLoaded(false); setStatus("error"); }} /></figure>;
 }
 
 const AUDITION_PROGRESS_KEY = "english-word-trainer-audition-progress-v1";
