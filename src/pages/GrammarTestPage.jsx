@@ -299,7 +299,7 @@ const QUESTIONS = [
   },
   {
     type: "reading", level: "C1",
-    passage: "When a city introduces measures to reduce traffic, the immediate effects are often easier to quantify than the longer-term changes they are intended to bring about. A fall in car journeys, for instance, may reflect a temporary disruption rather than a lasting shift in behaviour. To determine whether a policy has genuinely altered travel habits, researchers need to examine what happens after the disruption ends, and whether people continue to choose alternatives when driving becomes convenient again.",
+    passage: "When a city restricts traffic, fewer people may drive simply because their usual routes are blocked. A policy has a lasting effect only if people continue using public transport or cycling after the roads reopen.",
     prompt: "What distinction does the passage make about evaluating transport policies?",
     options: ["A short-term change in travel patterns does not necessarily demonstrate a lasting behavioural shift.", "A reduction in car journeys is sufficient evidence that a policy has achieved its long-term aims.", "Researchers should focus on immediate traffic figures rather than changes over time.", "People generally continue using alternative transport only while driving is restricted."],
     correct: 0,
