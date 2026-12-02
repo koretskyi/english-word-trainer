@@ -229,17 +229,16 @@ export default function GrammarTestPage({ includeAllSections = false }) {
   useEffect(() => {
     if (!includeAllSections || finished) return undefined;
     const timer = window.setInterval(() => {
-      setRemainingSeconds((current) => {
-        if (current <= 1) {
-          window.clearInterval(timer);
-          setFinished(true);
-          return 0;
-        }
-        return current - 1;
-      });
+      setRemainingSeconds((current) => Math.max(0, current - 1));
     }, 1000);
     return () => window.clearInterval(timer);
   }, [includeAllSections, finished]);
+
+  useEffect(() => {
+    if (includeAllSections && !finished && remainingSeconds === 0) {
+      setFinished(true);
+    }
+  }, [includeAllSections, finished, remainingSeconds]);
 
   function formatCountdown(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
