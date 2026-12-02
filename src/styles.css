@@ -7002,3 +7002,40 @@ button:disabled {
 .grammar-final-results .grammar-vocabulary-level-result {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
+
+/* Keep test image geometry stable and soften image changes between questions. */
+.grammar-question-study-card .study-card-image-slot {
+  min-height: 210px;
+  height: 210px;
+  overflow: hidden;
+  contain: layout paint;
+}
+.grammar-question-study-card .study-card-image-slot .word-image-card,
+.grammar-question-study-card .study-card-image-slot .word-image-placeholder {
+  transition: opacity 220ms ease, transform 260ms ease;
+}
+.grammar-question-study-card .study-card-image-slot .word-image-card img {
+  opacity: 0;
+  animation: grammarTestImageFadeIn 360ms ease forwards;
+}
+.grammar-question-study-card .study-card-image-slot .grammar-test-image-ready {
+  animation: grammarTestImageCardIn 300ms ease both;
+}
+@keyframes grammarTestImageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes grammarTestImageCardIn {
+  from { opacity: .65; transform: translateY(5px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grammar-question-study-card .study-card-image-slot .word-image-card,
+  .grammar-question-study-card .study-card-image-slot .word-image-placeholder,
+  .grammar-question-study-card .study-card-image-slot .word-image-card img {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
