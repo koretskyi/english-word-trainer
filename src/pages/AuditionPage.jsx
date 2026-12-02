@@ -148,17 +148,23 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
       .filter((item) => item && item.level === selectedLevel && item.word && item.englishTemplate),
     [sentences, selectedLevel]
   );
-  const levelWordCount = new Set(filteredSentences.map((item) => String(item.word || "").trim().toLowerCase()).filter(Boolean)).size;
-  const [auditionCompletedWords, setAuditionCompletedWords] = useState(loadAuditionCompletedWords);
-  const completedWordsForLevel = Array.isArray(auditionCompletedWords[selectedLevel])
-    ? auditionCompletedWords[selectedLevel]
-    : [];
-  const auditionProgressPercent = levelWordCount
-    ? Math.round((new Set(filteredSentences
+  const levelWords = useMemo(
+    () => [...new Set(filteredSentences
       .map((item) => String(item.word || "").trim().toLowerCase())
-      .filter((word) => completedWordsForLevel.includes(word))).size / levelWordCount) * 100)
-    : 0;
-  const levelReviewCount = reviewWords.filter((item) => item.level === selectedLevel).length;
+      .filter(Boolean))],
+    [filteredSentences]
+  );
+  const levelWordCount = levelWords.length;
+  const [auditionCompletedWords, setAuditionCompletedWords] = useState(loadAuditionCompletedWords);
+  const completedWordsForLevel = useMemo(
+    () => Array.isArray(auditionCompletedWords[selectedLevel]) ? auditionCompletedWords[selectedLevel] : [],
+    [auditionCompletedWords, selectedLevel]
+  );
+  const auditionProgressPercent = useMemo(() => {
+    if (!levelWordCount) return 0;
+    const completed = new Set(completedWordsForLevel);
+    return Math.round((levelWords.filter((word) => completed.has(word)).length / levelWordCount) * 100);
+  }, [levelWords, levelWordCount, completedWordsForLevel]);
   const [cardIndex, setCardIndex] = useState(() => loadAuditionPosition(selectedLevel));
   const [voiceAnswer, setVoiceAnswer] = useState("");
   const [result, setResult] = useState("");
