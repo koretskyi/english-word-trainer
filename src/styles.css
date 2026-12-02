@@ -6212,3 +6212,94 @@ button:disabled {
     align-items: flex-start;
   }
 }
+
+
+/* Grammar: use the same card, progress and control language as the Words tab. */
+.grammar-panel.study-panel {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 18px;
+}
+.grammar-panel .card-topline {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.grammar-panel .progress-track {
+  margin: 16px 0 26px;
+}
+.grammar-panel .eyebrow {
+  margin-bottom: 10px;
+}
+.grammar-panel .grammar-question {
+  margin: 12px 0 24px;
+  color: var(--text-color, #172033);
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.4;
+  font-weight: 750;
+}
+.grammar-panel .grammar-reading-passage {
+  border-color: #e5eaf2;
+  border-left: 4px solid #8bcf35;
+  border-radius: 14px;
+  background: #f7fbea;
+  color: #263247;
+}
+.grammar-panel .grammar-options {
+  gap: 12px;
+}
+.grammar-panel .grammar-option {
+  min-height: 58px;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: #fff;
+  color: #263247;
+  font: inherit;
+  line-height: 1.45;
+}
+.grammar-panel .grammar-option:hover {
+  border-color: #a8cf70;
+  background: #fbfef6;
+}
+.grammar-panel .grammar-option:active {
+  background: #f0f7e5;
+}
+.grammar-panel .grammar-option-letter {
+  border-radius: 9px;
+  background: #f0f5e8;
+  color: #52752a;
+}
+.grammar-panel .grammar-option .grammar-difference {
+  background: #e3f5c9;
+  color: #355b18;
+}
+.grammar-panel .grammar-test-footnote {
+  margin-top: 20px;
+  text-align: center;
+}
+.grammar-section-tabs {
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0 auto 18px;
+  max-width: 740px;
+}
+.grammar-section-tab {
+  min-width: 128px;
+  min-height: 42px;
+  padding: 9px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.grammar-section-tab.active {
+  color: #31551a;
+  background: #e6f4d2;
+  border-color: #b8d991;
+  box-shadow: 0 2px 8px rgba(105, 151, 49, .12);
+}
+@media (max-width: 600px) {
+  .grammar-panel.study-panel { padding: 18px 14px; }
+  .grammar-section-tabs { gap: 8px; }
+  .grammar-section-tab { flex: 1; min-width: 0; }
+}
