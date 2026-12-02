@@ -577,7 +577,6 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
             {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
           </div>
         </div>
-        {question.type === "vocabulary" && <p className="eyebrow grammar-vocabulary-prompt-eyebrow">ВЫБЕРИ ПЕРЕВОД НА АНГЛИЙСКИЙ</p>}
         {question.type === "listening" ? (
           <>
             <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
