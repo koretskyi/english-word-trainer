@@ -457,6 +457,14 @@ export default function GrammarTestPage({ includeAllSections = false }) {
             </div>
             <h2 className="russian-sentence">{question.russian}</h2>
             <span className="grammar-vocabulary-level">{question.level}</span>
+            <div className="grammar-options grammar-vocabulary-options">
+              {question.options.map((option, optionIndex) => (
+                <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
+                  <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                  <span>{option}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </>
       ) : (
@@ -465,14 +473,16 @@ export default function GrammarTestPage({ includeAllSections = false }) {
           <h2 className="grammar-question">{question.russian}</h2>
         </>
       )}
-      <div className="grammar-options">
-        {question.options.map((option, optionIndex) => (
-          <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
-            <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-            <span>{question.type === "reading" ? option : question.type === "vocabulary" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
-          </button>
-        ))}
-      </div>
+      {question.type !== "vocabulary" && (
+        <div className="grammar-options">
+          {question.options.map((option, optionIndex) => (
+            <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
+              <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+              <span>{question.type === "reading" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 15 минут.</p>}
     </section>
   );
