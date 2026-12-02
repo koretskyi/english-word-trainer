@@ -19,7 +19,7 @@ function renderComparedSentence(sentence, sharedWords) {
 
 const VOCABULARY_BANK = [
   { level: "A1", word: "borrow", russian: "брать взаймы", options: ["borrow", "lend", "bring", "take"], query: "person borrowing a book from a library" },
-  { level: "A1", word: "quiet", russian: "тихий / спокойный", options: ["quiet", "quite", "quick", "quite"], query: "quiet peaceful reading room in a library" },
+  { level: "A1", word: "quiet", russian: "тихий / спокойный", options: ["quiet", "quite", "quick", "quit"], query: "quiet peaceful reading room in a library" },
   { level: "A1", word: "thirsty", russian: "испытывающий жажду", options: ["thirsty", "hungry", "tired", "sleepy"], query: "person drinking a glass of water after a walk" },
   { level: "A1", word: "cheap", russian: "дешёвый", options: ["cheap", "cheerful", "clean", "cheer"], query: "low price tag on an everyday product" },
   { level: "A1", word: "early", russian: "рано / ранний", options: ["early", "easily", "nearly", "always"], query: "sunrise over a town early in the morning" },
@@ -431,16 +431,15 @@ export default function GrammarTestPage({ includeAllSections = false }) {
 
   return (
     <section className="panel study-panel grammar-panel">
-      <div className="card-topline">
-        <span>Вопрос {index + 1} из {questions.length}</span>
-        <div className="grammar-test-meta">
-          <span className="level-badge">Тест</span>
-          {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
+      {question.type !== "vocabulary" && (
+        <div className="card-topline">
+          <span>Вопрос {index + 1} из {questions.length}</span>
+          <div className="grammar-test-meta">
+            <span className="level-badge">Тест</span>
+            {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
+          </div>
         </div>
-      </div>
-      <div className="progress-track" aria-label={"Прогресс теста: " + progress + "%"}>
-        <div className="progress-fill" style={{ width: progress + "%" }} />
-      </div>
+      )}
       {question.type === "listening" ? (
         <>
           <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
@@ -463,6 +462,13 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         <>
           <p className="eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>
           <div className="grammar-vocabulary-study-card">
+            <div className="card-topline grammar-vocabulary-card-topline">
+              <span>Вопрос {index + 1} из {questions.length}</span>
+              <div className="grammar-test-meta">
+                <span className="level-badge">Тест</span>
+                {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
+              </div>
+            </div>
             <div className="study-card-image-slot">
               <VocabularyQuestionImage question={question} />
             </div>
