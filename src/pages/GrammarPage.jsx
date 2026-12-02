@@ -33,7 +33,7 @@ const THEORY = [
       "She hasn't finished yet. — Она ещё не закончила.",
       "Have you ever been to Iceland? — Ты когда-нибудь был в Исландии?"
     ],
-    tip: "Маркеры: already, just, yet, ever, never, recently, so far. Не ставь finished time (yesterday, last year) с обычным Present Perfect."
+    tip: "Маркеры: already, just, yet, ever, never, recently, so far. Не используй finished time (yesterday, last year) с обычным Present Perfect."
   },
   {
     title: "Present Perfect Continuous",
@@ -49,7 +49,7 @@ const THEORY = [
   {
     title: "Passive Voice",
     description: "Используется, когда важнее действие или объект, над которым совершают действие, а не исполнитель.",
-    formula: "Формула: be в нужном времени + V3\nPresent Simple: am/is/are + V3\nPast Simple: was/were + V3\nPresent Perfect: have/has been + V3",
+    formula: "Общая формула: be в нужном времени + V3\nPresent Simple: am/is/are + V3\nPast Simple: was/were + V3\nPresent Perfect: have/has been + V3",
     examples: [
       "English is spoken here. — Здесь говорят по-английски.",
       "The bridge was built in 1998. — Мост построили в 1998 году.",
@@ -61,22 +61,57 @@ const THEORY = [
 
 function TheoryView() {
   return (
-    <>
-      <div className="grammar-learning-grid">
-        {THEORY.map((topic, index) => (
-          <article className="panel grammar-topic-card" key={topic.title}>
-            <span className="grammar-topic-number">ТЕМА {String(index + 1).padStart(2, "0")}</span>
-            <h3>{topic.title}</h3>
-            <p>{topic.description}</p>
-            <div className="grammar-formula">{topic.formula.split("\n").map((line) => <div key={line}>{line}</div>)}</div>
-            <div className="grammar-examples">
-              {topic.examples.map((example) => <div key={example}>{example}</div>)}
+    <div className="grammar-learning-grid">
+      {THEORY.map((topic, index) => (
+        <article className="panel grammar-topic-card" key={topic.title}>
+          <div className="grammar-topic-heading">
+            <span className="grammar-topic-number">{String(index + 1).padStart(2, "0")}</span>
+            <span className="grammar-topic-kicker">ГРАММАТИКА</span>
+          </div>
+          <h3>{topic.title}</h3>
+          <p className="grammar-topic-description">{topic.description}</p>
+
+          <section className="grammar-theory-block">
+            <div className="grammar-theory-label">ФОРМУЛА</div>
+            <div className="grammar-formula">
+              {topic.formula.split("\n").map((line) => {
+                const separator = line.indexOf(":");
+                return (
+                  <div className="grammar-formula-line" key={line}>
+                    {separator >= 0 ? (
+                      <>
+                        <span className="grammar-formula-kind">{line.slice(0, separator)}:</span>
+                        <strong>{line.slice(separator + 1).trim()}</strong>
+                      </>
+                    ) : <strong>{line}</strong>}
+                  </div>
+                );
+              })}
             </div>
-            <p className="grammar-topic-tip">{topic.tip}</p>
-          </article>
-        ))}
-      </div>
-    </>
+          </section>
+
+          <section className="grammar-theory-block">
+            <div className="grammar-theory-label">ПРИМЕРЫ</div>
+            <div className="grammar-examples">
+              {topic.examples.map((example) => {
+                const [english, russian] = example.split(" — ");
+                return (
+                  <div className="grammar-example" key={example}>
+                    <strong>{english}</strong>
+                    <span>{russian}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <div className="grammar-topic-tip">
+            <span className="grammar-tip-mark">i</span>
+            <p>{topic.tip}</p>
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }
 
