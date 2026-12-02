@@ -14,17 +14,20 @@ function loadYouTubeIframeApi() {
       previousCallback?.();
       resolve(window.YT);
     };
-    let script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
-    if (!script) {
-      script = document.createElement("script");
-      script.src = "https://www.youtube.com/iframe_api";
-      script.async = true;
-      script.onerror = () => {
-        youtubeIframeApiPromise = null;
-        reject(new Error("Не удалось загрузить плеер YouTube."));
-      };
-      document.head.appendChild(script);
-    }
+
+    // A previous attempt may have left a failed script in the document.
+    // Since there is no active promise at this point, discard it and retry cleanly.
+    document.querySelector('script[src="https://www.youtube.com/iframe_api"]')?.remove();
+
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.async = true;
+    script.onerror = () => {
+      script.remove();
+      youtubeIframeApiPromise = null;
+      reject(new Error("Не удалось загрузить плеер YouTube."));
+    };
+    document.head.appendChild(script);
   });
   return youtubeIframeApiPromise;
 }
