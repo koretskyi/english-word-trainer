@@ -78,38 +78,71 @@ function VocabularyQuestionImage({ question }) {
   return <ContextQuestionImage word={question.word} context={question.query} />;
 }
 
+const contextImageCache = new Map();
+
+function loadContextImage(word, context) {
+  const key = JSON.stringify([word, context]);
+  if (!contextImageCache.has(key)) {
+    const request = fetch("/api/word-image", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ word, context })
+    }).then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Image request failed");
+      if (!data?.src) throw new Error("No image returned");
+      return data;
+    }).catch((error) => {
+      contextImageCache.delete(key);
+      throw error;
+    });
+    contextImageCache.set(key, request);
+  }
+  return contextImageCache.get(key);
+}
+
 function ContextQuestionImage({ word, context }) {
-  const [image, setImage] = useState(null);
-  const [status, setStatus] = useState("loading");
+  const [image, setImage] = useState(() => null);
+  const [status, setStatus] = useState(() => "loading");
 
   useEffect(() => {
-    const controller = new AbortController();
-    setImage(null);
-    setStatus("loading");
-    async function loadImage() {
-      try {
-        const response = await fetch("/api/word-image", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ word, context }),
-          signal: controller.signal
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Image request failed");
-        if (!data?.src) throw new Error("No image returned");
-        setImage(data);
-        setStatus("ready");
-      } catch (error) {
-        if (error.name !== "AbortError") setStatus("error");
-      }
+    let active = true;
+    const key = JSON.stringify([word, context]);
+    const cached = contextImageCache.get(key);
+    if (cached && typeof cached.then !== "function") {
+      setImage(cached);
+      setStatus("ready");
+    } else {
+      setImage(null);
+      setStatus("loading");
     }
-    loadImage();
-    return () => controller.abort();
+    loadContextImage(word, context).then((data) => {
+      if (!active) return;
+      contextImageCache.set(key, data);
+      setImage(data);
+      setStatus("ready");
+    }).catch(() => {
+      if (active) setStatus("error");
+    });
+    return () => { active = false; };
   }, [word, context]);
 
   if (status === "loading") return <div className="word-image-placeholder">Подбираю изображение…</div>;
   if (status !== "ready" || !image) return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
-  return <figure className="word-image-card"><img src={image.src} alt="Иллюстрация к заданию" loading="eager" /></figure>;
+  return <figure className="word-image-card grammar-test-image-ready"><img src={image.src} alt="Иллюстрация к заданию" loading="eager" decoding="async" /></figure>;
+}
+
+function getQuestionImageRequest(question) {
+  if (!question) return null;
+  if (question.type === "vocabulary") return { word: question.word, context: question.query };
+  if (question.type === "listening") return { word: "listening exercise scene", context: question.audioText };
+  if (question.type === "reading") return { word: question.prompt, context: question.passage };
+  return { word: question.russian, context: question.topic || question.note };
+}
+
+function preloadQuestionImage(question) {
+  const request = getQuestionImageRequest(question);
+  if (request) loadContextImage(request.word, request.context).catch(() => {});
 }
 
 const QUESTIONS = [
@@ -441,18 +474,21 @@ export default function GrammarTestPage({ includeAllSections = false }) {
     } else if (index === questions.length - 1) {
       setFinished(true);
     } else {
+      preloadQuestionImage(questions[index + 1]);
       setIndex((value) => value + 1);
     }
   }
 
   function continueAfterVocabulary() {
     setVocabularyFinished(false);
+    preloadQuestionImage(questions[20]);
     setIndex(20);
   }
 
   function continueAfterSection() {
     const nextIndex = sectionCheckpoint === "grammar" ? 30 : 37;
     setSectionCheckpoint(null);
+    preloadQuestionImage(questions[nextIndex]);
     setIndex(nextIndex);
   }
 
