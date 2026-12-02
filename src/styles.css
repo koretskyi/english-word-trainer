@@ -6052,3 +6052,48 @@ button:disabled {
   background: #f1f4f8;
   border-color: #d7dee8;
 }
+
+
+/* Grammar practice timer and source attribution */
+.grammar-live-time,
+.grammar-completion-time {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.grammar-live-time strong,
+.grammar-completion-time strong {
+  color: var(--text-color, #263247);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.grammar-completion-time {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.grammar-source {
+  margin: -12px 0 20px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.grammar-source a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.grammar-test-start {
+  text-align: left;
+}
+.grammar-test-start .grammar-intro-copy {
+  margin-top: 10px;
+}
+.grammar-test-start .grammar-submit {
+  margin-top: 22px;
+}
+@media (max-width: 560px) {
+  .grammar-live-time {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
