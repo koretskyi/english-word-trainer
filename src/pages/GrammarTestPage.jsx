@@ -239,7 +239,6 @@ export default function GrammarTestPage() {
         <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
           <strong className="known-result-message">✓ Все задания выполнены</strong>
         </div>
-        <p className="grammar-completion-time">Время прохождения: <strong>{formatTime(finalTime)}</strong></p>
       </section>
     );
   }
