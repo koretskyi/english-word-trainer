@@ -133,11 +133,8 @@ function ContextQuestionImage({ word, context }) {
 }
 
 function getQuestionImageRequest(question) {
-  if (!question) return null;
-  if (question.type === "vocabulary") return { word: question.word, context: question.query };
-  if (question.type === "listening") return { word: "listening exercise scene", context: question.audioText };
-  if (question.type === "reading") return { word: question.prompt, context: question.passage };
-  return { word: question.russian, context: question.topic || question.note };
+  if (!question || question.type !== "vocabulary") return null;
+  return { word: question.word, context: question.query };
 }
 
 function preloadQuestionImage(question) {
@@ -602,9 +599,6 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         {question.type === "listening" ? (
           <>
             <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
-            <div className="study-card-image-slot">
-              <ContextQuestionImage word="listening exercise scene" context={question.audioText} />
-            </div>
             <div className="grammar-listening-player">
               <button type="button" className="button button-secondary grammar-listening-play" onClick={playListeningAudio}>
                 ▶ Прослушать запись
@@ -616,9 +610,6 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         ) : question.type === "reading" ? (
           <>
             <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
-            <div className="study-card-image-slot">
-              <ContextQuestionImage word={question.prompt} context={question.passage} />
-            </div>
             <div className="grammar-reading-passage">{question.passage}</div>
             {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
             <h2 className="grammar-question">{question.prompt}</h2>
@@ -634,9 +625,6 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         ) : (
           <>
             <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
-            <div className="study-card-image-slot">
-              <ContextQuestionImage word={question.russian} context={question.topic || question.note} />
-            </div>
             <h2 className="grammar-question">{question.russian}</h2>
           </>
         )}
