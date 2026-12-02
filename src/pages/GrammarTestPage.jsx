@@ -187,7 +187,7 @@ export default function GrammarTestPage() {
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const question = QUESTIONS[index];
-  const progress = Math.round((index / QUESTIONS.length) * 100);
+  const progress = Math.round(((index + 1) / QUESTIONS.length) * 100);
 
   function answerQuestion(optionIndex) {
     const nextAnswers = [...answers, { correct: optionIndex === question.correct, selected: optionIndex, correctOption: question.correct, questionIndex: index }];
