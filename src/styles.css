@@ -7231,3 +7231,42 @@ button:disabled {
   background: #69a936 !important;
   border-color: #69a936 !important;
 }
+
+/* Final answer-state rules for the combined vocabulary test.
+   Do not dim/disable every option after a click; only the chosen answer turns green. */
+.grammar-panel .grammar-vocabulary-options .grammar-option,
+.grammar-panel .grammar-vocabulary-options .grammar-option:hover,
+.grammar-panel .grammar-vocabulary-options .grammar-option:active,
+.grammar-panel .grammar-vocabulary-options .grammar-option:focus,
+.grammar-panel .grammar-vocabulary-options .grammar-option:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.grammar-panel .grammar-vocabulary-options .grammar-option:not(.selected),
+.grammar-panel .grammar-vocabulary-options .grammar-option:not(.selected):hover,
+.grammar-panel .grammar-vocabulary-options .grammar-option:not(.selected):active,
+.grammar-panel .grammar-vocabulary-options .grammar-option:not(.selected):focus,
+.grammar-panel .grammar-vocabulary-options .grammar-option:not(.selected):focus-visible {
+  border-color: #dce7d0 !important;
+  background: #fff !important;
+  color: #263247 !important;
+  opacity: 1 !important;
+}
+.grammar-panel .grammar-vocabulary-options .grammar-option.selected,
+.grammar-panel .grammar-vocabulary-options .grammar-option.selected:hover,
+.grammar-panel .grammar-vocabulary-options .grammar-option.selected:active,
+.grammar-panel .grammar-vocabulary-options .grammar-option.selected:focus,
+.grammar-panel .grammar-vocabulary-options .grammar-option.selected:focus-visible {
+  border: 1px solid #78bd45 !important;
+  background: #e3f5c9 !important;
+  color: #263247 !important;
+  opacity: 1 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.grammar-panel .grammar-vocabulary-options .grammar-option.selected .grammar-option-letter {
+  color: #fff !important;
+  background: #69a936 !important;
+  border-color: #69a936 !important;
+}
