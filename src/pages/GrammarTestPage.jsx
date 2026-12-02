@@ -376,7 +376,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   const [finished, setFinished] = useState(false);
   const [vocabularyFinished, setVocabularyFinished] = useState(false);
   const [sectionCheckpoint, setSectionCheckpoint] = useState(null);
-  const [remainingSeconds, setRemainingSeconds] = useState(15 * 60);
+  const [remainingSeconds, setRemainingSeconds] = useState(10 * 60);
   const question = questions[index];
   const correctCount = answers.filter((answer) => answer.correct).length;
   const vocabularyLevels = [
@@ -480,7 +480,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     setFinished(false);
     setVocabularyFinished(false);
     setSectionCheckpoint(null);
-    setRemainingSeconds(15 * 60);
+    setRemainingSeconds(10 * 60);
   }
 
   if (vocabularyFinished) {
