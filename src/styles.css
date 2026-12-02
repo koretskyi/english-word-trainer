@@ -6925,9 +6925,9 @@ button:disabled {
 }
 .grammar-vocabulary-level-result {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) 52px 64px minmax(112px, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   box-sizing: border-box;
   padding: 11px 14px;
@@ -6941,8 +6941,9 @@ button:disabled {
   justify-self: start;
   text-align: left;
 }
-.grammar-vocabulary-level-result > span:nth-child(2) {
-  min-width: 42px;
+.grammar-vocabulary-level-result > span:nth-child(2),
+.grammar-vocabulary-level-result > span:nth-child(3) {
+  min-width: 0;
   justify-self: center;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -6955,13 +6956,14 @@ button:disabled {
   font-weight: 700;
 }
 .grammar-final-results .grammar-vocabulary-level-result {
-  grid-template-columns: minmax(0, 1.45fr) 64px minmax(100px, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) 52px 64px minmax(112px, 1fr);
 }
-.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(2) {
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(2),
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(3) {
   justify-self: center;
 }
 .grammar-final-results .grammar-vocabulary-level-result > span:last-child {
-  min-width: 100px;
+  min-width: 0;
 }
 .grammar-vocabulary-level-result .is-passed { color: #527f24; }
 .grammar-vocabulary-level-result .is-not-passed { color: #788394; }
