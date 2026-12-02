@@ -7270,3 +7270,20 @@ button:disabled {
   background: #69a936 !important;
   border-color: #69a936 !important;
 }
+
+/* Smoothly reveal each new Words-card illustration only after the image is decoded. */
+.study-card-shell > .study-card-image-slot:not(.is-feedback) .word-image-card img {
+  opacity: 0;
+  transform: scale(.985);
+  transition: opacity 320ms ease, transform 420ms ease;
+}
+.study-card-shell > .study-card-image-slot:not(.is-feedback) .word-image-card.is-loaded img {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-card-shell > .study-card-image-slot:not(.is-feedback) .word-image-card img {
+    transition: none;
+    transform: none;
+  }
+}
