@@ -7659,3 +7659,52 @@ button:disabled {
   border-color: #2547bb;
   background: #2547bb;
 }
+
+
+/* Audition controls: use the same distinct accent colours as the Words tab. */
+.audition-panel .audition-card-shell .word-answer-actions > .word-microphone-button {
+  border: 1px solid #8bcf35 !important;
+  background: #8bcf35 !important;
+  color: #243414 !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .word-microphone-button:hover:not(:disabled) {
+  border-color: #7fbd2e !important;
+  background: #7fbd2e !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .word-microphone-button.is-listening,
+.audition-panel .audition-card-shell .word-answer-actions > .word-microphone-button:disabled {
+  border-color: #8bcf35 !important;
+  background: #dff0c8 !important;
+  color: #426b20 !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .audition-replay-button {
+  border: 1px solid #3157d5 !important;
+  background: #3157d5 !important;
+  color: #fff !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .audition-replay-button:hover:not(:disabled) {
+  border-color: #2547bb !important;
+  background: #2547bb !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .audition-replay-button.is-pending,
+.audition-panel .audition-card-shell .word-answer-actions > .audition-replay-button.is-playing {
+  border-color: #dce6ff !important;
+  background: #e9eeff !important;
+  color: #3157d5 !important;
+  box-shadow: none !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .button-dont-know {
+  border: 1px solid #f0b8c7 !important;
+  background: #fde8ee !important;
+  color: #963f59 !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .button-dont-know:hover:not(:disabled) {
+  border-color: #e99bb1 !important;
+  background: #fbdbe4 !important;
+}
+.audition-panel .audition-card-shell .word-answer-actions > .button-dont-know:disabled {
+  border-color: #f0b8c7 !important;
+  background: #f9dce5 !important;
+  color: #963f59 !important;
+  opacity: 1 !important;
+}
