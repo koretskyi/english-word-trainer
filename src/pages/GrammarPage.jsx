@@ -32,7 +32,7 @@ export default function GrammarPage() {
         <div className="panel grammar-intro-panel grammar-practice-intro">
           <p className="eyebrow">ПРАКТИКА</p>
           <h2>Проверь, как усвоил материал</h2>
-          <p className="grammar-intro-copy">10 заданий по пяти грамматическим темам и 5 заданий на понимание английского текста. После каждого ответа переходи к следующему вопросу, а в конце увидишь результат по каждой теме.</p>
+          <p className="grammar-intro-copy">10 заданий по пяти грамматическим темам и 7 текстов на понимание — от A2 до C1. Время прохождения засчитывается автоматически, без ограничения по времени. В конце увидишь результат по каждой теме.</p>
         </div>
         <GrammarTestPage />
       </section>
