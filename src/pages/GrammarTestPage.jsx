@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function normalizeWord(part) {
   return part.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9'-]+$/gi, "");
@@ -139,6 +139,22 @@ const QUESTIONS = [
 ,
 
   {
+    type: "reading", level: "A2",
+    passage: "Emma started a new job on Monday. She usually takes the bus, but it was late that morning. She got off two stops early and walked to the office. She arrived at 8:45, just five minutes before her first meeting.",
+    prompt: "Why did Emma walk to the office?",
+    options: ["Her bus was late.", "She wanted to buy breakfast.", "The office was closed.", "She missed her meeting."],
+    correct: 0,
+    note: "The bus was late, so Emma got off early and walked the rest of the way."
+  },
+  {
+    type: "reading", level: "A2",
+    passage: "Tom went to the cinema with his sister on Saturday. Their film started at half past six. They bought popcorn and found their seats. Tom turned off his phone because he did not want to disturb the people around him. They both enjoyed the funny ending.",
+    prompt: "Why did Tom turn off his phone?",
+    options: ["The battery was empty.", "He did not want to disturb other people.", "His sister asked him to leave.", "The film was too long."],
+    correct: 1,
+    note: "Tom turned off his phone so that it would not disturb other people in the cinema."
+  },
+  {
     type: "reading", level: "B1",
     passage: "Maya had planned to take the earlier train, but a colleague called just as she was leaving. By the time she reached the station, the next train was the only realistic option.",
     prompt: "Why did Maya miss the train she had originally planned to take?",
@@ -164,19 +180,23 @@ const QUESTIONS = [
   },
   {
     type: "reading", level: "C1",
-    passage: "The report stops short of claiming that remote work improves productivity; instead, it argues that the apparent gains are concentrated in roles where output can be measured independently of hours spent online. In teams whose work depends on informal coordination, the same figures tell a less conclusive story.",
-    prompt: "Which interpretation best captures the author's position?",
-    options: ["The productivity benefits of remote work appear conditional on the nature of the work and how output is assessed.", "Remote work increases productivity only when employees spend fewer hours online.", "The report demonstrates that informal coordination is incompatible with remote work.", "The figures prove that remote teams are generally more productive than office-based teams."],
+    source: "Adapted from Vox, “How a traffic-clogged city became a model for urban cycling”",
+    sourceUrl: "https://www.vox.com/future-perfect/512185/urban-cycling-commuting-infrastructure-bogota",
+    passage: "Bogotá has spent decades making cycling a normal part of city life. It now has more than 600 kilometres of cycle routes, and hundreds of thousands of people use them every day. But the progress has not made cycling completely safe: dozens of cyclists were killed in traffic in 2024. The city’s experience suggests that building bike lanes can change how people travel, but the routes also need to be safe, connected and properly maintained.",
+    prompt: "What is the main point of the passage?",
+    options: ["More people cycling does not remove the need to improve road safety.", "Bogotá has decided to replace all buses with bicycles.", "The city’s cycling network has reduced the number of daily journeys.", "Most people in Bogotá use bicycles only at weekends."],
     correct: 0,
-    note: "The author qualifies the apparent gains by both job type and measurement method, while explicitly avoiding a universal conclusion."
+    note: "The passage recognises the growth of cycling while stressing that safety and good infrastructure remain important."
   },
   {
     type: "reading", level: "C1",
-    passage: "When the university announced that attendance would no longer be recorded, administrators expected a measurable decline. Attendance remained broadly stable, yet the students who stopped attending were disproportionately those who had previously reported that lectures offered little beyond the assigned reading.",
-    prompt: "What can most reasonably be inferred from the final sentence?",
-    options: ["For some students, the perceived added value of lectures influenced whether they attended.", "Removing attendance records caused students to become less interested in their courses.", "Students who relied on assigned reading generally achieved higher grades.", "The university's original prediction was accurate for the majority of students."],
+    source: "Adapted from The Guardian, review of the film “Hamnet”",
+    sourceUrl: "https://www.theguardian.com/film/2026/jan/06/hamnet-review-paul-mescal-jessie-buckley-shakespeare-hamlet",
+    passage: "The film Hamnet imagines how the death of Shakespeare’s young son may have affected the writer and his family. It connects their private loss with the emotions later found in Hamlet. The idea gives the story a strong emotional centre, but it remains an interpretation: there is no clear historical proof that the death directly inspired the play.",
+    prompt: "Why should the film’s central idea be treated as an interpretation rather than a proven fact?",
+    options: ["The historical record does not confirm a direct link between the family tragedy and the play.", "Shakespeare wrote Hamlet before his son was born.", "The film is based entirely on a modern fictional character.", "The director has said that the events never took place."],
     correct: 0,
-    note: "The passage connects non-attendance with students' prior view that lectures added little to the reading. It does not establish effects on grades or overall interest."
+    note: "The film offers a possible emotional explanation, but the available historical evidence cannot prove that this event directly inspired Hamlet."
   }
 ];
 
@@ -186,16 +206,44 @@ export default function GrammarTestPage() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [startedAt, setStartedAt] = useState(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [finalTime, setFinalTime] = useState(0);
+
+  useEffect(() => {
+    if (!started || finished || !startedAt) return undefined;
+    const timer = window.setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [started, finished, startedAt]);
+
+  function formatTime(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+    return minutes + ":" + seconds;
+  }
+
+  function startTest() {
+    const now = Date.now();
+    setStartedAt(now);
+    setElapsedSeconds(0);
+    setStarted(true);
+  }
   const question = QUESTIONS[index];
   const progress = Math.round((answers.length / QUESTIONS.length) * 100);
 
   function answerQuestion(optionIndex) {
     const nextAnswers = [...answers, { correct: optionIndex === question.correct, selected: optionIndex, correctOption: question.correct, questionIndex: index }];
     setAnswers(nextAnswers);
-    if (index === QUESTIONS.length - 1) setFinished(true);
+    if (index === QUESTIONS.length - 1) {
+      setFinalTime(Math.floor((Date.now() - startedAt) / 1000));
+      setFinished(true);
+    }
     else setIndex((value) => value + 1);
   }
-  function restart() { setIndex(0); setAnswers([]); setFinished(false); }
+  function restart() { setIndex(0); setAnswers([]); setFinished(false); setStarted(false); setStartedAt(null); setElapsedSeconds(0); setFinalTime(0); }
 
   if (finished) {
     const score = answers.filter((answer) => answer.correct).length;
@@ -205,6 +253,7 @@ export default function GrammarTestPage() {
         <h2>Тест завершён</h2>
         <div className="grammar-result-score">{score} из {QUESTIONS.length}</div>
         <p className="grammar-result-caption">Правильных ответов</p>
+        <div className="grammar-completion-time">Время прохождения: <strong>{formatTime(finalTime)}</strong></div>
         <div className="grammar-topic-results">
           {TOPICS.map((topic) => {
             const topicQuestions = QUESTIONS.map((item, questionIndex) => ({ ...item, questionIndex })).filter((item) => item.topic === topic);
@@ -218,10 +267,22 @@ export default function GrammarTestPage() {
     );
   }
 
+  if (!started) {
+    return (
+      <section className="panel grammar-panel grammar-test-start">
+        <p className="eyebrow">ГОТОВ К ПРАКТИКЕ?</p>
+        <h2>{QUESTIONS.length} заданий</h2>
+        <p className="grammar-intro-copy">10 заданий по грамматике и 7 текстов на понимание — от A2 до C1. Время будет засекаться с момента старта. Ограничения по времени нет.</p>
+        <button className="button button-primary grammar-submit" type="button" onClick={startTest}>Начать тест</button>
+      </section>
+    );
+  }
+
   return (
     <section className="panel grammar-panel">
       <div className="card-topline">
         <span>Вопрос {index + 1} из {QUESTIONS.length}</span>
+        <span className="grammar-live-time">Время: <strong>{formatTime(elapsedSeconds)}</strong></span>
         <span className="level-badge">{question.type === "reading" ? question.level + " · Чтение" : question.topic}</span>
       </div>
       <div className="learning-progress-card" aria-label={"Прогресс теста: " + progress + "%"}>
@@ -232,6 +293,7 @@ export default function GrammarTestPage() {
         <>
           <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
           <div className="grammar-reading-passage">{question.passage}</div>
+          {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
           <h2 className="grammar-question">{question.prompt}</h2>
         </>
       ) : (
