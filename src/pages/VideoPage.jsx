@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import WordGap, { createWordGapOpenedPositions } from "../components/LetterGap.jsx";
+import WordGap from "../components/LetterGap.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
 
 let youtubeIframeApiPromise = null;
@@ -81,8 +81,7 @@ function parseVideoTime(value) {
 }
 
 function buildTrainingBlocks(cues, startSeconds, endSeconds) {
-  // Each subtitle cue is one exercise. Keep YouTube's original cue boundaries and timestamps.
-  return [...cues]
+  const sentenceUnits = [...cues]
     .filter((cue) => {
       const cueStart = Number(cue.start);
       const cueEnd = Number(cue.end);
@@ -91,20 +90,66 @@ function buildTrainingBlocks(cues, startSeconds, endSeconds) {
         cueEnd > startSeconds && cueStart < (endSeconds ?? Infinity);
     })
     .sort((a, b) => Number(a.start) - Number(b.start))
-    .map((cue, index) => {
+    .flatMap((cue) => {
       const start = Math.max(Number(cue.start), startSeconds);
       const end = Math.min(Number(cue.end), endSeconds ?? Infinity);
-      const text = String(cue.text || "").trim();
-      const sentence = { text, start, end };
-      return {
-        id: "cue-" + index,
-        text,
-        sentences: [sentence],
-        start,
-        end,
-      };
-    })
-    .filter((block) => block.end > block.start);
+      const text = String(cue.text || "").replace(/\s+/g, " ").trim();
+      if (!text || end <= start) return [];
+      // Split multi-sentence subtitle cues into separate exercises while
+      // distributing their original time interval proportionally by text length.
+      const parts = text.split(/(?<=[.!?])\s+/).map((part) => part.trim()).filter(Boolean);
+      const totalLength = parts.reduce((sum, part) => sum + part.length, 0) || 1;
+      let consumed = 0;
+      return parts.map((part) => {
+        const sentenceStart = start + (end - start) * consumed / totalLength;
+        consumed += part.length;
+        const sentenceEnd = start + (end - start) * consumed / totalLength;
+        return { text: part, start: sentenceStart, end: sentenceEnd };
+      });
+    });
+
+  // Build substantial exercises. A short trailing remainder is merged into
+  // the previous exercise so normal blocks stay at or above 150 characters.
+  const groups = [];
+  let pending = [];
+  let pendingLength = 0;
+  sentenceUnits.forEach((sentence) => {
+    pending.push(sentence);
+    pendingLength += sentence.text.length + (pending.length > 1 ? 1 : 0);
+    if (pendingLength >= 150) {
+      groups.push(pending);
+      pending = [];
+      pendingLength = 0;
+    }
+  });
+  if (pending.length) {
+    if (groups.length) groups[groups.length - 1] = groups[groups.length - 1].concat(pending);
+    else if (pendingLength >= 150) groups.push(pending);
+  }
+
+  return groups.map((sentences, index) => ({
+    id: "block-" + index,
+    text: sentences.map((sentence) => sentence.text).join(" "),
+    sentences,
+    start: sentences[0].start,
+    end: sentences[sentences.length - 1].end,
+  })).filter((block) => block.end > block.start);
+}
+
+function createVideoOpenedPositions(word) {
+  const letters = [...word];
+  // Words mode reveals roughly one third. Video reveals about 30% more
+  // of the letters while always leaving at least one letter to type.
+  const openedCount = Math.min(
+    Math.max(0, letters.length - 1),
+    Math.ceil(letters.length * (1 / 3) * 1.3)
+  );
+  const positions = letters.map((_, index) => index);
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [positions[i], positions[j]] = [positions[j], positions[i]];
+  }
+  return positions.slice(0, openedCount);
 }
 
 export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {} }) {
@@ -168,7 +213,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
   });
   const openedPositions = useMemo(
     () => Object.fromEntries(exerciseWordTokens.map((token) => [
-      token.id, createWordGapOpenedPositions(token.value),
+      token.id, createVideoOpenedPositions(token.value),
     ])),
     [selectedId, activeBlock?.id]
   );
