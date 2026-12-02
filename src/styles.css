@@ -7154,3 +7154,13 @@ button:disabled {
   outline: 3px solid rgba(139, 207, 53, 0.35);
   outline-offset: 3px;
 }
+
+
+/* Centre the A–D vocabulary choices inside their answer cards. */
+.grammar-vocabulary-study-card .grammar-vocabulary-options .grammar-option {
+  justify-content: center;
+  text-align: center;
+}
+.grammar-vocabulary-study-card .grammar-vocabulary-options .grammar-option > span:last-child {
+  text-align: center;
+}
