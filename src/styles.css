@@ -7197,3 +7197,37 @@ button:disabled {
   top: 50%;
   transform: translateY(-50%);
 }
+
+
+/* Grammar test: show green feedback only on the selected answer, without click/focus rings. */
+.grammar-panel .grammar-option {
+  -webkit-tap-highlight-color: transparent;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.grammar-panel .grammar-option:hover:not(.selected),
+.grammar-panel .grammar-option:active:not(.selected),
+.grammar-panel .grammar-option:focus:not(.selected),
+.grammar-panel .grammar-option:focus-visible:not(.selected) {
+  border-color: #dce7d0 !important;
+  background: #fff !important;
+  color: #263247;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.grammar-panel .grammar-option.selected,
+.grammar-panel .grammar-option.selected:hover,
+.grammar-panel .grammar-option.selected:active,
+.grammar-panel .grammar-option.selected:focus,
+.grammar-panel .grammar-option.selected:focus-visible {
+  border-color: #78bd45 !important;
+  background: #e3f5c9 !important;
+  color: #263247;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.grammar-panel .grammar-option.selected .grammar-option-letter {
+  color: #fff !important;
+  background: #69a936 !important;
+  border-color: #69a936 !important;
+}
