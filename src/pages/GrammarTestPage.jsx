@@ -422,7 +422,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     ...item,
     percent: item.percent ?? Math.round(item.correct / item.total * 100),
     level: item.level ?? getCeLevel(Math.round(item.correct / item.total * 100)),
-    confidence: getConfidence(item.total)
+    confidence: getConfidence(item.answered)
   }));
   const ceLevelRanks = { "Ниже A1": 0, A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
   const weakestSection = [...sectionResults].sort((a, b) => ceLevelRanks[a.level] - ceLevelRanks[b.level])[0];
