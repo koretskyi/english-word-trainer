@@ -404,6 +404,10 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
 
   const startVoiceCapture = useCallback((sentence, sentenceIndex) => {
     if (!activeBlock || !sentence) return;
+    if (recordingSentenceIndex !== null) {
+      captureRef.current?.finish?.();
+      return;
+    }
     setReplayingBlock(false);
     setReplayingSentenceIndex(null);
     playerRef.current?.pauseVideo();
@@ -414,7 +418,14 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
     const capture = startAutoVoiceCapture({
       expectedWord: sentence.text,
       transcriptionMode: "sentence",
+      silenceMs: 1300,
+      noSpeechTimeoutMs: 5000,
+      maxRecordingMs: 20000,
       onStatus: setVoiceStatus,
+      onNoSpeech: () => {
+        setVoiceError("Не услышал речь. Нажми «Ответить голосом» и попробуй ещё раз.");
+        setRecordingSentenceIndex(null);
+      },
       onError: (message) => { setVoiceError(message); setRecordingSentenceIndex(null); },
       onText: (recognizedText) => {
         setSentenceVoiceAnswers((current) => ({ ...current, [sentenceIndex]: recognizedText }));
@@ -630,8 +641,8 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
                     </button>
                     <button className={`button button-secondary${recordingSentenceIndex === sentenceIndex ? " is-active" : ""}`} type="button"
                       onClick={() => startVoiceCapture(sentence, sentenceIndex)}
-                      disabled={voiceStatus === "listening" || voiceStatus === "transcribing"}>
-                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6" /></svg><span>{recordingSentenceIndex === sentenceIndex ? "Говорите…" : "Ответить голосом"}</span></>
+                      disabled={voiceStatus === "transcribing"}>
+                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6" /></svg><span>{recordingSentenceIndex === sentenceIndex ? "Завершить запись" : voiceStatus === "listening" ? "Идёт запись…" : "Ответить голосом"}</span></>
                     </button>
                   </div>
                   {sentenceVoiceAnswers[sentenceIndex] && (
@@ -644,7 +655,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
             </div>
             <div className="video-voice-indicator" role="status" aria-live="polite">
               <span className={"auto-voice-dot" + (voiceStatus === "listening" ? " is-listening" : "")} />
-              {voiceStatus === "listening" ? "Микрофон активен — произнесите предложение…" :
+              {voiceStatus === "listening" ? "Микрофон активен — произнесите всё предложение, затем нажмите «Завершить запись» или дождитесь остановки…" :
                 voiceStatus === "transcribing" ? "Whisper распознаёт вашу речь…" :
                   answerResult === "correct" ? "Все слова восстановлены правильно." : "Заполните поля текстом или голосом."}
             </div>
