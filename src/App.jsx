@@ -265,7 +265,9 @@ function loadVideos() {
   try {
     const saved = localStorage.getItem(VIDEO_LIBRARY_KEY);
     const parsed = saved ? JSON.parse(saved) : [];
-    return Array.isArray(parsed) ? parsed.filter((item) => item && item.id && item.url) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((item) => item && item.id && item.url).map(({ transcript, ...item }) => item)
+      : [];
   } catch {
     return [];
   }
@@ -1208,7 +1210,6 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
         _sourceUrl: source.url,
         _sourceStartTime: source.startTime,
         _sourceEndTime: source.endTime,
-        transcript,
         subtitleCues: Array.isArray(data.cues) ? data.cues : [],
       });
       setSubtitleJobs((current) => ({ ...current, [video.id]: "done" }));
@@ -1448,9 +1449,9 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                     onClick={() => fetchVideoSubtitles(video)}>
                     {subtitleJobs[video.id] === "loading"
                       ? "Загружаю титры…"
-                      : video.transcript ? "Обновить титры" : "Получить титры"}
+                      : (video.subtitleCues?.length || video.transcript) ? "Обновить титры" : "Получить титры"}
                   </button>
-                  {video.transcript && <span className="muted">Титры загружены</span>}
+                  {(video.subtitleCues?.length || video.transcript) > 0 && <span className="muted">Титры загружены</span>}
                   {Array.isArray(video.subtitleCues) && video.subtitleCues.length > 0 && (
                     <details className="admin-subtitle-debug">
                       <summary>Показать субтитры и таймкоды ({video.subtitleCues.length})</summary>
