@@ -360,7 +360,6 @@ export default function GrammarTestPage({ includeAllSections = false }) {
   const [finished, setFinished] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(15 * 60);
   const question = questions[index];
-  const progress = Math.round((answers.length / questions.length) * 100);
   const correctCount = answers.filter((answer) => answer.correct).length;
 
   useEffect(() => {
