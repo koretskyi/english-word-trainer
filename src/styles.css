@@ -7401,19 +7401,22 @@ button:disabled {
   transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 .video-panel .video-library-item:hover {
-  border-color: #b8d99a;
-  background: #fbfef8;
-  box-shadow: 0 5px 16px rgba(45, 65, 37, .08);
+  border-color: #d3dce8;
+  background: #f7f9fc;
+  box-shadow: 0 5px 16px rgba(35, 52, 76, .07);
   transform: translateY(-1px);
 }
 .video-panel .video-library-item.selected {
-  border-color: #8bcf35;
-  background: #f3fae9;
-  box-shadow: 0 0 0 2px rgba(139, 207, 53, .12);
+  border-color: #b8c7dd;
+  background: #edf2f8;
+  box-shadow: 0 0 0 1px rgba(83, 111, 151, .08);
 }
 .video-panel .video-library-play {
-  background: #8bcf35;
-  color: #243414;
+  background: rgb(0 0 0 / 8%);
+  color: #fff;
+}
+.video-panel .video-library-item:hover .video-library-play {
+  background: rgb(0 0 0 / 25%);
 }
 .video-panel .video-training-player-card {
   border-color: #dfe8d8;
