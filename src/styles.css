@@ -7316,3 +7316,35 @@ button:disabled {
     padding: 10px 11px;
   }
 }
+
+
+/* Final assessment rows: keep skill, CEFR level, score and confidence in fixed columns. */
+.grammar-final-results .grammar-vocabulary-level-result {
+  grid-template-columns: minmax(0, 1.4fr) 58px 64px minmax(112px, 1fr);
+}
+.grammar-final-results .grammar-vocabulary-level-result > strong {
+  justify-self: start;
+  text-align: left;
+}
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(2),
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(3) {
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+}
+.grammar-final-results .grammar-vocabulary-level-result > span:last-child {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .grammar-final-results .grammar-vocabulary-level-result {
+    grid-template-columns: minmax(0, 1fr) 42px 52px minmax(94px, auto);
+    gap: 6px;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .grammar-final-results .grammar-vocabulary-level-result > span:last-child {
+    font-size: 11px;
+  }
+}
