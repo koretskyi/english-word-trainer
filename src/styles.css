@@ -6766,3 +6766,122 @@ button:disabled {
   font-size: 13px;
   line-height: 1.6;
 }
+
+
+/* Combined-test vocabulary card: same lime frame and warm pale-green surface as Words.
+   Keep the image, Russian prompt and all four English choices inside one card. */
+.grammar-vocabulary-study-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  margin: 22px 0 18px;
+  padding: 20px 24px;
+  gap: 12px;
+  border: 2px solid #8bcf35;
+  border-radius: 18px;
+  background: #f7fbea;
+  box-shadow: none;
+}
+.grammar-vocabulary-study-card .study-card-image-slot {
+  flex: 0 0 190px;
+  width: 100%;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.grammar-vocabulary-study-card .study-card-image-slot .word-image-card,
+.grammar-vocabulary-study-card .study-card-image-slot .word-image-placeholder {
+  width: min(100%, 360px);
+  height: 180px;
+  min-height: 180px;
+  max-height: 180px;
+  flex: 0 0 180px;
+  margin: 0 auto;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.grammar-vocabulary-study-card .study-card-image-slot .word-image-card img {
+  width: 100%;
+  height: 162px;
+  max-height: 162px;
+  object-fit: contain;
+}
+.grammar-vocabulary-study-card > .russian-sentence {
+  margin: 0;
+  color: #263247;
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+.grammar-vocabulary-study-card .grammar-vocabulary-level {
+  align-self: center;
+  margin: 0 0 2px;
+  padding: 4px 10px;
+  border: 1px solid #c8e3a7;
+  border-radius: 999px;
+  background: #e6f4d2;
+  color: #31551a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.grammar-vocabulary-study-card .grammar-vocabulary-options {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  margin: 0;
+}
+.grammar-vocabulary-study-card .grammar-option {
+  min-height: 54px;
+  padding: 11px 14px;
+  border: 1px solid #dce7d0;
+  border-radius: 13px;
+  background: #fff;
+  color: #263247;
+  text-align: left;
+}
+.grammar-vocabulary-study-card .grammar-option:hover {
+  border-color: #a8cf70;
+  background: #f4faeb;
+  box-shadow: 0 2px 8px rgba(105, 151, 49, .10);
+}
+.grammar-vocabulary-study-card .grammar-option-letter {
+  color: #36577f;
+  background: #e8eff8;
+  border: 1px solid #cbd9ea;
+}
+.grammar-vocabulary-study-card .grammar-option > span:last-child {
+  font-size: 16px;
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .grammar-vocabulary-study-card {
+    padding: 16px 12px;
+    gap: 10px;
+  }
+  .grammar-vocabulary-study-card .study-card-image-slot {
+    flex-basis: 174px;
+    height: 174px;
+  }
+  .grammar-vocabulary-study-card .study-card-image-slot .word-image-card,
+  .grammar-vocabulary-study-card .study-card-image-slot .word-image-placeholder {
+    height: 164px;
+    min-height: 164px;
+    max-height: 164px;
+    flex-basis: 164px;
+  }
+  .grammar-vocabulary-study-card .study-card-image-slot .word-image-card img {
+    height: 146px;
+    max-height: 146px;
+  }
+  .grammar-vocabulary-study-card > .russian-sentence {
+    font-size: 25px;
+  }
+}
