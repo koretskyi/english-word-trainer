@@ -2071,9 +2071,10 @@ export default function App() {
             </button>
             <button
               type="button"
-              className={page === "grammar" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
+              className={page === "grammar" && grammarSection === "theory" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
               onClick={() => {
                 setPage("grammar");
+                setGrammarSection("theory");
                 setShowStats(false);
               }}
             >
