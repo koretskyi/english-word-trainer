@@ -7708,3 +7708,38 @@ button:disabled {
   color: #963f59 !important;
   opacity: 1 !important;
 }
+
+
+/* Video sentence actions: colour the replay and hint controls specifically. */
+.video-panel .video-sentence-actions > button:nth-child(1) {
+  border: 1px solid #3157d5 !important;
+  background: #3157d5 !important;
+  color: #ffffff !important;
+}
+.video-panel .video-sentence-actions > button:nth-child(1):hover:not(:disabled) {
+  border-color: #2547bb !important;
+  background: #2547bb !important;
+  color: #ffffff !important;
+}
+.video-panel .video-sentence-actions > button:nth-child(1).is-active,
+.video-panel .video-sentence-actions > button:nth-child(1):disabled {
+  border-color: #dce6ff !important;
+  background: #e9eeff !important;
+  color: #3157d5 !important;
+}
+.video-panel .video-sentence-actions > button:nth-child(2) {
+  border: 1px solid #f0b8c7 !important;
+  background: #fde8ee !important;
+  color: #963f59 !important;
+}
+.video-panel .video-sentence-actions > button:nth-child(2):hover:not(:disabled) {
+  border-color: #e99bb1 !important;
+  background: #fbdbe4 !important;
+  color: #963f59 !important;
+}
+.video-panel .video-sentence-actions > button:nth-child(2):disabled {
+  border-color: #f0b8c7 !important;
+  background: #f9dce5 !important;
+  color: #963f59 !important;
+  opacity: 1 !important;
+}
