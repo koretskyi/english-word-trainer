@@ -206,18 +206,17 @@ export default function GrammarTestPage() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
-  const [started, setStarted] = useState(false);
-  const [startedAt, setStartedAt] = useState(null);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [finalTime, setFinalTime] = useState(0);
 
   useEffect(() => {
-    if (!started || finished || !startedAt) return undefined;
+    if (finished) return undefined;
     const timer = window.setInterval(() => {
       setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [started, finished, startedAt]);
+  }, [finished, startedAt]);
 
   function formatTime(totalSeconds) {
     const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
@@ -225,12 +224,6 @@ export default function GrammarTestPage() {
     return minutes + ":" + seconds;
   }
 
-  function startTest() {
-    const now = Date.now();
-    setStartedAt(now);
-    setElapsedSeconds(0);
-    setStarted(true);
-  }
   const question = QUESTIONS[index];
   const progress = Math.round((answers.length / QUESTIONS.length) * 100);
 
@@ -243,7 +236,7 @@ export default function GrammarTestPage() {
     }
     else setIndex((value) => value + 1);
   }
-  function restart() { setIndex(0); setAnswers([]); setFinished(false); setStarted(false); setStartedAt(null); setElapsedSeconds(0); setFinalTime(0); }
+  function restart() { setIndex(0); setAnswers([]); setFinished(false); setStartedAt(Date.now()); setElapsedSeconds(0); setFinalTime(0); }
 
   if (finished) {
     const score = answers.filter((answer) => answer.correct).length;
@@ -263,17 +256,6 @@ export default function GrammarTestPage() {
           <div className="grammar-topic-result"><span>Понимание текста</span><strong>{answers.filter((answer) => QUESTIONS[answer.questionIndex]?.type === "reading" && answer.correct).length}/7</strong></div>
         </div>
         <button className="button button-primary" type="button" onClick={restart}>Пройти ещё раз</button>
-      </section>
-    );
-  }
-
-  if (!started) {
-    return (
-      <section className="panel grammar-panel grammar-test-start">
-        <p className="eyebrow">ГОТОВ К ПРАКТИКЕ?</p>
-        <h2>{QUESTIONS.length} заданий</h2>
-        <p className="grammar-intro-copy">10 заданий по грамматике и 7 текстов на понимание — от A2 до C1. Время будет засекаться с момента старта. Ограничения по времени нет.</p>
-        <button className="button button-primary grammar-submit" type="button" onClick={startTest}>Начать тест</button>
       </section>
     );
   }
