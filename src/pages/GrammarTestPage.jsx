@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createVocabularyQuestions } from "./VocabularyTestPage.jsx";
+
 
 function normalizeWord(part) {
   return part.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9'-]+$/gi, "");
@@ -14,6 +14,89 @@ function renderComparedSentence(sentence, sharedWords) {
     const word = normalizeWord(part);
     return sharedWords.has(word) ? part : <span className="grammar-difference" key={index}>{part}</span>;
   });
+}
+
+
+const VOCABULARY_BANK = [
+  { level: "B1", word: "avoid", russian: "избегать", options: ["avoid", "prevent", "deny", "escape"], query: "person avoiding an obstacle on a path" },
+  { level: "B1", word: "require", russian: "требовать / нуждаться", options: ["require", "request", "provide", "allow"], query: "workplace checklist of required documents" },
+  { level: "B1", word: "maintain", russian: "поддерживать / сохранять", options: ["maintain", "remain", "repair", "obtain"], query: "mechanic maintaining a machine" },
+  { level: "B1", word: "benefit", russian: "преимущество / польза", options: ["benefit", "feature", "purpose", "effort"], query: "person enjoying the benefits of exercise outdoors" },
+  { level: "B1", word: "approach", russian: "подход / способ", options: ["approach", "attitude", "attempt", "outcome"], query: "team discussing a project strategy around a table" },
+
+  { level: "B2", word: "reluctant", russian: "неохотно согласный", options: ["reluctant", "hesitant", "indifferent", "unwilling"], query: "person hesitating before making a decision" },
+  { level: "B2", word: "substantial", russian: "значительный / существенный", options: ["substantial", "considerable", "sufficient", "moderate"], query: "large stack of books and documents on a desk" },
+  { level: "B2", word: "retain", russian: "сохранять / удерживать", options: ["retain", "regain", "obtain", "restrain"], query: "hand holding onto a rope firmly" },
+  { level: "B2", word: "undermine", russian: "подрывать / ослаблять", options: ["undermine", "overlook", "overcome", "undergo"], query: "cracked foundation beneath a building" },
+  { level: "B2", word: "compelling", russian: "убедительный / захватывающий", options: ["compelling", "convincing", "controversial", "comprehensive"], query: "speaker making a persuasive presentation to an audience" },
+  { level: "B2", word: "feasible", russian: "осуществимый / выполнимый", options: ["feasible", "flexible", "reliable", "eligible"], query: "engineers planning a practical construction project" },
+  { level: "B2", word: "inevitable", russian: "неизбежный", options: ["inevitable", "imminent", "unintentional", "inadequate"], query: "approaching storm clouds over a landscape" },
+  { level: "B2", word: "distinguish", russian: "различать / отличать", options: ["distinguish", "determine", "demonstrate", "distribute"], query: "two similar objects being compared side by side" },
+
+  { level: "C1", word: "ambiguous", russian: "двусмысленный / неоднозначный", options: ["ambiguous", "arbitrary", "explicit", "obsolete"], query: "unclear road sign with two possible directions" },
+  { level: "C1", word: "discrepancy", russian: "расхождение / несоответствие", options: ["discrepancy", "distinction", "deficiency", "disruption"], query: "two business reports showing different figures" },
+  { level: "C1", word: "alleviate", russian: "облегчать / смягчать", options: ["alleviate", "aggravate", "eliminate", "allocate"], query: "person receiving relief from back pain after treatment" },
+  { level: "C1", word: "exacerbate", russian: "усугублять / обострять", options: ["exacerbate", "exaggerate", "accelerate", "exhaust"], query: "traffic congestion getting worse in a city" },
+  { level: "C1", word: "scrutiny", russian: "тщательная проверка / пристальное внимание", options: ["scrutiny", "supervision", "speculation", "surveillance"], query: "magnifying glass examining a detailed document" },
+  { level: "C1", word: "prevalent", russian: "широко распространённый", options: ["prevalent", "prominent", "persistent", "proficient"], query: "crowded city street showing a widespread trend" },
+  { level: "C1", word: "coherent", russian: "логичный / связный", options: ["coherent", "consistent", "consecutive", "comprehensive"], query: "well organised notes and connected ideas on paper" }
+];
+
+function shuffleQuestions(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function createVocabularyQuestions() {
+  const selected = [
+    ...shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === "B1")).slice(0, 5),
+    ...shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === "B2")).slice(0, 8),
+    ...shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === "C1")).slice(0, 7)
+  ];
+  return shuffleQuestions(selected).map((item) => {
+    const options = shuffleQuestions(item.options);
+    return { ...item, options, correct: options.indexOf(item.word) };
+  });
+}
+
+function VocabularyQuestionImage({ question }) {
+  const [image, setImage] = useState(null);
+  const [status, setStatus] = useState("loading");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setImage(null);
+    setStatus("loading");
+    async function loadImage() {
+      try {
+        const response = await fetch("/api/word-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ word: question.word, context: question.query }),
+          signal: controller.signal
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Image request failed");
+        if (!data?.src) throw new Error("No image returned");
+        setImage(data);
+        setStatus("ready");
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setStatus("error");
+        }
+      }
+    }
+    loadImage();
+    return () => controller.abort();
+  }, [question.word, question.query]);
+
+  if (status === "loading") return <div className="word-image-placeholder">Подбираю изображение…</div>;
+  if (status !== "ready" || !image) return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
+  return <figure className="word-image-card"><img src={image.src} alt="Иллюстрация к слову" loading="eager" /></figure>;
 }
 
 const QUESTIONS = [
@@ -249,13 +332,10 @@ const TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
 function createFullTestQuestions() {
   const vocabulary = createVocabularyQuestions().map((item) => ({
+    ...item,
     type: "vocabulary",
-    level: "B1",
-    word: item.word,
-    prompt: `What does “${item.word}” mean?`,
-    options: item.options,
-    correct: item.options.indexOf(item.meaning),
-    note: item.meaning,
+    prompt: item.russian,
+    note: item.word
   }));
   const grammar = QUESTIONS.filter((question) => !question.type);
   const reading = QUESTIONS.filter((question) => question.type === "reading");
@@ -370,8 +450,14 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         </>
       ) : question.type === "vocabulary" ? (
         <>
-          <p className="eyebrow">КАРТОЧКА СЛОВА · ВЫБЕРИ ЗНАЧЕНИЕ</p>
-          <div className="grammar-vocabulary-card"><span>ENGLISH WORD</span><strong>{question.word}</strong></div>
+          <p className="eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>
+          <div className="grammar-vocabulary-study-card">
+            <div className="study-card-image-slot">
+              <VocabularyQuestionImage question={question} />
+            </div>
+            <h2 className="russian-sentence">{question.russian}</h2>
+            <span className="grammar-vocabulary-level">{question.level}</span>
+          </div>
         </>
       ) : (
         <>
@@ -383,7 +469,7 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         {question.options.map((option, optionIndex) => (
           <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
             <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-            <span>{question.type === "reading" || question.type === "vocabulary" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
+            <span>{question.type === "reading" ? option : question.type === "vocabulary" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
           </button>
         ))}
       </div>
