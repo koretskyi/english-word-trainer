@@ -65,7 +65,6 @@ const B1_WORDS = [
   ["maintain", "to keep something at the same level or in good condition"],
   ["occur", "to happen"],
   ["complicated", "difficult to understand or deal with"],
-  ["struggle", "to try hard when something is difficult"],
   ["slightly", "a little; not very much"],
   ["recommend", "to say that something is good and worth trying"],
   ["guarantee", "a promise that something will happen or be done"]
