@@ -152,6 +152,7 @@ export default function VocabularyTestPage() {
         </div>
       </div>
       <p className="eyebrow">CHOOSE THE CORRECT MEANING</p>
+      <p className="grammar-source">Word list: <a href="https://word-by-word.ru/ratings/cefr-b1" target="_blank" rel="noreferrer">CEFR B1 vocabulary · Word by Word</a></p>
       <div className="vocabulary-test-questions">
         {questions.map((question, index) => (
           <article className="vocabulary-test-question" key={question.word}>
