@@ -1451,7 +1451,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                       ? "Загружаю титры…"
                       : (video.subtitleCues?.length || video.transcript) ? "Обновить титры" : "Получить титры"}
                   </button>
-                  {(video.subtitleCues?.length || video.transcript) > 0 && <span className="muted">Титры загружены</span>}
+                  {Boolean(video.subtitleCues?.length || video.transcript) && <span className="muted">Титры загружены</span>}
                   {Array.isArray(video.subtitleCues) && video.subtitleCues.length > 0 && (
                     <details className="admin-subtitle-debug">
                       <summary>Показать субтитры и таймкоды ({video.subtitleCues.length})</summary>
