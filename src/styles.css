@@ -5937,9 +5937,9 @@ button:disabled {
   border-color: #9aaeea;
 }
 .grammar-option.selected {
-  border-color: var(--primary);
-  background: #f0f4ff;
-  box-shadow: 0 0 0 1px var(--primary) inset;
+  border-color: #78bd45;
+  background: #e3f5c9;
+  box-shadow: 0 0 0 1px #78bd45 inset;
 }
 .grammar-option-letter {
   display: grid;
@@ -5954,7 +5954,7 @@ button:disabled {
 }
 .grammar-option.selected .grammar-option-letter {
   color: #fff;
-  background: var(--primary);
+  background: #69a936;
 }
 .grammar-submit {
   margin-top: 22px;
