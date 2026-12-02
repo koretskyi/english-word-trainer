@@ -289,13 +289,14 @@ async def transcribe_audio(request: Request):
     ]
     recognized_tokens = [token for token in recognized_tokens if token]
 
-    # Scale the allowed edit distance to the target length. Short words need
-    # stricter matching; retain up to three edits for longer vocabulary.
+    # Short words must match exactly: a one-letter edit can turn them into
+    # another valid word (for example, "cat" -> "car"). Keep fuzzy matching
+    # only for longer targets, where transcription noise is less ambiguous.
     target_length = len(expected_normalized)
     max_edit_distance = (
-        0 if target_length <= 2 else
-        1 if target_length <= 5 else
-        2 if target_length <= 8 else
+        0 if target_length <= 5 else
+        1 if target_length <= 8 else
+        2 if target_length <= 12 else
         3
     )
     distances = [
