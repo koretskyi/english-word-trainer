@@ -266,6 +266,14 @@ const QUESTIONS = [
 ,
 
   {
+    type: "reading", level: "A1",
+    passage: "Lucy lives near the city centre. Every morning, she walks to the bus stop and takes the number 12 bus to work. She starts work at nine o'clock. On Fridays, she finishes early and meets her friend Anna for coffee.",
+    prompt: "How does Lucy usually get to work?",
+    options: ["By bus", "By train", "By car", "On foot"],
+    correct: 0,
+    note: "Lucy walks to the bus stop and then takes the number 12 bus to work."
+  },
+  {
     type: "reading", level: "A2",
     passage: "Emma started a new job on Monday. She usually takes the bus, but it was late that morning. She got off two stops early and walked to the office. She arrived at 8:45, just five minutes before her first meeting.",
     prompt: "Why did Emma walk to the office?",
@@ -274,20 +282,12 @@ const QUESTIONS = [
     note: "The bus was late, so Emma got off early and walked the rest of the way."
   },
   {
-    type: "reading", level: "A2",
-    passage: "Tom went to the cinema with his sister on Saturday. Their film started at half past six. They bought popcorn and found their seats. Tom turned off his phone because he did not want to disturb the people around him. They both enjoyed the funny ending.",
-    prompt: "Why did Tom turn off his phone?",
-    options: ["The battery was empty.", "He did not want to disturb other people.", "His sister asked him to leave.", "The film was too long."],
-    correct: 1,
-    note: "Tom turned off his phone so that it would not disturb other people in the cinema."
-  },
-  {
     type: "reading", level: "B1",
     passage: "Maya had planned to take the earlier train, but a colleague called just as she was leaving. By the time she reached the station, the next train was the only realistic option.",
     prompt: "Why did Maya miss the train she had originally planned to take?",
     options: ["A colleague's call delayed her departure.", "The earlier train was cancelled unexpectedly.", "She deliberately changed her travel plans.", "The station was further away than she expected."],
     correct: 0,
-    note: "The passage links the colleague's call with her late arrival. It does not say the train was cancelled or that she changed her mind."
+    note: "The colleague's call delayed Maya, and she reached the station too late for the earlier train."
   },
   {
     type: "reading", level: "B2",
@@ -298,32 +298,12 @@ const QUESTIONS = [
     note: "The roadworks are a confounding factor: they may partly explain the rise, so the figures alone do not establish the scheme's effect."
   },
   {
-    type: "reading", level: "B2",
-    passage: "Although the museum's new audio guide was praised for making the collection more accessible, several visitors complained that its detailed commentary encouraged them to follow a fixed route. The museum is now considering shorter, optional recordings.",
-    prompt: "What problem are the proposed shorter recordings most likely intended to address?",
-    options: ["Visitors feel less free to explore the collection at their own pace.", "The current recordings contain too little historical information.", "The audio guide is difficult to use for visitors with hearing loss.", "Visitors are unable to choose which language they listen to."],
-    correct: 0,
-    note: "The complaint concerns the guide directing visitors along a fixed route. Optional shorter recordings could give them more control over how they explore."
-  },
-  {
     type: "reading", level: "C1",
-    source: "Adapted from Vox, “How a traffic-clogged city became a model for urban cycling”",
-    sourceUrl: "https://www.vox.com/future-perfect/512185/urban-cycling-commuting-infrastructure-bogota",
-    passage: "Bogotá has spent decades making cycling a normal part of city life. It now has more than 600 kilometres of cycle routes, and hundreds of thousands of people use them every day. But the progress has not made cycling completely safe: dozens of cyclists were killed in traffic in 2024. The city’s experience suggests that building bike lanes can change how people travel, but the routes also need to be safe, connected and properly maintained.",
-    prompt: "What is the main point of the passage?",
-    options: ["More people cycling does not remove the need to improve road safety.", "Bogotá has decided to replace all buses with bicycles.", "The city’s cycling network has reduced the number of daily journeys.", "Most people in Bogotá use bicycles only at weekends."],
+    passage: "When a city introduces measures to reduce traffic, the immediate effects are often easier to quantify than the longer-term changes they are intended to bring about. A fall in car journeys, for instance, may reflect a temporary disruption rather than a lasting shift in behaviour. To determine whether a policy has genuinely altered travel habits, researchers need to examine what happens after the disruption ends, and whether people continue to choose alternatives when driving becomes convenient again.",
+    prompt: "What distinction does the passage make about evaluating transport policies?",
+    options: ["A short-term change in travel patterns does not necessarily demonstrate a lasting behavioural shift.", "A reduction in car journeys is sufficient evidence that a policy has achieved its long-term aims.", "Researchers should focus on immediate traffic figures rather than changes over time.", "People generally continue using alternative transport only while driving is restricted."],
     correct: 0,
-    note: "The passage recognises the growth of cycling while stressing that safety and good infrastructure remain important."
-  },
-  {
-    type: "reading", level: "C1",
-    source: "Adapted from The Guardian, review of the film “Hamnet”",
-    sourceUrl: "https://www.theguardian.com/film/2026/jan/06/hamnet-review-paul-mescal-jessie-buckley-shakespeare-hamlet",
-    passage: "The film Hamnet imagines how the death of Shakespeare’s young son may have affected the writer and his family. It connects their private loss with the emotions later found in Hamlet. The idea gives the story a strong emotional centre, but it remains an interpretation: there is no clear historical proof that the death directly inspired the play.",
-    prompt: "Why should the film’s central idea be treated as an interpretation rather than a proven fact?",
-    options: ["The historical record does not confirm a direct link between the family tragedy and the play.", "Shakespeare wrote Hamlet before his son was born.", "The film is based entirely on a modern fictional character.", "The director has said that the events never took place."],
-    correct: 0,
-    note: "The film offers a possible emotional explanation, but the available historical evidence cannot prove that this event directly inspired Hamlet."
+    note: "The passage distinguishes a temporary response to disruption from a sustained change in people's travel choices."
   }
 ];
 
@@ -419,8 +399,8 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   const sectionResults = [
     { key: "vocabulary", name: "Словарный запас", ...getSectionScore(0, 19) },
     { key: "grammar", name: "Грамматика", ...getSectionScore(20, 29) },
-    { key: "reading", name: "Чтение", ...getSectionScore(30, 36) },
-    { key: "listening", name: "Аудирование", ...getSectionScore(37, 41) }
+    { key: "reading", name: "Чтение", ...getSectionScore(30, 34) },
+    { key: "listening", name: "Аудирование", ...getSectionScore(35, 39) }
   ].map((item) => ({ ...item, percent: Math.round(item.correct / item.total * 100) }))
     .map((item) => ({ ...item, level: getCeLevel(item.percent) }));
   const averagePercent = Math.round(sectionResults.reduce((sum, item) => sum + item.percent, 0) / sectionResults.length);
@@ -466,7 +446,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     setAnswers(nextAnswers);
     if (includeAllSections && index === 19) {
       setVocabularyFinished(true);
-    } else if (includeAllSections && [29, 36].includes(index)) {
+    } else if (includeAllSections && [29, 34].includes(index)) {
       setSectionCheckpoint(index === 29 ? "grammar" : "reading");
     } else if (index === questions.length - 1) {
       setFinished(true);
@@ -483,7 +463,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   }
 
   function continueAfterSection() {
-    const nextIndex = sectionCheckpoint === "grammar" ? 30 : 37;
+    const nextIndex = sectionCheckpoint === "grammar" ? 30 : 35;
     setSectionCheckpoint(null);
     preloadQuestionImage(questions[nextIndex]);
     setIndex(nextIndex);
