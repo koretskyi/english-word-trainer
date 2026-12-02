@@ -81,7 +81,7 @@ function parseVideoTime(value) {
 }
 
 function buildTrainingBlocks(cues, startSeconds, endSeconds) {
-  const maxExerciseLength = 40;
+  const targetExerciseLength = 40;
   const sentenceUnits = [...cues]
     .filter((cue) => {
       const cueStart = Number(cue.start);
@@ -97,39 +97,14 @@ function buildTrainingBlocks(cues, startSeconds, endSeconds) {
       const text = String(cue.text || "").replace(/\\s+/g, " ").trim();
       if (!text || end <= start) return [];
 
-      const sentences = text.split(/(?<=[.!?])\\s+/).map((part) => part.trim()).filter(Boolean);
-      const pieces = sentences.flatMap((sentence) => {
-        if (sentence.length <= maxExerciseLength) return [sentence];
-
-        // Keep each exercise within 40 characters, splitting long subtitles
-        // at word boundaries (and only splitting a single oversized word if needed).
-        const words = sentence.split(/\\s+/);
-        const chunks = [];
-        let current = "";
-        words.forEach((word) => {
-          if (word.length > maxExerciseLength) {
-            if (current) chunks.push(current);
-            current = "";
-            for (let offset = 0; offset < word.length; offset += maxExerciseLength) {
-              chunks.push(word.slice(offset, offset + maxExerciseLength));
-            }
-            return;
-          }
-          const candidate = current ? current + " " + word : word;
-          if (candidate.length > maxExerciseLength) {
-            if (current) chunks.push(current);
-            current = word;
-          } else {
-            current = candidate;
-          }
-        });
-        if (current) chunks.push(current);
-        return chunks;
-      });
-
-      const totalLength = pieces.reduce((sum, part) => sum + part.length, 0) || 1;
+      // Keep complete sentences intact. Forty characters is a grouping target,
+      // not a hard cut-off: a longer sentence stays whole through its punctuation.
+      const sentences = text.match(/[^.!?]+[.!?]+[”’"')\]]*|[^.!?]+$/g)
+        ?.map((part) => part.trim())
+        .filter(Boolean) || [text];
+      const totalLength = sentences.reduce((sum, part) => sum + part.length, 0) || 1;
       let consumed = 0;
-      return pieces.map((part) => {
+      return sentences.map((part) => {
         const pieceStart = start + (end - start) * consumed / totalLength;
         consumed += part.length;
         const pieceEnd = start + (end - start) * consumed / totalLength;
@@ -137,20 +112,21 @@ function buildTrainingBlocks(cues, startSeconds, endSeconds) {
       });
     });
 
-  // Combine short consecutive subtitle pieces without ever exceeding 40 characters.
+  // Group whole sentences around 40 characters; never split at an arbitrary
+  // character or word boundary just to hit the target length.
   const groups = [];
   let pending = [];
   let pendingLength = 0;
   sentenceUnits.forEach((sentence) => {
     const nextLength = pendingLength + sentence.text.length + (pending.length ? 1 : 0);
-    if (pending.length && nextLength > maxExerciseLength) {
+    if (pending.length && nextLength > targetExerciseLength) {
       groups.push(pending);
       pending = [];
       pendingLength = 0;
     }
     pending.push(sentence);
     pendingLength += sentence.text.length + (pending.length > 1 ? 1 : 0);
-    if (pendingLength >= maxExerciseLength) {
+    if (pendingLength >= targetExerciseLength) {
       groups.push(pending);
       pending = [];
       pendingLength = 0;
@@ -164,7 +140,7 @@ function buildTrainingBlocks(cues, startSeconds, endSeconds) {
     sentences,
     start: sentences[0].start,
     end: sentences[sentences.length - 1].end,
-  })).filter((block) => block.end > block.start && block.text.length <= maxExerciseLength);
+  })).filter((block) => block.end > block.start);
 }
 
 function createVideoOpenedPositions(word) {
