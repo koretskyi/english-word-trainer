@@ -674,7 +674,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
                     {testHistory.slice(0, 5).map((attempt) => (
                       <div className="grammar-vocabulary-level-result" key={attempt.id}>
                         <strong>{new Date(attempt.completedAt).toLocaleDateString("ru-RU")}</strong>
-                        <span>{attempt.overallLevel}{attempt.preliminary ? " · предварительно" : ""}</span>
+                        <span>{attempt.overallLevel}</span>
                         <span>{attempt.correct}/{attempt.total}</span>
                       </div>
                     ))}
