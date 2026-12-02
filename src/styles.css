@@ -7600,3 +7600,62 @@ button:disabled {
     transition: none;
   }
 }
+
+
+/* Video exercise controls use the same button palette as Words. */
+.video-panel .video-sentence-actions .button {
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: #33405a;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: none;
+}
+.video-panel .video-sentence-actions .button:hover:not(:disabled) {
+  border-color: #c7d2fe;
+  background: #f6f7fb;
+  color: #263247;
+  transform: none;
+  box-shadow: none;
+}
+.video-panel .video-sentence-actions .button.is-active,
+.video-panel .video-sentence-actions .button:disabled {
+  border-color: #c7d2fe;
+  background: #e9eeff;
+  color: #3157d5;
+  opacity: 1;
+}
+.video-panel .video-sentence-actions .button:nth-child(3) {
+  border-color: #8bcf35;
+  background: #8bcf35;
+  color: #243414;
+}
+.video-panel .video-sentence-actions .button:nth-child(3):hover:not(:disabled) {
+  border-color: #7fbd2e;
+  background: #7fbd2e;
+  color: #243414;
+}
+.video-panel .video-sentence-actions .button:nth-child(3).is-active,
+.video-panel .video-sentence-actions .button:nth-child(3):disabled {
+  border-color: #8bcf35;
+  background: #dff0c8;
+  color: #426b20;
+}
+.video-panel .video-exercise-actions .button-primary {
+  min-height: 48px;
+  padding: 11px 20px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.video-panel .video-exercise-actions .button-primary:hover:not(:disabled) {
+  border-color: #2547bb;
+  background: #2547bb;
+}
