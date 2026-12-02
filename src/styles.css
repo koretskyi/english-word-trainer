@@ -7348,3 +7348,33 @@ button:disabled {
     font-size: 11px;
   }
 }
+
+
+/* Align section results and test history to the same three-column grid. */
+.grammar-final-results .grammar-vocabulary-level-result {
+  grid-template-columns: minmax(0, 1fr) 70px 64px;
+  align-items: center;
+}
+.grammar-final-results .grammar-vocabulary-level-result > strong {
+  justify-self: start;
+  text-align: left;
+  min-width: 0;
+}
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(2) {
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+}
+.grammar-final-results .grammar-vocabulary-level-result > span:nth-child(3) {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .grammar-final-results .grammar-vocabulary-level-result {
+    grid-template-columns: minmax(0, 1fr) 58px 52px;
+    gap: 6px;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+}
