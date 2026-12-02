@@ -6303,3 +6303,24 @@ button:disabled {
   .grammar-section-tabs { gap: 8px; }
   .grammar-section-tab { flex: 1; min-width: 0; }
 }
+
+
+/* Grammar completion uses the same compact green feedback as a learned word. */
+.grammar-finished-feedback {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 28px 0 18px;
+  padding: 28px 20px;
+  border-radius: 16px;
+  text-align: center;
+}
+.grammar-finished-feedback .known-result-message {
+  font-size: clamp(20px, 3vw, 26px);
+}
+.grammar-panel .grammar-completion-time {
+  margin: 12px 0 0;
+  color: var(--muted);
+  text-align: center;
+}
