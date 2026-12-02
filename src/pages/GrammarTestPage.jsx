@@ -82,6 +82,10 @@ const contextImageCache = new Map();
 
 function loadContextImage(word, context) {
   const key = JSON.stringify([word, context]);
+  if (contextImageCache.has(key)) {
+    const cached = contextImageCache.get(key);
+    return cached && typeof cached.then === "function" ? cached : Promise.resolve(cached);
+  }
   if (!contextImageCache.has(key)) {
     const request = fetch("/api/word-image", {
       method: "POST",
