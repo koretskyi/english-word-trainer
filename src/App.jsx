@@ -4,7 +4,6 @@ import CorrectFeedback from "./components/CorrectFeedback.jsx";
 import AuditionPage from "./pages/AuditionPage.jsx";
 import VideoPage from "./pages/VideoPage.jsx";
 import GrammarPage from "./pages/GrammarPage.jsx";
-import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -2082,17 +2081,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              className={page === "grammar-test" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
-              onClick={() => {
-                setPage("grammar-test");
-                setShowStats(false);
-              }}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12M3 5h.01M3 12h.01M3 19h.01" /></svg>
-              <span>Тест</span>
-            </button>
-            <button
-              type="button"
               className={page === "video" ? "nav-button nav-main-button active" : "nav-button nav-main-button"}
               onClick={() => {
                 setPage("video");
@@ -2180,8 +2168,6 @@ export default function App() {
           />
         ) : page === "grammar" ? (
           <GrammarPage />
-        ) : page === "grammar-test" ? (
-          <GrammarTestPage />
         ) : page === "video" ? (
           <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} />
         ) : (
