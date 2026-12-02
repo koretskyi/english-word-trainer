@@ -626,7 +626,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
         {question.type !== "vocabulary" && (
           <div className="grammar-options">
             {question.options.map((option, optionIndex) => (
-              <button type="button" key={option} onClick={() => selectAnswer(optionIndex)} disabled={selectedOption !== null} className={`grammar-option${selectedOption === optionIndex ? " selected" : ""}`}>
+              <button type="button" key={option} onClick={() => selectAnswer(optionIndex)} disabled={selectedOption !== null} className={`grammar-option${selectedOption === optionIndex ? " selected" : ""}`} onMouseDown={(event) => { if (event.button === 0) event.preventDefault(); }}>
                 <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
                 <span>{question.type === "reading" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
               </button>
@@ -636,7 +636,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
         {question.type === "vocabulary" && (
           <div className="grammar-options grammar-vocabulary-options">
             {question.options.map((option, optionIndex) => (
-              <button type="button" key={option} onClick={() => selectAnswer(optionIndex)} disabled={selectedOption !== null} className={`grammar-option${selectedOption === optionIndex ? " selected" : ""}`}>
+              <button type="button" key={option} onClick={() => selectAnswer(optionIndex)} disabled={selectedOption !== null} className={`grammar-option${selectedOption === optionIndex ? " selected" : ""}`} onMouseDown={(event) => { if (event.button === 0) event.preventDefault(); }}>
                 <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
                 <span>{option}</span>
               </button>
