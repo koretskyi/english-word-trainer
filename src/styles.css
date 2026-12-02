@@ -7164,3 +7164,17 @@ button:disabled {
 .grammar-vocabulary-study-card .grammar-vocabulary-options .grammar-option > span:last-child {
   text-align: center;
 }
+
+
+/* Keep A–D labels anchored to the left while centring the vocabulary words. */
+.grammar-vocabulary-study-card .grammar-vocabulary-options .grammar-option {
+  position: relative;
+  justify-content: center;
+  text-align: center;
+}
+.grammar-vocabulary-study-card .grammar-vocabulary-options .grammar-option .grammar-option-letter {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
