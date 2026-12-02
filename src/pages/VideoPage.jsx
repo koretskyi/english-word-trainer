@@ -569,7 +569,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
         {!subtitleCues.length ? (
           <p className="video-training-note">Для этого ролика ещё не загружены субтитры. Сначала получи английские субтитры в админке.</p>
         ) : !trainingBlocks.length ? (
-          <p className="video-training-note">В выбранном фрагменте недостаточно текста для заданий. Проверь субтитры или выбери другой отрезок.</p>
+          <p className="video-training-note">В выбранном фрагменте меньше 150 символов. Выбери более длинный тайм-фрейм или добавь субтитры.</p>
         ) : activeBlock ? (
           <>
             <div className="video-training-mask" aria-label="Предложения с замаскированными буквами">
