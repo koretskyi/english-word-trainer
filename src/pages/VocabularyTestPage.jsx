@@ -79,7 +79,7 @@ function shuffle(items) {
   return result;
 }
 
-function createQuiz() {
+export function createVocabularyQuestions() {
   return shuffle(B1_WORDS).slice(0, 20).map(([word, meaning]) => {
     const distractors = shuffle(B1_WORDS.filter((item) => item[0] !== word))
       .slice(0, 3)
