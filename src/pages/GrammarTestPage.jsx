@@ -197,6 +197,7 @@ const QUESTIONS = [
   },
   {
     topic: "Present Perfect",
+    instruction: "Выбери вариант в Present Perfect",
     russian: "Мы уже закончили работу.",
     options: [
       "We already finished the work.",
@@ -209,6 +210,7 @@ const QUESTIONS = [
   },
   {
     topic: "Present Perfect",
+    instruction: "Выбери вопрос в Present Perfect",
     russian: "Она уже отправила отчёт?",
     options: [
       "Did she send the report yet?",
@@ -735,7 +737,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
           </>
         ) : (
           <>
-            <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
+            <p className="eyebrow">{question.instruction || "ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД"}</p>
             <h2 className="grammar-question">{question.russian}</h2>
           </>
         )}
