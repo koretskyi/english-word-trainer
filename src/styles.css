@@ -7111,14 +7111,15 @@ button:disabled {
   border-radius: 16px;
   background: linear-gradient(145deg, #f0f5ff 0%, #e7effb 100%);
 }
-.grammar-question-study-card .grammar-listening-play {
+.grammar-question-study-card button.grammar-listening-play,
+.grammar-question-study-card button.grammar-listening-play:visited {
   min-width: 230px;
   min-height: 52px;
   padding: 13px 24px;
-  border: 1px solid #79b92c;
+  border: 1px solid #79b92c !important;
   border-radius: 13px;
-  background: linear-gradient(135deg, #9bdc4c 0%, #78bd2c 100%);
-  color: #203b12;
+  background: #8bcf35 !important;
+  color: #203b12 !important;
   font-family: inherit;
   font-size: 14px;
   line-height: 1.4;
