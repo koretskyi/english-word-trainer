@@ -7132,3 +7132,24 @@ button:disabled {
   font-size: 13px;
   line-height: 1.4;
 }
+
+
+/* Listening playback button: lime green, turning white on hover. */
+.grammar-listening-play {
+  border: 1px solid #79b92c;
+  background: #8bcf35;
+  color: #203b12;
+  box-shadow: 0 4px 12px rgba(105, 165, 40, 0.2);
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.grammar-listening-play:hover {
+  border-color: #79b92c;
+  background: #fff;
+  color: #426d20;
+  box-shadow: 0 5px 14px rgba(105, 165, 40, 0.16);
+  transform: translateY(-1px);
+}
+.grammar-listening-play:focus-visible {
+  outline: 3px solid rgba(139, 207, 53, 0.35);
+  outline-offset: 3px;
+}
