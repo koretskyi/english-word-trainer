@@ -1,6 +1,4 @@
-import { useState } from "react";
 import GrammarTestPage from "./GrammarTestPage.jsx";
-import VocabularyTestPage from "./VocabularyTestPage.jsx";
 
 const GRAMMAR_TOPICS = [
   { title: "Present Simple", description: "Привычки, регулярные действия, факты и расписания.", formula: "I / you / we / they + verb · he / she / it + verb-s", examples: ["She usually goes to work by bus.", "The train leaves at 8:15."], tip: "В вопросах и отрицаниях используй do/does; после does основной глагол — без -s." },
@@ -11,15 +9,8 @@ const GRAMMAR_TOPICS = [
 ];
 
 export default function GrammarPage({ activeSection = "theory", onSectionChange = () => {} }) {
-  const [practiceMode, setPracticeMode] = useState("grammar");
-
   return (
     <section className="grammar-learning-page">
-      <div className="panel grammar-panel grammar-intro-panel">
-        <p className="eyebrow">ENGLISH GRAMMAR</p>
-        <h2>Грамматика</h2>
-        <p className="grammar-intro-copy">Краткие объяснения основных времён и грамматических конструкций. Изучай правило, сравнивай примеры и возвращайся к сложным темам.</p>
-      </div>
       <div className="grammar-section-tabs" role="tablist" aria-label="Раздел грамматики">
         <button type="button" role="tab" aria-selected={activeSection === "theory"} className={activeSection === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => onSectionChange("theory")}>Теория</button>
         <button type="button" role="tab" aria-selected={activeSection === "practice"} className={activeSection === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => onSectionChange("practice")}>Практика</button>
@@ -36,18 +27,7 @@ export default function GrammarPage({ activeSection = "theory", onSectionChange 
           </article>
         ))}
       </div>}
-      {activeSection === "practice" && <section className="grammar-practice-section">
-        <div className="panel grammar-intro-panel grammar-practice-intro">
-          <p className="eyebrow">ПРАКТИКА</p>
-          <h2>Проверь свои знания</h2>
-          <p className="grammar-intro-copy">Выбери формат: грамматика и чтение или случайная выборка слов уровня B1.</p>
-        </div>
-        <div className="grammar-section-tabs grammar-practice-tabs" role="tablist" aria-label="Тип теста">
-          <button type="button" role="tab" aria-selected={practiceMode === "grammar"} className={practiceMode === "grammar" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setPracticeMode("grammar")}>Грамматика и чтение</button>
-          <button type="button" role="tab" aria-selected={practiceMode === "vocabulary"} className={practiceMode === "vocabulary" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setPracticeMode("vocabulary")}>Слова B1</button>
-        </div>
-        {practiceMode === "grammar" ? <GrammarTestPage /> : <VocabularyTestPage />}
-      </section>}
+      {activeSection === "practice" && <GrammarTestPage />}
     </section>
   );
 }
