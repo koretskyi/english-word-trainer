@@ -361,6 +361,7 @@ export default function GrammarTestPage({ includeAllSections = false }) {
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const [vocabularyFinished, setVocabularyFinished] = useState(false);
+  const [sectionCheckpoint, setSectionCheckpoint] = useState(null);
   const [remainingSeconds, setRemainingSeconds] = useState(15 * 60);
   const question = questions[index];
   const correctCount = answers.filter((answer) => answer.correct).length;
@@ -380,6 +381,20 @@ export default function GrammarTestPage({ includeAllSections = false }) {
     if (level.score >= 3) assessedVocabularyLevel = level.name;
     else break;
   }
+  const getSectionScore = (start, end) => {
+    const sectionAnswers = answers.filter((answer) => answer.questionIndex >= start && answer.questionIndex <= end);
+    return { correct: sectionAnswers.filter((answer) => answer.correct).length, total: end - start + 1 };
+  };
+  const getCeLevel = (percent) => percent >= 90 ? "C1" : percent >= 75 ? "B2" : percent >= 60 ? "B1" : percent >= 40 ? "A2" : "A1";
+  const sectionResults = [
+    { key: "vocabulary", name: "Словарный запас", ...getSectionScore(0, 19) },
+    { key: "grammar", name: "Грамматика", ...getSectionScore(20, 29) },
+    { key: "reading", name: "Чтение", ...getSectionScore(30, 36) },
+    { key: "listening", name: "Аудирование", ...getSectionScore(37, 41) }
+  ].map((item) => ({ ...item, percent: Math.round(item.correct / item.total * 100) }))
+    .map((item) => ({ ...item, level: getCeLevel(item.percent) }));
+  const averagePercent = Math.round(sectionResults.reduce((sum, item) => sum + item.percent, 0) / sectionResults.length);
+  const averageLevel = getCeLevel(averagePercent);
 
   useEffect(() => {
     if (!includeAllSections || finished) return undefined;
@@ -421,6 +436,8 @@ export default function GrammarTestPage({ includeAllSections = false }) {
     setAnswers(nextAnswers);
     if (includeAllSections && index === 19) {
       setVocabularyFinished(true);
+    } else if (includeAllSections && [29, 36].includes(index)) {
+      setSectionCheckpoint(index === 29 ? "grammar" : "reading");
     } else if (index === questions.length - 1) {
       setFinished(true);
     } else {
@@ -433,12 +450,19 @@ export default function GrammarTestPage({ includeAllSections = false }) {
     setIndex(20);
   }
 
+  function continueAfterSection() {
+    const nextIndex = sectionCheckpoint === "grammar" ? 30 : 37;
+    setSectionCheckpoint(null);
+    setIndex(nextIndex);
+  }
+
   function restart() {
     setQuestions(includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
     setIndex(0);
     setAnswers([]);
     setFinished(false);
     setVocabularyFinished(false);
+    setSectionCheckpoint(null);
     setRemainingSeconds(15 * 60);
   }
 
@@ -468,6 +492,25 @@ export default function GrammarTestPage({ includeAllSections = false }) {
     );
   }
 
+  if (sectionCheckpoint) {
+    const result = sectionResults.find((item) => item.key === sectionCheckpoint);
+    return (
+      <section className="panel study-panel grammar-panel">
+        <div className="grammar-vocabulary-study-card grammar-assessment-card">
+          <div className="card-topline">
+            <span>{result.name} · результат</span>
+            <span className="level-badge">{result.correct} из {result.total}</span>
+          </div>
+          <p className="eyebrow">ТВОЙ УРОВЕНЬ В ЭТОМ РАЗДЕЛЕ</p>
+          <h2 className="grammar-vocabulary-assessed-level">{result.level}</h2>
+          <div className="grammar-section-score-track"><span style={{ width: result.percent + "%" }} /></div>
+          <p className="grammar-vocabulary-assessment-note">{result.percent}% правильных ответов. Предварительная оценка по шкале CEFR.</p>
+          <button type="button" className="button button-primary grammar-submit" onClick={continueAfterSection}>Продолжить тест</button>
+        </div>
+      </section>
+    );
+  }
+
   if (finished) {
     return (
       <section className="panel study-panel grammar-panel">
@@ -480,6 +523,30 @@ export default function GrammarTestPage({ includeAllSections = false }) {
             <strong className="known-result-message">✓ {includeAllSections ? "Тест завершён" : "Все упражнения выполнены"}</strong>
             {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {questions.length}</span>}
           </div>
+          {includeAllSections && (
+            <>
+              <p className="eyebrow grammar-final-eyebrow">ИТОГОВАЯ ОЦЕНКА ПО ВСЕМ РАЗДЕЛАМ</p>
+              <div className="grammar-vocabulary-assessed-level">{averageLevel}</div>
+              <div className="grammar-final-average">{averagePercent}% <span>средний результат</span></div>
+              <div className="grammar-final-results">
+                {sectionResults.map((item) => (
+                  <div className="grammar-vocabulary-level-result" key={item.key}>
+                    <strong>{item.name}</strong><span>{item.level}</span><span>{item.correct}/{item.total} · {item.percent}%</span>
+                  </div>
+                ))}
+              </div>
+              <p className="grammar-vocabulary-assessment-note">Средний уровень рассчитан по среднему проценту четырёх разделов: слова, грамматика, чтение и аудирование.</p>
+              <p className="eyebrow grammar-final-eyebrow">СЛОВАРНЫЙ ЗАПАС ПО УРОВНЯМ</p>
+              <div className="grammar-vocabulary-level-results">
+                {vocabularyScores.map((level) => (
+                  <div className="grammar-vocabulary-level-result" key={level.name}>
+                    <strong>{level.name}</strong><span>{level.score}/4</span>
+                    <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Пока нет"}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
           <button type="button" className="button button-primary grammar-submit" onClick={restart}>Пройти ещё раз</button>
         </div>
       </section>
