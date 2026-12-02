@@ -136,7 +136,7 @@ const QUESTIONS = [
     correct: 1,
     note: "Вопрос в Past Simple Passive: вопросительное слово + was/were + подлежащее + третья форма."
   }
-],
+,
 
   {
     type: "reading", level: "B1",
