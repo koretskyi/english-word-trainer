@@ -6738,3 +6738,31 @@ button:disabled {
     font-size: 27px;
   }
 }
+
+/* Grammar theory typography: slightly larger and easier to read. */
+.grammar-topic-card .grammar-topic-description {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.grammar-topic-card .grammar-theory-label {
+  font-size: 11px;
+}
+.grammar-topic-card .grammar-formula {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.grammar-topic-card .grammar-formula-kind {
+  font-size: 13px;
+}
+.grammar-topic-card .grammar-example strong {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.grammar-topic-card .grammar-example span {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.grammar-topic-card .grammar-topic-tip {
+  font-size: 13px;
+  line-height: 1.6;
+}
