@@ -590,6 +590,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   return (
     <section className="panel study-panel grammar-panel">
       <div className="grammar-vocabulary-study-card grammar-question-study-card">
+        {question.type === "vocabulary" && <p className="eyebrow grammar-vocabulary-prompt-eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>}
         <div className="card-topline grammar-vocabulary-card-topline">
           <span>Вопрос {index + 1} из {questions.length}</span>
           <div className="grammar-test-meta">
@@ -617,7 +618,6 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
           </>
         ) : question.type === "vocabulary" ? (
           <>
-            <p className="eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>
             <div className="study-card-image-slot">
               <VocabularyQuestionImage question={question} />
             </div>
