@@ -6280,7 +6280,7 @@ button:disabled {
   text-align: center;
 }
 .grammar-section-tabs {
-  justify-content: flex-start;
+  justify-content: center;
   gap: 10px;
   margin: 0 auto 18px;
   max-width: 740px;
