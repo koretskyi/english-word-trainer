@@ -116,13 +116,13 @@ function TheoryView() {
 }
 
 export default function GrammarPage() {
-  const [tab, setTab] = useState("theory");
+  const [tab, setTab] = useState("practice");
 
   return (
     <div className="grammar-learning-page">
       <div className="grammar-section-tabs" role="tablist" aria-label="Разделы грамматики">
-        <button type="button" role="tab" aria-selected={tab === "theory"} className={tab === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("theory")}>Теория</button>
         <button type="button" role="tab" aria-selected={tab === "practice"} className={tab === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("practice")}>Практика</button>
+        <button type="button" role="tab" aria-selected={tab === "theory"} className={tab === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("theory")}>Теория</button>
       </div>
       {tab === "theory" ? <TheoryView /> : <GrammarTestPage />}
     </div>
