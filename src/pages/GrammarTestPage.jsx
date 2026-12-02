@@ -230,23 +230,16 @@ export default function GrammarTestPage() {
   function restart() { setIndex(0); setAnswers([]); setFinished(false); setStartedAt(Date.now()); setFinalTime(0); }
 
   if (finished) {
-    const score = answers.filter((answer) => answer.correct).length;
     return (
       <section className="panel study-panel grammar-panel">
-        <p className="eyebrow">ПРОВЕРКА ЗНАНИЙ</p>
-        <h2>Тест завершён</h2>
-        <div className="grammar-result-score">{score} из {QUESTIONS.length}</div>
-        <p className="grammar-result-caption">Правильных ответов</p>
-        <div className="grammar-completion-time">Время прохождения: <strong>{formatTime(finalTime)}</strong></div>
-        <div className="grammar-topic-results">
-          {TOPICS.map((topic) => {
-            const topicQuestions = QUESTIONS.map((item, questionIndex) => ({ ...item, questionIndex })).filter((item) => item.topic === topic);
-            const topicCorrect = topicQuestions.filter((item) => answers[item.questionIndex]?.correct).length;
-            return <div className="grammar-topic-result" key={topic}><span>{topic}</span><strong>{topicCorrect}/{topicQuestions.length}</strong></div>;
-          })}
-          <div className="grammar-topic-result"><span>Понимание текста</span><strong>{answers.filter((answer) => QUESTIONS[answer.questionIndex]?.type === "reading" && answer.correct).length}/7</strong></div>
+        <div className="card-topline">
+          <span>Грамматика</span>
+          <span className="level-badge">Завершено</span>
         </div>
-        <button className="button button-primary" type="button" onClick={restart}>Пройти ещё раз</button>
+        <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
+          <strong className="known-result-message">✓ Все задания выполнены</strong>
+        </div>
+        <p className="grammar-completion-time">Время прохождения: <strong>{formatTime(finalTime)}</strong></p>
       </section>
     );
   }
