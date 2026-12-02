@@ -570,7 +570,6 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   return (
     <section className="panel study-panel grammar-panel">
       <div className="grammar-vocabulary-study-card grammar-question-study-card">
-        {question.type === "vocabulary" && <p className="eyebrow grammar-vocabulary-prompt-eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>}
         <div className="card-topline grammar-vocabulary-card-topline">
           <span>Вопрос {index + 1} из {questions.length}</span>
           <div className="grammar-test-meta">
@@ -629,6 +628,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
             ))}
           </div>
         )}
+        {question.type === "vocabulary" && <p className="eyebrow grammar-vocabulary-prompt-eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>}
       </div>
       {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 15 минут.</p>}
     </section>
