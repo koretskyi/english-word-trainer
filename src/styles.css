@@ -6373,3 +6373,16 @@ button:disabled {
 .grammar-panel .grammar-finished-feedback .known-result-message {
   color: #31551a;
 }
+
+
+/* Grammar answer labels A–D: cool blue-grey, clearly separate from lime task highlights. */
+.grammar-panel .grammar-option-letter {
+  color: #36577f;
+  background: #e8eff8;
+  border: 1px solid #cbd9ea;
+}
+.grammar-panel .grammar-option.selected .grammar-option-letter {
+  color: #fff;
+  background: #3157a5;
+  border-color: #3157a5;
+}
