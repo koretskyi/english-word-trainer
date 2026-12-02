@@ -7289,3 +7289,30 @@ button:disabled {
     transform: none;
   }
 }
+
+
+/* Vocabulary level checkpoint: align level, score and result in three clear columns. */
+.grammar-vocabulary-level-results .grammar-vocabulary-level-result {
+  grid-template-columns: minmax(0, 1fr) 76px minmax(112px, 132px);
+}
+.grammar-vocabulary-level-results .grammar-vocabulary-level-result > strong {
+  justify-self: start;
+  text-align: left;
+}
+.grammar-vocabulary-level-results .grammar-vocabulary-level-result > span:nth-child(2) {
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+}
+.grammar-vocabulary-level-results .grammar-vocabulary-level-result > span:nth-child(3) {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .grammar-vocabulary-level-results .grammar-vocabulary-level-result {
+    grid-template-columns: minmax(0, 1fr) 58px minmax(100px, 112px);
+    gap: 7px;
+    padding: 10px 11px;
+  }
+}
