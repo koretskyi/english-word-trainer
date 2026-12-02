@@ -6448,3 +6448,31 @@ button:disabled {
   .grammar-test-meta { gap: 6px; }
   .grammar-countdown { min-width: 60px; padding: 6px 8px; font-size: 14px; }
 }
+
+
+/* Combined assessment: always-red countdown and listening player. */
+.grammar-panel .grammar-countdown,
+.grammar-panel .grammar-countdown.is-warning {
+  color: #a52d2d;
+  border-color: #e5aaa7;
+  background: #fff0ef;
+}
+.grammar-listening-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 22px;
+  padding: 22px 16px;
+  border: 1px solid #dce7d0;
+  border-radius: 15px;
+  background: #f7fbea;
+}
+.grammar-listening-player p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.grammar-listening-play {
+  min-width: 210px;
+}
