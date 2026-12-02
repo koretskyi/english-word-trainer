@@ -6001,3 +6001,19 @@ button:disabled {
 .grammar-option:active {
   background: #f0f4ff;
 }
+
+/* Grammar learning section */
+.grammar-intro-panel { margin-bottom: 18px; }
+.grammar-intro-panel h2 { margin: 4px 0 8px; }
+.grammar-intro-copy { max-width: 680px; margin: 0; color: var(--muted); line-height: 1.6; }
+.grammar-learning-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grammar-topic-card { min-width: 0; }
+.grammar-topic-card h3 { margin: 14px 0 8px; font-size: 20px; }
+.grammar-topic-card > p { color: var(--muted); line-height: 1.55; }
+.grammar-topic-number { color: #8a96aa; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.grammar-formula { margin: 14px 0; padding: 12px 14px; border-radius: 10px; background: #f4f7fb; color: #34445f; font-weight: 700; line-height: 1.5; }
+.grammar-examples { display: grid; gap: 8px; }
+.grammar-examples > div { padding: 10px 12px; border-left: 3px solid #9bd653; border-radius: 5px; background: #f8faff; color: #263247; }
+.grammar-topic-tip { margin-bottom: 0; font-size: 13px; }
+.grammar-reading-passage { margin: 8px 0 22px; padding: 18px 20px; border: 1px solid #e5eaf2; border-left: 4px solid #9bd653; border-radius: 12px; background: #f8faff; color: #263247; font-size: 16px; line-height: 1.75; }
+@media (max-width: 680px) { .grammar-learning-grid { grid-template-columns: 1fr; } }
