@@ -201,6 +201,26 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     setCardIndex(loadAuditionPosition(selectedLevel));
   }, [selectedLevel]);
 
+  // Полностью останавливаем аудирование при уходе со страницы:
+  // микрофон, повторные попытки, обратный отсчёт и синтез речи.
+  useEffect(() => {
+    return () => {
+      voiceModeActiveRef.current = false;
+      voiceAttemptIdRef.current += 1;
+      window.clearTimeout(retryTimerRef.current);
+      window.clearTimeout(countdownTimerRef.current);
+      window.clearTimeout(confettiTimerRef.current);
+      retryTimerRef.current = null;
+      countdownTimerRef.current = null;
+      confettiTimerRef.current = null;
+      autoVoiceRef.current?.stop();
+      autoVoiceRef.current = null;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
   // Позиция сохраняется отдельно для каждого уровня и переживает переключение вкладок.
   useEffect(() => {
     try {
