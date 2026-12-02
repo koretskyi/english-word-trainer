@@ -2181,7 +2181,7 @@ export default function App() {
         ) : page === "grammar" ? (
           <GrammarPage />
         ) : page === "test" ? (
-          <GrammarTestPage includeAllSections />
+          <GrammarTestPage includeAllSections onStartLearning={(level) => { changeLevel(level); setShowStats(false); setPage("study"); }} />
         ) : page === "video" ? (
           <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} />
         ) : (
