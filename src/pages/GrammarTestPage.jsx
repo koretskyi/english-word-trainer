@@ -75,6 +75,10 @@ function createVocabularyQuestions() {
 }
 
 function VocabularyQuestionImage({ question }) {
+  return <ContextQuestionImage word={question.word} context={question.query} />;
+}
+
+function ContextQuestionImage({ word, context }) {
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState("loading");
 
@@ -87,7 +91,7 @@ function VocabularyQuestionImage({ question }) {
         const response = await fetch("/api/word-image", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ word: question.word, context: question.query }),
+          body: JSON.stringify({ word, context }),
           signal: controller.signal
         });
         const data = await response.json();
@@ -96,18 +100,16 @@ function VocabularyQuestionImage({ question }) {
         setImage(data);
         setStatus("ready");
       } catch (error) {
-        if (error.name !== "AbortError") {
-          setStatus("error");
-        }
+        if (error.name !== "AbortError") setStatus("error");
       }
     }
     loadImage();
     return () => controller.abort();
-  }, [question.word, question.query]);
+  }, [word, context]);
 
   if (status === "loading") return <div className="word-image-placeholder">Подбираю изображение…</div>;
   if (status !== "ready" || !image) return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
-  return <figure className="word-image-card"><img src={image.src} alt="Иллюстрация к слову" loading="eager" /></figure>;
+  return <figure className="word-image-card"><img src={image.src} alt="Иллюстрация к заданию" loading="eager" /></figure>;
 }
 
 const QUESTIONS = [
@@ -497,6 +499,9 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         {question.type === "listening" ? (
           <>
             <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
+            <div className="study-card-image-slot">
+              <ContextQuestionImage word="listening exercise scene" context={question.audioText} />
+            </div>
             <div className="grammar-listening-player">
               <button type="button" className="button button-secondary grammar-listening-play" onClick={playListeningAudio}>
                 ▶ Прослушать запись
@@ -508,6 +513,9 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         ) : question.type === "reading" ? (
           <>
             <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
+            <div className="study-card-image-slot">
+              <ContextQuestionImage word={question.prompt} context={question.passage} />
+            </div>
             <div className="grammar-reading-passage">{question.passage}</div>
             {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
             <h2 className="grammar-question">{question.prompt}</h2>
@@ -523,6 +531,9 @@ export default function GrammarTestPage({ includeAllSections = false }) {
         ) : (
           <>
             <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
+            <div className="study-card-image-slot">
+              <ContextQuestionImage word={question.russian} context={question.topic || question.note} />
+            </div>
             <h2 className="grammar-question">{question.russian}</h2>
           </>
         )}
