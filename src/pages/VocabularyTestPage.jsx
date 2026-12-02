@@ -79,7 +79,7 @@ function shuffle(items) {
   return result;
 }
 
-export function createVocabularyQuestions() {
+function createQuiz() {
   return shuffle(B1_WORDS).slice(0, 20).map(([word, meaning]) => {
     const distractors = shuffle(B1_WORDS.filter((item) => item[0] !== word))
       .slice(0, 3)
@@ -90,6 +90,10 @@ export function createVocabularyQuestions() {
       options: shuffle([meaning, ...distractors])
     };
   });
+}
+
+export function createVocabularyQuestions() {
+  return createQuiz();
 }
 
 export default function VocabularyTestPage() {
