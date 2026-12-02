@@ -558,7 +558,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
               <div className="grammar-final-results">
                 {sectionResults.map((item) => (
                   <div className="grammar-vocabulary-level-result" key={item.key}>
-                    <strong>{item.name}</strong><span>{item.level}</span><span>{item.correct}/{item.total} · {item.percent}%</span>
+                    <strong>{item.name}</strong><span>{item.level}</span><span>{item.correct}/{item.total}</span>
                   </div>
                 ))}
               </div>
