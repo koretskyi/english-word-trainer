@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function normalizeWord(part) {
   return part.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9'-]+$/gi, "");
