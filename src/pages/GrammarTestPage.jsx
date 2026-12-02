@@ -64,7 +64,7 @@ function shuffleQuestions(items) {
 }
 
 function createVocabularyQuestions() {
-  const levelCounts = { A1: 5, A2: 5, B1: 5, B2: 8, C1: 7 };
+  const levelCounts = { A1: 4, A2: 4, B1: 4, B2: 4, C1: 4 };
   const selected = Object.entries(levelCounts).flatMap(([level, count]) =>
     shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === level)).slice(0, count)
   );
@@ -358,9 +358,26 @@ export default function GrammarTestPage({ includeAllSections = false }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [vocabularyFinished, setVocabularyFinished] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(15 * 60);
   const question = questions[index];
   const correctCount = answers.filter((answer) => answer.correct).length;
+  const vocabularyLevels = [
+    { name: "A1", start: 0 },
+    { name: "A2", start: 4 },
+    { name: "B1", start: 8 },
+    { name: "B2", start: 12 },
+    { name: "C1", start: 16 }
+  ];
+  const vocabularyScores = vocabularyLevels.map((level) => ({
+    ...level,
+    score: answers.filter((answer) => answer.questionIndex >= level.start && answer.questionIndex < level.start + 4 && answer.correct).length
+  }));
+  let assessedVocabularyLevel = "Ниже A1";
+  for (const level of vocabularyScores) {
+    if (level.score >= 3) assessedVocabularyLevel = level.name;
+    else break;
+  }
 
   useEffect(() => {
     if (!includeAllSections || finished) return undefined;
@@ -400,8 +417,18 @@ export default function GrammarTestPage({ includeAllSections = false }) {
   function answerQuestion(optionIndex) {
     const nextAnswers = [...answers, { correct: optionIndex === question.correct, selected: optionIndex, correctOption: question.correct, questionIndex: index }];
     setAnswers(nextAnswers);
-    if (index === questions.length - 1) setFinished(true);
-    else setIndex((value) => value + 1);
+    if (includeAllSections && index === 19) {
+      setVocabularyFinished(true);
+    } else if (index === questions.length - 1) {
+      setFinished(true);
+    } else {
+      setIndex((value) => value + 1);
+    }
+  }
+
+  function continueAfterVocabulary() {
+    setVocabularyFinished(false);
+    setIndex(20);
   }
 
   function restart() {
@@ -409,95 +436,117 @@ export default function GrammarTestPage({ includeAllSections = false }) {
     setIndex(0);
     setAnswers([]);
     setFinished(false);
+    setVocabularyFinished(false);
     setRemainingSeconds(15 * 60);
+  }
+
+  if (vocabularyFinished) {
+    return (
+      <section className="panel study-panel grammar-panel">
+        <div className="grammar-vocabulary-study-card grammar-assessment-card">
+          <div className="card-topline">
+            <span>Слова · результат</span>
+            <span className="level-badge">20 вопросов</span>
+          </div>
+          <p className="eyebrow">ТВОЙ СЛОВАРНЫЙ УРОВЕНЬ</p>
+          <h2 className="grammar-vocabulary-assessed-level">{assessedVocabularyLevel}</h2>
+          <p className="grammar-vocabulary-assessment-note">Для каждого уровня учитывается результат от 3 правильных ответов из 4.</p>
+          <div className="grammar-vocabulary-level-results">
+            {vocabularyScores.map((level) => (
+              <div className="grammar-vocabulary-level-result" key={level.name}>
+                <strong>{level.name}</strong>
+                <span>{level.score} / 4</span>
+                <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Пока нет"}</span>
+              </div>
+            ))}
+          </div>
+          <button type="button" className="button button-primary grammar-submit" onClick={continueAfterVocabulary}>Продолжить тест</button>
+        </div>
+      </section>
+    );
   }
 
   if (finished) {
     return (
       <section className="panel study-panel grammar-panel">
-        <div className="card-topline">
-          <span>{includeAllSections ? "Итоговый тест" : "Грамматика"}</span>
-          <span className="level-badge">Завершено</span>
+        <div className="grammar-vocabulary-study-card grammar-assessment-card">
+          <div className="card-topline">
+            <span>{includeAllSections ? "Итоговый тест" : "Грамматика"}</span>
+            <span className="level-badge">Завершено</span>
+          </div>
+          <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
+            <strong className="known-result-message">✓ {includeAllSections ? "Тест завершён" : "Все упражнения выполнены"}</strong>
+            {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {questions.length}</span>}
+          </div>
+          <button type="button" className="button button-primary grammar-submit" onClick={restart}>Пройти ещё раз</button>
         </div>
-        <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
-          <strong className="known-result-message">✓ {includeAllSections ? "Тест завершён" : "Все упражнения выполнены"}</strong>
-          {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {questions.length}</span>}
-        </div>
-        <button type="button" className="button button-primary grammar-submit" onClick={restart}>Пройти ещё раз</button>
       </section>
     );
   }
 
   return (
     <section className="panel study-panel grammar-panel">
-      {question.type !== "vocabulary" && (
-        <div className="card-topline">
+      <div className="grammar-vocabulary-study-card grammar-question-study-card">
+        <div className="card-topline grammar-vocabulary-card-topline">
           <span>Вопрос {index + 1} из {questions.length}</span>
           <div className="grammar-test-meta">
             <span className="level-badge">Тест</span>
             {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
           </div>
         </div>
-      )}
-      {question.type === "listening" ? (
-        <>
-          <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
-          <div className="grammar-listening-player">
-            <button type="button" className="button button-secondary grammar-listening-play" onClick={playListeningAudio}>
-              ▶ Прослушать запись
-            </button>
-            <p>Можно прослушать запись несколько раз.</p>
-          </div>
-          <h2 className="grammar-question">{question.prompt}</h2>
-        </>
-      ) : question.type === "reading" ? (
-        <>
-          <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
-          <div className="grammar-reading-passage">{question.passage}</div>
-          {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
-          <h2 className="grammar-question">{question.prompt}</h2>
-        </>
-      ) : question.type === "vocabulary" ? (
-        <>
-          <p className="eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>
-          <div className="grammar-vocabulary-study-card">
-            <div className="card-topline grammar-vocabulary-card-topline">
-              <span>Вопрос {index + 1} из {questions.length}</span>
-              <div className="grammar-test-meta">
-                <span className="level-badge">Тест</span>
-                {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
-              </div>
+        {question.type === "listening" ? (
+          <>
+            <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
+            <div className="grammar-listening-player">
+              <button type="button" className="button button-secondary grammar-listening-play" onClick={playListeningAudio}>
+                ▶ Прослушать запись
+              </button>
+              <p>Можно прослушать запись несколько раз.</p>
             </div>
+            <h2 className="grammar-question">{question.prompt}</h2>
+          </>
+        ) : question.type === "reading" ? (
+          <>
+            <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
+            <div className="grammar-reading-passage">{question.passage}</div>
+            {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
+            <h2 className="grammar-question">{question.prompt}</h2>
+          </>
+        ) : question.type === "vocabulary" ? (
+          <>
+            <p className="eyebrow">ВЫБЕРИ АНГЛИЙСКОЕ СЛОВО</p>
             <div className="study-card-image-slot">
               <VocabularyQuestionImage question={question} />
             </div>
             <h2 className="russian-sentence">{question.russian}</h2>
-            <div className="grammar-options grammar-vocabulary-options">
-              {question.options.map((option, optionIndex) => (
-                <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
-                  <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-                  <span>{option}</span>
-                </button>
-              ))}
-            </div>
+          </>
+        ) : (
+          <>
+            <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
+            <h2 className="grammar-question">{question.russian}</h2>
+          </>
+        )}
+        {question.type !== "vocabulary" && (
+          <div className="grammar-options">
+            {question.options.map((option, optionIndex) => (
+              <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
+                <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                <span>{question.type === "reading" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
+              </button>
+            ))}
           </div>
-        </>
-      ) : (
-        <>
-          <p className="eyebrow">ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД</p>
-          <h2 className="grammar-question">{question.russian}</h2>
-        </>
-      )}
-      {question.type !== "vocabulary" && (
-        <div className="grammar-options">
-          {question.options.map((option, optionIndex) => (
-            <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
-              <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
-              <span>{question.type === "reading" ? option : renderComparedSentence(option, getSharedWords(question.options))}</span>
-            </button>
-          ))}
-        </div>
-      )}
+        )}
+        {question.type === "vocabulary" && (
+          <div className="grammar-options grammar-vocabulary-options">
+            {question.options.map((option, optionIndex) => (
+              <button type="button" key={option} className="grammar-option" onClick={() => answerQuestion(optionIndex)}>
+                <span className="grammar-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                <span>{option}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 15 минут.</p>}
     </section>
   );
