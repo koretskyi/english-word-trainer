@@ -1,10 +1,10 @@
 // Starter word-only datasets for Icelandic, German and French.
 // Each course follows the exact same 5 English source-card IDs per CEFR level.
-const PROMPTS = {
+export const WORD_CARD_PROMPTS = {
   a1_001: { ru:["Я ем яблоко каждый день.","яблоко"], uk:["Я їм яблуко щодня.","яблуко"], en:["I eat an apple every day.","apple"], is:["Ég borða epli á hverjum degi.","epli"], de:["Ich esse jeden Tag einen Apfel.","Apfel"], fr:["Je mange une pomme tous les jours.","pomme"] },
   a1_002: { ru:["На столе лежит банан.","банан"], uk:["На столі лежить банан.","банан"], en:["There is a banana on the table.","banana"], is:["Það er banani á borðinu.","banani"], de:["Auf dem Tisch liegt eine Banane.","Banane"], fr:["Il y a une banane sur la table.","banane"] },
   a1_003: { ru:["Мне нужен свежий хлеб.","хлеб"], uk:["Мені потрібен свіжий хліб.","хліб"], en:["I need some fresh bread.","bread"], is:["Ég þarf nýtt brauð.","brauð"], de:["Ich brauche frisches Brot.","Brot"], fr:["J’ai besoin de pain frais.","pain"] },
-  a1_004: { ru:["Можно мне стакан воды?","вода"], uk:["Можна мені склянку води?","вода"], en:["Can I have a glass of water?","water"], is:["Má ég fá glas af vatni?","вода"], de:["Kann ich ein Glas Wasser haben?","Wasser"], fr:["Puis-je avoir un verre d’eau ?","eau"] },
+  a1_004: { ru:["Можно мне стакан воды?","вода"], uk:["Можна мені склянку води?","вода"], en:["Can I have a glass of water?","water"], is:["Má ég fá glas af vatni?","vatn"], de:["Kann ich ein Glas Wasser haben?","Wasser"], fr:["Puis-je avoir un verre d’eau ?","eau"] },
   a1_005: { ru:["Я пью кофе по утрам.","кофе"], uk:["Я п’ю каву вранці.","кава"], en:["I drink coffee in the morning.","coffee"], is:["Ég drekk kaffi á morgnana.","kaffi"], de:["Ich trinke morgens Kaffee.","Kaffee"], fr:["Je bois du café le matin.","café"] },
   a2_001: { ru:["Мне нужно записаться к врачу.","запись на приём"], uk:["Мені потрібно записатися до лікаря.","запис на прийом"], en:["I need to make an appointment with the doctor.","appointment"], is:["Ég þarf að panta tíma hjá lækninum.","tími"], de:["Ich muss einen Termin beim Arzt vereinbaren.","Termin"], fr:["Je dois prendre une consultation médicale.","consultation"] },
   a2_002: { ru:["Я забыл свой кошелёк дома.","кошелёк"], uk:["Я забув свій гаманець удома.","гаманець"], en:["I left my wallet at home.","wallet"], is:["Ég skildi veskið mitt eftir heima.","veski"], de:["Ich habe meine Geldbörse zu Hause vergessen.","Geldbörse"], fr:["J’ai oublié mon portefeuille à la maison.","portefeuille"] },
@@ -62,7 +62,7 @@ const IMAGE_QUERIES = {
 
 function buildCourse(language) {
   return ROWS[language].map(([id, level, word, englishTemplate]) => {
-    const prompt = PROMPTS[id];
+    const prompt = WORD_CARD_PROMPTS[id];
     const translations = Object.fromEntries(
       ["ru","uk","en","is","de","fr"].map((locale) => [locale, {
         sentence: prompt[locale][0],
