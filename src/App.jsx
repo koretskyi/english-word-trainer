@@ -5,6 +5,7 @@ import AuditionPage from "./pages/AuditionPage.jsx";
 import VideoPage from "./pages/VideoPage.jsx";
 import GrammarPage from "./pages/GrammarPage.jsx";
 import GrammarTestPage from "./pages/GrammarTestPage.jsx";
+import LanguageSettings from "./components/LanguageSettings.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -2137,6 +2138,7 @@ export default function App() {
             >
               {audioEnabled ? "🔊" : "🔇"}
             </button>
+            <LanguageSettings />
           </div>
         </div>
       </header>
