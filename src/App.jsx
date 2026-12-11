@@ -422,6 +422,7 @@ function speakEnglish(text, onFinished) {
 const REVIEW_STAGE_ICONS = ["🌱", "🌿", "🌳", "⭐", "🏆", "👑"];
 
 function ReviewLadder({ stage = 1, compact = false }) {
+  const { t } = useLanguage();
   // Stage 6 is the final interval still waiting for a successful answer.
   // Keep the last icon empty until that final review is passed.
   const currentStage = Math.min(5, Math.max(1, Number(stage) || 1));
@@ -429,7 +430,7 @@ function ReviewLadder({ stage = 1, compact = false }) {
     <div
       className={compact ? "review-ladder review-ladder-compact" : "review-ladder"}
       role="progressbar"
-      aria-label={`Путь освоения слова: этап ${currentStage} из 6`}
+      aria-label={t("review.stage").replace("{stage}", String(currentStage))}
       aria-valuemin={1}
       aria-valuemax={6}
       aria-valuenow={currentStage}
@@ -440,7 +441,7 @@ function ReviewLadder({ stage = 1, compact = false }) {
             key={icon}
             className={index < currentStage ? "review-ladder-step reached" : "review-ladder-step"}
             aria-hidden="true"
-            title={`Этап ${index + 1}`}
+            title={t("review.stageTitle").replace("{stage}", String(index + 1))}
           >
             {icon}
           </span>
@@ -537,11 +538,12 @@ const WordImage = ({ sentence, onReady, t }) => {
 
 // Визуальная замена фотографии на экранах результата.
 function StudyFeedbackVisual({ correct, markedKnown }) {
+  const { t } = useLanguage();
   const visual = markedKnown
-    ? { icon: "🧑‍🎓", title: "Уже выучено", tone: "known" }
+    ? { icon: "🧑‍🎓", title: t("card.alreadyKnown"), tone: "known" }
     : correct
-      ? { icon: "🏆", title: "Отличная работа!", tone: "correct" }
-      : { icon: "📖", title: "На повторение", tone: "review" };
+      ? { icon: "🏆", title: t("card.greatWork"), tone: "correct" }
+      : { icon: "📖", title: t("card.review"), tone: "review" };
 
   return (
     <div className={`study-feedback-visual is-${visual.tone}`} role="img" aria-label={visual.title}>
@@ -575,7 +577,7 @@ function StudyPage({
   onKnow,
   cardSession,
 }) {
-  const { t, interfaceLanguage } = useLanguage();
+  const { t, interfaceLanguage, studyLanguage } = useLanguage();
   const [answer, setAnswer] = useState(() => createInitialAnswer(sentence));
   const [checked, setChecked] = useState(false);
   const [audioFinished, setAudioFinished] = useState(false);
@@ -610,6 +612,7 @@ function StudyPage({
   const interfaceSentence = cardTranslation.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
   const interfaceWord = cardTranslation.word || (interfaceLanguage === "ru" ? sentence?.russianWord : "");
   const hasCardTranslation = Boolean(String(interfaceSentence || "").trim());
+  const studyLanguageName = STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
 
   function stopMicrophoneMeter() {
     if (analyserFrameRef.current) cancelAnimationFrame(analyserFrameRef.current);
@@ -842,7 +845,7 @@ function StudyPage({
           onChange={(event) => setSelectedLevel(event.target.value)}>
           {levels.map((level) => <option key={level} value={level}>{level}</option>)}
         </select>
-        <div className="learning-progress-card learning-progress-card-compact" aria-label={`Прогресс уровня: ${selectedLevelProgressPercent}%`}>
+        <div className="learning-progress-card learning-progress-card-compact" aria-label={t("review.levelProgress").replace("{percent}", String(selectedLevelProgressPercent))}>
           <div className="learning-progress-heading">
             <span>{t("card.progress")}</span>
             <strong>{selectedLevelProgressPercent}%</strong>
@@ -853,8 +856,8 @@ function StudyPage({
         </div>
         <button type="button" className={`level-review-shortcut${isReview ? " is-review-active" : ""}`}
           onClick={() => { setStatsLevel(selectedLevel); setShowStats(true); }}
-          aria-label={`Открыть статистику: ${selectedLevelReviewCount} слов на повторении уровня ${selectedLevel}`}
-          title={`Слова на повторении уровня ${selectedLevel}`}>
+          aria-label={t("stats.open").replace("{count}", String(selectedLevelReviewCount)).replace("{level}", selectedLevel)}
+          title={`${t("stats.reviewTitle")} — ${selectedLevel}`}>
           <strong>{selectedLevelReviewCount}</strong>
           <span>{t("card.reviewCount")}</span>
         </button>
@@ -870,28 +873,28 @@ function StudyPage({
 
   const statsPanel = showStats ? (
     <div className="panel review-words-panel stats-panel">
-      <h3>Статистика обучения</h3>
+      <h3>{t("stats.title")}</h3>
       <div className="stats-grid">
         <div className="stat-card">
-          <span>Слов изучено сегодня</span>
+          <span>{t("stats.today")}</span>
           <strong>{stats.daily?.date === getLocalDateKey() ? stats.daily.count : 0}</strong>
         </div>
         <div className="stat-card">
-          <span>Правильных подряд</span>
+          <span>{t("stats.streak")}</span>
           <strong>{stats.streak}</strong>
         </div>
         <div className="stat-card">
-          <span>Точность ответов</span>
+          <span>{t("stats.accuracy")}</span>
           <strong>{accuracy}%</strong>
-          <small>{stats.correctAnswers} из {stats.totalAnswers}</small>
+          <small>{stats.correctAnswers} {t("stats.of")} {stats.totalAnswers}</small>
         </div>
         <div className="stat-card">
-          <span>Слов на повторении</span>
+          <span>{t("stats.reviewWords")}</span>
           <strong>{reviewWords.length}</strong>
         </div>
       </div>
 
-      <h4>Прогресс по уровням</h4>
+      <h4>{t("stats.levelProgress")}</h4>
       <div className="level-progress-list">
         {levelProgress.map((item) => (
           <div className="level-progress-item" key={item.level}>
@@ -907,10 +910,10 @@ function StudyPage({
       </div>
 
       <div className="stats-review-title-row">
-        <h4>Слова на повторении — {statsLevel}</h4>
-        <span className="stats-review-total">{statsLevelWords.length} слов</span>
+        <h4>{t("stats.wordsOnReview").replace("{level}", statsLevel)}</h4>
+        <span className="stats-review-total">{t("stats.reviewTotal").replace("{count}", String(statsLevelWords.length))}</span>
       </div>
-      <div className="stats-level-tabs" role="tablist" aria-label="Уровень слов на повторении">
+      <div className="stats-level-tabs" role="tablist" aria-label={t("stats.levelAria")}>
         {levels.map((level) => {
           const count = reviewWords.filter((item) => item.level === level).length;
           return (
@@ -928,7 +931,7 @@ function StudyPage({
         })}
       </div>
       {statsLevelWords.length === 0 ? (
-        <p>На уровне {statsLevel} пока нет слов на повторении.</p>
+        <p>{t("stats.none").replace("{level}", statsLevel)}</p>
       ) : (
         <section className="stats-review-level" key={statsLevel}>
           <ol className="stats-review-list">
@@ -941,12 +944,12 @@ function StudyPage({
                 </div>
                 <ReviewLadder stage={item.stage} compact />
                 <span className="review-word-due">
-                  До появления: <strong>{Math.max(1, item.remaining)}</strong>{" "}
+                  {t("stats.due")} <strong>{Math.max(1, item.remaining)}</strong>{" "}
                   {Math.max(1, item.remaining) === 1
-                    ? "карточка"
+                    ? t("stats.card")
                     : Math.max(1, item.remaining) >= 2 && Math.max(1, item.remaining) <= 4
-                      ? "карточки"
-                      : "карточек"}
+                      ? t("stats.cards")
+                      : t("stats.cardsMany")}
                 </span>
               </li>
             ))}
@@ -1045,7 +1048,7 @@ function StudyPage({
         {(isReview || checked) && (
           <div className="study-card-review-progress"
             role="progressbar"
-            aria-label={`Прогресс изучения слова: этап ${Math.min(6, Math.max(1, reviewStage))} из 6`}
+            aria-label={t("review.wordProgress").replace("{stage}", String(Math.min(6, Math.max(1, reviewStage))))}
             aria-valuemin={1} aria-valuemax={6}
             aria-valuenow={Math.min(6, Math.max(1, reviewStage))}>
 {checked && !correct && !markedKnown && wasReviewAtStart ? (
@@ -1088,7 +1091,7 @@ function StudyPage({
                     showMistakes={false} />
                   <span>{parts.slice(1).join("{word}")}</span>
                 </div>
-                <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inEnglish")}:</p>
+                <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
               </div>
             </div>
           )}
@@ -2147,9 +2150,9 @@ function AppContent({ studyLanguage }) {
               className={"sound-toggle" + (audioEnabled ? "" : " sound-toggle-off")}
               type="button"
               onClick={toggleAudio}
-              aria-label={audioEnabled ? "Выключить озвучивание" : "Включить озвучивание"}
+              aria-label={audioEnabled ? t("app.soundOff") : t("app.soundOn")}
               aria-pressed={audioEnabled}
-              title={audioEnabled ? "Выключить звук" : "Включить звук"}
+              title={audioEnabled ? t("app.soundOff") : t("app.soundOn")}
             >
               {audioEnabled ? "🔊" : "🔇"}
             </button>
