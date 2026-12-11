@@ -50,6 +50,7 @@ export default function LanguageSettings() {
             ))}
           </select>
         </label>
+        <p>{t("language.interfaceProgress")}</p>
         {getCourse(studyLanguage).status !== "available" && (
           <p role="status">{t("language.studyUnavailable")}</p>
         )}
