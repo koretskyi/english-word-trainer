@@ -6,6 +6,7 @@ export const WORD_CARD_PROMPTS = {
   a1_003: { ru:["Мне нужен свежий хлеб.","хлеб"], uk:["Мені потрібен свіжий хліб.","хліб"], en:["I need some fresh bread.","bread"], is:["Ég þarf nýtt brauð.","brauð"], de:["Ich brauche frisches Brot.","Brot"], fr:["J’ai besoin de pain frais.","pain"] },
   a1_004: { ru:["Можно мне стакан воды?","вода"], uk:["Можна мені склянку води?","вода"], en:["Can I have a glass of water?","water"], is:["Má ég fá glas af vatni?","vatn"], de:["Kann ich ein Glas Wasser haben?","Wasser"], fr:["Puis-je avoir un verre d’eau ?","eau"] },
   a1_005: { ru:["Я пью кофе по утрам.","кофе"], uk:["Я п’ю каву вранці.","кава"], en:["I drink coffee in the morning.","coffee"], is:["Ég drekk kaffi á morgnana.","kaffi"], de:["Ich trinke morgens Kaffee.","Kaffee"], fr:["Je bois du café le matin.","café"] },
+  a1_029: { ru:["Моя мама любит цветы.","мама"], uk:["Моя мама любить квіти.","мама"], en:["My mother loves flowers.","mother"], is:["Mamma mín elskar blóm.","mamma"], de:["Meine Mutter liebt Blumen.","Mutter"], fr:["Ma mère aime les fleurs.","mère"] },
   a2_001: { ru:["Мне нужно записаться к врачу.","запись на приём"], uk:["Мені потрібно записатися до лікаря.","запис на прийом"], en:["I need to make an appointment with the doctor.","appointment"], is:["Ég þarf að panta tíma hjá lækninum.","tími"], de:["Ich muss einen Termin beim Arzt vereinbaren.","Termin"], fr:["Je dois prendre une consultation médicale.","consultation"] },
   a2_002: { ru:["Я забыл свой кошелёк дома.","кошелёк"], uk:["Я забув свій гаманець удома.","гаманець"], en:["I left my wallet at home.","wallet"], is:["Ég skildi veskið mitt eftir heima.","veski"], de:["Ich habe meine Geldbörse zu Hause vergessen.","Geldbörse"], fr:["J’ai oublié mon portefeuille à la maison.","portefeuille"] },
   a2_003: { ru:["Мы встретились возле вокзала.","вокзал"], uk:["Ми зустрілися біля вокзалу.","вокзал"], en:["We met near the train station.","station"], is:["Við hittumst nálægt lestarstöðinni.","lestarstöð"], de:["Wir haben uns in der Nähe des Bahnhofs getroffen.","Bahnhof"], fr:["Nous nous sommes retrouvés près de la gare.","gare"] },
@@ -31,6 +32,7 @@ export const WORD_CARD_PROMPTS = {
 const ROWS = {
   is: [
     ["a1_001","A1","epli","Ég borða {word} á hverjum degi."],["a1_002","A1","banani","Það er {word} á borðinu."],["a1_003","A1","brauð","Ég þarf nýtt {word}."],["a1_004","A1","vatni","Má ég fá glas af {word}?"],["a1_005","A1","kaffi","Ég drekk {word} á morgnana."],
+    ["a1_029","A1","mamma","Mamma mín elskar blóm."],
     ["a2_001","A2","tíma","Ég þarf að panta {word} hjá lækninum."],["a2_002","A2","veskið","Ég skildi {word} mitt eftir heima."],["a2_003","A2","lestarstöðinni","Við hittumst nálægt {word}."],["a2_004","A2","hægar","Gætirðu talað aðeins {word}?"],["a2_005","A2","skilaboð","Ég fékk {word} frá vini mínum."],
     ["b1_001","B1","stundatöflunni","Ég þarf að venjast nýju {word}."],["b1_002","B1","stöðuna","Hún sótti um {word}."],["b1_003","B1","lausn","Við þurfum að finna {word} á þessu vandamáli."],["b1_004","B1","niðurstöðu","Ég bjóst ekki við þessari {word}."],["b1_005","B1","misskilningnum","Hann baðst afsökunar á {word}."],
     ["b2_001","B2","langtímaafleiðingarnar","Við þurfum að íhuga {word}."],["b2_002","B2","sannfærandi","Skýring hans hljómaði {word}."],["b2_003","B2","treglega","Hún samþykkti {word} að breyta áætluninni."],["b2_004","B2","málamiðlun","Við þurfum að ná {word}."],["b2_005","B2","styðja","Þessar niðurstöður {word} tilgátuna okkar."],
@@ -38,6 +40,7 @@ const ROWS = {
   ],
   de: [
     ["a1_001","A1","Apfel","Ich esse jeden Tag einen {word}."],["a1_002","A1","Banane","Auf dem Tisch liegt eine {word}."],["a1_003","A1","Brot","Ich brauche frisches {word}."],["a1_004","A1","Wasser","Kann ich ein Glas {word} haben?"],["a1_005","A1","Kaffee","Ich trinke morgens {word}."],
+    ["a1_029","A1","Mutter","Meine {word} liebt Blumen."],
     ["a2_001","A2","Termin","Ich muss einen {word} beim Arzt vereinbaren."],["a2_002","A2","Geldbörse","Ich habe meine {word} zu Hause vergessen."],["a2_003","A2","Bahnhof","Wir haben uns in der Nähe des {word} getroffen."],["a2_004","A2","langsamer","Kannst du etwas {word} sprechen?"],["a2_005","A2","Nachricht","Ich habe eine {word} von meinem Freund bekommen."],
     ["b1_001","B1","Zeitplan","Ich muss mich an den neuen {word} gewöhnen."],["b1_002","B1","Stelle","Sie hat sich auf die {word} beworben."],["b1_003","B1","Lösung","Wir müssen eine {word} für dieses Problem finden."],["b1_004","B1","Ergebnis","Ich habe dieses {word} nicht erwartet."],["b1_005","B1","Missverständnis","Er entschuldigte sich für das {word}."],
     ["b2_001","B2","Auswirkungen","Wir müssen die langfristigen {word} berücksichtigen."],["b2_002","B2","überzeugend","Seine Erklärung klang {word}."],["b2_003","B2","widerwillig","Sie stimmte {word} zu, den Plan zu ändern."],["b2_004","B2","Kompromiss","Wir müssen einen {word} finden."],["b2_005","B2","stützen","Diese Ergebnisse {word} unsere Hypothese."],
@@ -45,6 +48,7 @@ const ROWS = {
   ],
   fr: [
     ["a1_001","A1","pomme","Je mange une {word} tous les jours."],["a1_002","A1","banane","Il y a une {word} sur la table."],["a1_003","A1","pain","J’ai besoin de {word} frais."],["a1_004","A1","eau","Puis-je avoir un verre d’{word} ?"],["a1_005","A1","café","Je bois du {word} le matin."],
+    ["a1_029","A1","mère","Ma {word} aime les fleurs."],
     ["a2_001","A2","consultation","Je dois prendre une {word} médicale."],["a2_002","A2","portefeuille","J’ai oublié mon {word} à la maison."],["a2_003","A2","gare","Nous nous sommes retrouvés près de la {word}."],["a2_004","A2","lentement","Peux-tu parler un peu plus {word} ?"],["a2_005","A2","message","J’ai reçu un {word} de mon ami."],
     ["b1_001","B1","emploi","Je dois m’habituer au nouvel {word} du temps."],["b1_002","B1","poste","Elle a postulé à ce {word}."],["b1_003","B1","solution","Nous devons trouver une {word} à ce problème."],["b1_004","B1","résultat","Je ne m’attendais pas à ce {word}."],["b1_005","B1","malentendu","Il s’est excusé pour le {word}."],
     ["b2_001","B2","conséquences","Nous devons prendre en compte les {word} à long terme."],["b2_002","B2","convaincante","Son explication semblait {word}."],["b2_003","B2","réticente","Elle s’est montrée {word} à changer les plans."],["b2_004","B2","compromis","Nous devons trouver un {word}."],["b2_005","B2","soutiennent","Ces résultats {word} notre hypothèse."],
@@ -53,6 +57,7 @@ const ROWS = {
 };
 
 const IMAGE_QUERIES = {
+  a1_029:"mother with flowers",
   a1_001:"red fruit",a1_002:"yellow fruit",a1_003:"fresh loaf",a1_004:"pouring water glass",a1_005:"beans cup",
   a2_001:"doctor appointment calendar",a2_002:"leather wallet coins",a2_003:"train railway",a2_004:"slow conversation speaking",a2_005:"reading text",
   b1_001:"weekly work schedule planner",b1_002:"job interview",b1_003:"puzzle problem",b1_004:"sports scoreboard",b1_005:"confused conversation",
