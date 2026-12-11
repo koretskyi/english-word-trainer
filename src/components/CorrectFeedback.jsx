@@ -1,4 +1,8 @@
-export default function CorrectFeedback({ showFireworks = true, message = "✓ Правильно!" }) {
+import { useLanguage } from "../i18n/LanguageContext.jsx";
+
+export default function CorrectFeedback({ showFireworks = true, message }) {
+  const { t } = useLanguage();
+  const displayMessage = message || t("card.correctFeedback");
   return (
     <>
       {showFireworks && (
@@ -23,7 +27,7 @@ export default function CorrectFeedback({ showFireworks = true, message = "✓ �
           </div>
         </div>
       )}
-      <strong className="correct-inline-message">{message}</strong>
+      <strong className="correct-inline-message">{displayMessage}</strong>
     </>
   );
 }
