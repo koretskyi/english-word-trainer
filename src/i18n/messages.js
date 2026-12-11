@@ -1,5 +1,10 @@
 const messages = {
   ru: {
+    "card.letter": "Буква {number}",
+    "card.imageAlt": "Иллюстрация: {word}",
+    "app.storageCardsError": "Не удалось сохранить карточки. Проверь свободное место в хранилище браузера.",
+    "app.storageLearningError": "Не удалось сохранить учебный прогресс. Проверь свободное место в хранилище браузера.",
+
     "nav.words": "Слова",
     "nav.listening": "Аудирование",
     "nav.grammar": "Грамматика",
@@ -64,6 +69,11 @@ const messages = {
     "card.levelProgress": "ПРОГРЕСС УРОВНЯ",
   },
   uk: {
+    "card.letter": "Літера {number}",
+    "card.imageAlt": "Ілюстрація: {word}",
+    "app.storageCardsError": "Не вдалося зберегти картки. Перевір вільне місце у сховищі браузера.",
+    "app.storageLearningError": "Не вдалося зберегти навчальний прогрес. Перевір вільне місце у сховищі браузера.",
+
     "nav.words": "Слова",
     "nav.listening": "Аудіювання",
     "nav.grammar": "Граматика",
@@ -128,6 +138,11 @@ const messages = {
     "card.levelProgress": "ПРОГРЕС РІВНЯ",
   },
   en: {
+    "card.letter": "Letter {number}",
+    "card.imageAlt": "Illustration: {word}",
+    "app.storageCardsError": "Could not save the cards. Check available browser storage.",
+    "app.storageLearningError": "Could not save learning progress. Check available browser storage.",
+
     "nav.words": "Words",
     "nav.listening": "Listening",
     "nav.grammar": "Grammar",
@@ -192,6 +207,11 @@ const messages = {
     "card.levelProgress": "LEVEL PROGRESS",
   },
   is: {
+    "card.letter": "Stafur {number}",
+    "card.imageAlt": "Mynd af: {word}",
+    "app.storageCardsError": "Ekki tókst að vista spjöldin. Athugaðu laust geymslupláss í vafranum.",
+    "app.storageLearningError": "Ekki tókst að vista námsframvindu. Athugaðu laust geymslupláss í vafranum.",
+
     "nav.words": "Orð",
     "nav.listening": "Hlustun",
     "nav.grammar": "Málfræði",
@@ -256,6 +276,11 @@ const messages = {
     "card.levelProgress": "STIGAFRAMVINDA",
   },
   de: {
+    "card.letter": "Buchstabe {number}",
+    "card.imageAlt": "Abbildung: {word}",
+    "app.storageCardsError": "Die Karten konnten nicht gespeichert werden. Prüfe den verfügbaren Browserspeicher.",
+    "app.storageLearningError": "Der Lernfortschritt konnte nicht gespeichert werden. Prüfe den verfügbaren Browserspeicher.",
+
     "nav.words": "Wörter",
     "nav.listening": "Hörverstehen",
     "nav.grammar": "Grammatik",
@@ -320,6 +345,11 @@ const messages = {
     "card.levelProgress": "LEVEL-FORTSCHRITT",
   },
   fr: {
+    "card.letter": "Lettre {number}",
+    "card.imageAlt": "Illustration : {word}",
+    "app.storageCardsError": "Impossible d’enregistrer les cartes. Vérifiez l’espace de stockage du navigateur.",
+    "app.storageLearningError": "Impossible d’enregistrer la progression. Vérifiez l’espace de stockage du navigateur.",
+
     "nav.words": "Mots",
     "nav.listening": "Compréhension orale",
     "nav.grammar": "Grammaire",
@@ -431,5 +461,5 @@ const extraMessages = {
 };
 
 export function translate(language, key) {
-  return messages[language]?.[key] ?? extraMessages[language]?.[key] ?? messages.en[key] ?? extraMessages.en[key] ?? key;
+  return extraMessages[language]?.[key] ?? messages[language]?.[key] ?? extraMessages.en[key] ?? messages.en[key] ?? key;
 }
