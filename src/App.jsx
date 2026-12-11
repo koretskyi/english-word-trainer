@@ -7,6 +7,8 @@ import GrammarPage from "./pages/GrammarPage.jsx";
 import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import LanguageSettings from "./components/LanguageSettings.jsx";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
+import { toEnglishCourseCard } from "./data/courses/english.js";
+import { readCourseProgress, writeCourseProgress } from "./utils/courseProgress.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -102,7 +104,6 @@ function loadSentenceState() {
 }
 
 
-const LEARNING_STORAGE_KEY = "english-word-trainer-learning-v1";
 const REVIEW_INTERVALS = [5, 10, 20, 40, 80, 160];
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 
@@ -142,21 +143,18 @@ function loadLearningData() {
     daily: { date: getLocalDateKey(), count: 0 },
   };
   try {
-    const saved = localStorage.getItem(LEARNING_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed && parsed.version === 1 && parsed.words) {
-        return {
-          version: 1,
-          completedCount: Number(parsed.completedCount) || 0,
-          words: parsed.words,
-          stats: {
-            ...emptyStats,
-            ...(parsed.stats || {}),
-            daily: parsed.stats?.daily || emptyStats.daily,
-          },
-        };
-      }
+    const parsed = readCourseProgress("en");
+    if (parsed && parsed.version === 1 && parsed.words) {
+      return {
+        version: 1,
+        completedCount: Number(parsed.completedCount) || 0,
+        words: parsed.words,
+        stats: {
+          ...emptyStats,
+          ...(parsed.stats || {}),
+          daily: parsed.stats?.daily || emptyStats.daily,
+        },
+      };
     }
   } catch (error) {
     console.error("Ошибка загрузки прогресса:", error);
@@ -1757,7 +1755,10 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 export default function App() {
   const { t } = useLanguage();
   const [sentenceState, setSentenceState] = useState(loadSentenceState);
-  const sentences = sentenceState.sentences;
+  const sentences = useMemo(
+    () => sentenceState.sentences.map(toEnglishCourseCard),
+    [sentenceState.sentences]
+  );
   const [videos, setVideos] = useState(loadVideos);
   const [completedVideoIds, setCompletedVideoIds] = useState(loadCompletedVideoIds);
   const [page, setPage] = useState("study");
@@ -1920,7 +1921,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify(learningData));
+      writeCourseProgress("en", learningData);
       setStorageWarning((current) => current.startsWith("Не удалось сохранить учебный прогресс:") ? "" : current);
     } catch (error) {
       console.error("Не удалось сохранить прогресс:", error);
