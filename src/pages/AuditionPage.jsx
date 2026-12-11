@@ -630,7 +630,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
           <>
             <div className="study-card-review-progress audition-success-progress"
               role="progressbar"
-              aria-label={`Прогресс уровня ${selectedLevel}: ${auditionProgressPercent}%`}
+              aria-label={t("ui.audition.levelProgress").replace("{level}", selectedLevel).replace("{percent}", String(auditionProgressPercent))}
               aria-valuemin={0} aria-valuemax={100} aria-valuenow={auditionProgressPercent}>
               <div className="study-card-review-progress-heading">
                 <span>{t("card.levelProgress")} {selectedLevel}</span>
