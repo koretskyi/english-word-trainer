@@ -23,6 +23,6 @@ SRS progress uses the versioned `english-word-trainer-learning-v2` envelope with
 
 ## Course content availability
 
-Storage isolation does not imply that course content is ready. The registry keeps Icelandic, German and French unavailable until their real language-specific datasets and exercises are supplied. The English dataset is never shown as a substitute for another study language.
+The English course keeps its full existing content. Icelandic, German and French are enabled with a starter Words-only dataset: five cards for each CEFR level A1–C1 (25 cards per language). These cards reuse the same source topics and order as the first five English cards at each level, with language-specific answers, example sentences and translations into all six interface languages.
 
-When a new course is added, it should provide its own card data, grammar, tests, listening/video material and language-specific speech recognition settings while using the same course-state boundaries.
+Audition, grammar, tests and video content have not been converted into Icelandic, German or French. They remain outside this starter vocabulary rollout. Add those modes only as a separate, explicit project step.
