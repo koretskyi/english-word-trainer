@@ -3,6 +3,47 @@ import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getCourse } from "../data/courses/registry.js";
 import "./LanguageSettings.css";
 
+function LanguagePicker({ kind, title, languages, value, onChange, disabledUnavailable = false }) {
+  const selected = languages.find((language) => language.code === value) || languages[0];
+
+  return (
+    <details className={`language-picker language-picker-${kind}`}>
+      <summary aria-label={`${title}: ${selected.nativeName}`}>
+        <span className="language-picker-label">{title}</span>
+        <span className="language-picker-current">
+          <span className="language-picker-flag" aria-hidden="true">{selected.flag}</span>
+          <span>{selected.nativeName}</span>
+          <span className="language-picker-chevron" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <div className="language-picker-menu">
+        {languages.map((language) => {
+          const unavailable = disabledUnavailable && getCourse(language.code).status !== "available";
+          return (
+            <button
+              key={language.code}
+              type="button"
+              className={`language-picker-option${value === language.code ? " is-selected" : ""}`}
+              disabled={unavailable}
+              aria-current={value === language.code ? "true" : undefined}
+              onClick={(event) => {
+                onChange(language.code);
+                const details = event.currentTarget.closest("details");
+                if (details) details.open = false;
+              }}
+            >
+              <span className="language-picker-flag" aria-hidden="true">{language.flag}</span>
+              <span className="language-picker-name">{language.nativeName}</span>
+              {unavailable && <span className="language-picker-soon">Скоро</span>}
+              {value === language.code && <span className="language-picker-check" aria-hidden="true">✓</span>}
+            </button>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
 export default function LanguageSettings() {
   const {
     interfaceLanguage,
@@ -13,51 +54,22 @@ export default function LanguageSettings() {
   } = useLanguage();
 
   return (
-    <details className="language-settings">
-      <summary aria-label={t("language.settings")}>
-        <span aria-hidden="true">文</span>
-        <span>{interfaceLanguage.toUpperCase()} · {studyLanguage.toUpperCase()}</span>
-      </summary>
-      <div className="language-settings-panel">
-        <label>
-          <span>{t("language.interface")}</span>
-          <select
-            value={interfaceLanguage}
-            onChange={(event) => setInterfaceLanguage(event.target.value)}
-          >
-            {INTERFACE_LANGUAGES.map((language) => (
-              <option key={language.code} value={language.code}>
-                {language.nativeName}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{t("language.study")}</span>
-          <select
-            value={studyLanguage}
-            onChange={(event) => setStudyLanguage(event.target.value)}
-          >
-            {STUDY_LANGUAGES.map((language) => (
-              <option
-                key={language.code}
-                value={language.code}
-                disabled={getCourse(language.code).status !== "available"}
-              >
-                {language.nativeName}
-                {getCourse(language.code).status !== "available" ? " — скоро" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p>{t("language.interfaceProgress")}</p>
-        {getCourse(studyLanguage).status !== "available" && (
-          <p role="status">{t("language.studyUnavailable")}</p>
-        )}
-        {getCourse(studyLanguage).status === "available" && studyLanguage === "en" && (
-          <p>{t("language.englishOnlyForNow")}</p>
-        )}
-      </div>
-    </details>
+    <div className="language-settings" aria-label={t("language.settings")}>
+      <LanguagePicker
+        kind="interface"
+        title={t("language.interfaceShort")}
+        languages={INTERFACE_LANGUAGES}
+        value={interfaceLanguage}
+        onChange={setInterfaceLanguage}
+      />
+      <LanguagePicker
+        kind="study"
+        title={t("language.studyShort")}
+        languages={STUDY_LANGUAGES}
+        value={studyLanguage}
+        onChange={setStudyLanguage}
+        disabledUnavailable
+      />
+    </div>
   );
 }
