@@ -1,3 +1,5 @@
+import { interfaceMessages } from "./interfaceMessages.js";
+
 const messages = {
   ru: {
     "app.storageVideoLibraryError": "Не удалось сохранить библиотеку видео. Проверь свободное место в хранилище браузера.",
@@ -473,5 +475,5 @@ const extraMessages = {
 };
 
 export function translate(language, key) {
-  return extraMessages[language]?.[key] ?? messages[language]?.[key] ?? extraMessages.en[key] ?? messages.en[key] ?? key;
+  return interfaceMessages[language]?.[key] ?? extraMessages[language]?.[key] ?? messages[language]?.[key] ?? interfaceMessages.en[key] ?? extraMessages.en[key] ?? messages.en[key] ?? key;
 }
