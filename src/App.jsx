@@ -292,6 +292,7 @@ function getYouTubeVideoId(url) {
 }
 
 function VideoTimeFields({ label, value, onSave, allowEmpty = false }) {
+  const { t } = useLanguage();
   const initial = String(value || "").split(":");
   const [minutes, setMinutes] = useState(initial.length > 1 ? initial[initial.length - 2] : (initial[0] || ""));
   const [seconds, setSeconds] = useState(initial.length > 1 ? initial[initial.length - 1] : "00");
@@ -321,11 +322,11 @@ function VideoTimeFields({ label, value, onSave, allowEmpty = false }) {
         <label><input type="number" min="0" step="1" value={minutes}
           onChange={(event) => setMinutes(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
-          placeholder="0" aria-label={`${label}: минуты`} /> <small>мин</small></label>
+          placeholder="0" aria-label={`${label}: минуты`} /> <small>{t("admin.minutes")}</small></label>
         <label><input type="number" min="0" max="59" step="1" value={seconds}
           onChange={(event) => setSeconds(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
-          placeholder="0" aria-label={`${label}: секунды`} /> <small>сек</small></label>
+          placeholder="0" aria-label={`${label}: секунды`} /> <small>{t("admin.seconds")}</small></label>
       </div>
     </div>
   );
@@ -1183,6 +1184,8 @@ const EMPTY_FORM = {
 // Локальная админка.
 
 function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteVideo }) {
+  const { t, studyLanguage, interfaceLanguage } = useLanguage();
+  const studyLanguageName = STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
   const safeSentences = Array.isArray(sentences)
     ? sentences.filter((sentence) => sentence && typeof sentence === "object")
     : [];
@@ -1217,11 +1220,11 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
       try {
         data = JSON.parse(raw);
       } catch {
-        throw new Error("Сервер вернул не JSON. Проверь, что backend запущен и адрес API правильный.");
+        throw new Error(t("admin.serverJson"));
       }
-      if (!response.ok) throw new Error(data.detail || data.error || "Не удалось получить субтитры.");
+      if (!response.ok) throw new Error(data.detail || data.error || t("admin.subtitleError"));
       const transcript = String(data.text || "").trim();
-      if (!transcript) throw new Error("YouTube не вернул английские субтитры.");
+      if (!transcript) throw new Error(t("admin.englishSubtitles"));
       onSaveVideo({
         id: video.id,
         _sourceUrl: source.url,
@@ -1231,7 +1234,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
       });
       setSubtitleJobs((current) => ({ ...current, [video.id]: "done" }));
     } catch (error) {
-      setSubtitleErrors((current) => ({ ...current, [video.id]: error.message || "Ошибка загрузки субтитров." }));
+      setSubtitleErrors((current) => ({ ...current, [video.id]: error.message || t("admin.subtitleLoadError") }));
       setSubtitleJobs((current) => ({ ...current, [video.id]: "error" }));
     }
   }
@@ -1311,7 +1314,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
     if (!russian || !russianWord || !englishTemplate || !word) {
 
-      setError("Заполни все обязательные поля.");
+      setError(t("admin.fillRequired"));
 
       return;
 
@@ -1321,7 +1324,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
     if (/\s/.test(word)) {
 
-      setError("В этой версии указывай одно слово без пробелов.");
+      setError(t("admin.oneWord"));
 
       return;
 
@@ -1333,7 +1336,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
       normalizeWord(sentence.word) === normalizeWord(word)
     );
     if (duplicate) {
-      setError(`Слово «${word}» уже есть на уровне ${form.level}. Измени существующую карточку или выбери другое слово.`);
+      setError(t("admin.duplicate").replace("{word}", word).replace("{level}", form.level));
       return;
     }
 
@@ -1349,7 +1352,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
       setError(
 
-        "Укажи {word} ровно один раз в английском шаблоне."
+        t("admin.placeholderCount").replace("{word}", "{word}")
 
       );
 
@@ -1387,8 +1390,8 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
     <div className="admin-layout">
 
       <section className="panel admin-video-panel">
-        <h2>Библиотека видео</h2>
-        <p className="muted">Добавляй YouTube-ролики здесь. Они появятся в разделе «Видео».</p>
+        <h2>{t("admin.videoLibrary")}</h2>
+        <p className="muted">{t("admin.videoIntro")}</p>
         <form className="admin-form" onSubmit={(event) => {
           event.preventDefault();
           const formData = new FormData(event.currentTarget);
@@ -1400,83 +1403,83 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
             const parsedUrl = new URL(url);
             const host = parsedUrl.hostname.toLowerCase().replace(/^www\./, "");
             if (!["youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"].includes(host)) {
-              window.alert("Пока можно добавлять только ссылки YouTube.");
+              window.alert(t("admin.onlyYoutube"));
               return;
             }
           } catch {
-            window.alert("Введи корректную ссылку YouTube.");
+            window.alert(t("admin.invalidYoutube"));
             return;
           }
           onSaveVideo({ id: createId(), title, url, level });
           event.currentTarget.reset();
         }}>
-          <label>Название ролика
+          <label>{t("admin.videoTitle")}
             <input name="videoTitle" required placeholder="Например: Ordering food in a café" />
           </label>
-          <label>Ссылка на YouTube
+          <label>{t("admin.videoUrl")}
             <input name="videoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." />
           </label>
-          <label>Уровень
+          <label>{t("admin.level")}
             <select name="videoLevel" defaultValue="B1">
               {["A1", "A2", "B1", "B2", "C1"].map((level) => <option key={level}>{level}</option>)}
             </select>
           </label>
           <div className="form-actions">
-            <button className="button button-primary" type="submit">Добавить видео</button>
+            <button className="button button-primary" type="submit">{t("admin.addVideo")}</button>
           </div>
         </form>
         <div className="sentence-list">
-          {videos.length === 0 ? <p className="muted">Видео пока не добавлены.</p> : videos.map((video) => (
+          {videos.length === 0 ? <p className="muted">{t("admin.noVideos")}</p> : videos.map((video) => (
             <article className="admin-video-item" key={video.id}>
               <div className="admin-video-preview-column">
                 <div className="admin-video-preview">
                   {getYouTubeVideoId(video.url) ? (
                     <iframe
                       src={`https://www.youtube-nocookie.com/embed/${getYouTubeVideoId(video.url)}?rel=0`}
-                      title={`Предпросмотр: ${video.title}`}
+                      title={t("admin.preview").replace("{title}", video.title)}
                       loading="lazy"
                       referrerPolicy="strict-origin-when-cross-origin"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                     />
-                  ) : <span>Не удалось открыть предпросмотр</span>}
+                  ) : <span>{t("admin.previewFailed")}</span>}
                 </div>
                 <strong>{video.title}</strong>
                 <span className="muted">{video.level || "B1"}</span>
               </div>
               <div className="admin-video-settings">
                 <div className="admin-video-range">
-                  <VideoTimeFields label="Начало фрагмента" value={video.startTime || "0:00"}
+                  <VideoTimeFields label={t("admin.start")} value={video.startTime || "0:00"}
                     onSave={(startTime) => onSaveVideo({
                       ...video,
                       startTime,
                       ...(startTime !== (video.startTime || "0:00") ? { subtitleCues: [] } : {}),
                     })} />
-                  <VideoTimeFields label="Конец фрагмента" value={video.endTime || ""}
+                  <VideoTimeFields label={t("admin.end")} value={video.endTime || ""}
                     allowEmpty onSave={(endTime) => onSaveVideo({
                       ...video,
                       endTime,
                       ...(endTime !== (video.endTime || "") ? { subtitleCues: [] } : {}),
                     })} />
-                  <small className="muted">Оставь минуты и секунды конца пустыми, чтобы использовать остаток ролика.</small>
+                  <small className="muted">{t("admin.endHint")}</small>
                 </div>
                 <div className="admin-video-actions">
                   <button type="button" className="button button-primary"
                     disabled={subtitleJobs[video.id] === "loading"}
                     onClick={() => fetchVideoSubtitles(video)}>
                     {subtitleJobs[video.id] === "loading"
-                      ? "Загружаю титры…"
-                      : (video.subtitleCues?.length || video.transcript) ? "Обновить титры" : "Получить титры"}
+                      ? t("admin.loadingSubtitles")
+                      : (video.subtitleCues?.length || video.transcript) ? t("admin.updateSubtitles") : t("admin.getSubtitles")}
                   </button>
-                  {Boolean(video.subtitleCues?.length || video.transcript) && <span className="muted">Титры загружены</span>}
+                  {Boolean(video.subtitleCues?.length || video.transcript) && <span className="muted">{t("admin.subtitlesLoaded")}</span>}
                   {Array.isArray(video.subtitleCues) && video.subtitleCues.length > 0 && (
                     <details className="admin-subtitle-debug">
-                      <summary>Показать субтитры и таймкоды ({video.subtitleCues.length})</summary>
+                      <summary>{t("admin.showSubtitles").replace("{count}", String(video.subtitleCues.length))}</summary>
                       <div style={{ maxHeight: "320px", overflowY: "auto", marginTop: "10px" }}>
                         {video.subtitleCues.map((cue, cueIndex) => (
                           <div key={cueIndex} style={{ padding: "7px 0", borderBottom: "1px solid var(--border-color, #ddd)" }}>
                             <small className="muted">
-                              {Number(cue.start).toFixed(2)}–{Number(cue.end).toFixed(2)} сек.
+                              {Number(cue.start).toFixed(2)}–{Number(cue.end).toFixed(2)} {t("admin.seconds")}
                             </small>
                             <div>{cue.text}</div>
                           </div>
@@ -1486,8 +1489,8 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                   )}
                   {subtitleErrors[video.id] && <p className="form-error" role="alert">{subtitleErrors[video.id]}</p>}
                   <button type="button" className="button button-danger" onClick={() => {
-                    if (window.confirm("Удалить это видео из библиотеки?")) onDeleteVideo(video.id);
-                  }}>Удалить</button>
+                    if (window.confirm(t("admin.deleteVideoConfirm"))) onDeleteVideo(video.id);
+                  }}>{t("admin.delete")}</button>
                 </div>
               </div>
             </article>
@@ -1511,7 +1514,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
         <p className="muted">
 
-          Используй {"{word}"} вместо пропущенного слова.
+          {t("admin.placeholderHelp").replace("{word}", "{word}")}
 
         </p>
 
@@ -1521,7 +1524,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
           <label>
 
-            Предложение на русском
+            {t("admin.promptLabel")}
 
             <textarea
 
@@ -1542,7 +1545,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
             />
 
           </label>          <label>
-            Слово для перевода на русском
+            {t("admin.meaningLabel")}
             <input required value={form.russianWord}
               onChange={(event) => update("russianWord", event.target.value)}
               placeholder="пальто" />
@@ -1550,7 +1553,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
           <label>
 
-            Английский шаблон
+            {t("admin.templateLabel").replace("{language}", studyLanguageName)}
 
             <input
 
@@ -1574,7 +1577,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
           <label>
 
-            Пропущенное слово
+            {t("admin.missingWord")}
 
             <input
 
@@ -1599,18 +1602,18 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
           
 
             <label>
-            Поисковый запрос для картинки (Pixabay)
+            {t("admin.imageQuery")}
             <input
               value={form.pixabayQuery}
               onChange={(event) => update("pixabayQuery", event.target.value)}
               placeholder="friendly neighbours talking"
             />
-            <small className="muted">Опиши сцену на английском. Если оставить пустым, запрос будет составлен из предложения и слова.</small>
+            <small className="muted">{t("admin.imageHelp")}</small>
           </label>
 
           <label>
 
-            Уровень английского
+            {t("admin.levelFor").replace("{language}", studyLanguageName)}
 
             <select
 
@@ -1678,7 +1681,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
               >
 
-                Отмена
+                {t("admin.cancel")}
 
               </button>
 
@@ -1694,9 +1697,9 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
       <section className="panel">
 
-        <h2>Предложения ({safeSentences.length})</h2>
+        <h2>{t("admin.cards").replace("{count}", String(safeSentences.length))}</h2>
 
-        <div className="admin-level-tabs" role="tablist" aria-label="Уровень предложений">
+        <div className="admin-level-tabs" role="tablist" aria-label={t("admin.levelAria")}>
           {adminLevels.map((level) => {
             const count = safeSentences.filter(
               (sentence) => (sentence.level || "B1") === level
@@ -1721,14 +1724,14 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
             (sentence) => (sentence.level || "B1") === activeLevel
           );
           if (levelSentences.length === 0) {
-            return <p className="muted">На уровне {activeLevel} пока нет предложений.</p>;
+            return <p className="muted">{t("admin.noneOnLevel").replace("{level}", activeLevel)}</p>;
           }
           return (
             <div className="admin-level-group">
               {levelSentences.map((sentence) => (
                 <article className="sentence-item" key={sentence.id}>
                   <div>
-                    <strong>{String(sentence.russian || "").replace(/\.+\s*$/, "")}</strong>
+                    <strong>{String(sentence.translations?.[interfaceLanguage]?.sentence || sentence.russian || "").replace(/\.+\s*$/, "")}</strong>
                     <p className="sentence-item-english">
                       {(sentence.englishTemplate || "").replace(/\.+\s*$/, "").replace("{word}", `[${sentence.word || ""}]`)}
                     </p>
@@ -1740,7 +1743,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                     <button
                       className="button button-danger"
                       onClick={() => {
-                        if (window.confirm("Удалить это предложение?")) {
+                        if (window.confirm(t("admin.deleteCardConfirm"))) {
                           onDelete(sentence.id);
                           if (editingId === sentence.id) resetForm();
                         }
