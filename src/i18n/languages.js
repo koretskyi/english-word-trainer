@@ -8,10 +8,10 @@ export const INTERFACE_LANGUAGES = [
 ];
 
 export const STUDY_LANGUAGES = [
-  { code: "en", name: "English", nativeName: "English" },
-  { code: "is", name: "Icelandic", nativeName: "Íslenska" },
-  { code: "de", name: "German", nativeName: "Deutsch" },
-  { code: "fr", name: "French", nativeName: "Français" },
+  { code: "en", name: "English", nativeName: "English", flag: "🇬🇧" },
+  { code: "is", name: "Icelandic", nativeName: "Íslenska", flag: "🇮🇸" },
+  { code: "de", name: "German", nativeName: "Deutsch", flag: "🇩🇪" },
+  { code: "fr", name: "French", nativeName: "Français", flag: "🇫🇷" },
 ];
 
 const interfaceLanguageCodes = new Set(INTERFACE_LANGUAGES.map(({ code }) => code));
