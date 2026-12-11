@@ -382,7 +382,7 @@ function speakEnglish(text, onFinished, language = "en") {
 
     const utterance = new SpeechSynthesisUtterance(text);
     if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.lang = preferredVoice?.lang || "en-US";
+    utterance.lang = preferredVoice?.lang || ({ en: "en-US", is: "is-IS", de: "de-DE", fr: "fr-FR" })[language] || "en-US";
     utterance.rate = 0.9;
     utterance.pitch = 1.08;
     let finished = false;
@@ -415,6 +415,15 @@ function speakEnglish(text, onFinished, language = "en") {
 }
 
 const REVIEW_STAGE_ICONS = ["🌱", "🌿", "🌳", "⭐", "🏆", "👑"];
+
+const STUDY_LANGUAGE_LABELS = {
+  ru: { en: "английском", is: "исландском", de: "немецком", fr: "французском" },
+  uk: { en: "англійською", is: "ісландською", de: "німецькою", fr: "французькою" },
+  en: { en: "English", is: "Icelandic", de: "German", fr: "French" },
+  is: { en: "ensku", is: "íslensku", de: "þýsku", fr: "frönsku" },
+  de: { en: "Englisch", is: "Isländisch", de: "Deutsch", fr: "Französisch" },
+  fr: { en: "anglais", is: "islandais", de: "allemand", fr: "français" },
+};
 
 function ReviewLadder({ stage = 1, compact = false }) {
   const { t } = useLanguage();
@@ -607,7 +616,7 @@ function StudyPage({
   const interfaceSentence = cardTranslation.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
   const interfaceWord = cardTranslation.word || (interfaceLanguage === "ru" ? sentence?.russianWord : "");
   const hasCardTranslation = Boolean(String(interfaceSentence || "").trim());
-  const studyLanguageName = STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
+  const studyLanguageName = STUDY_LANGUAGE_LABELS[interfaceLanguage]?.[studyLanguage] || STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
 
   function stopMicrophoneMeter() {
     if (analyserFrameRef.current) cancelAnimationFrame(analyserFrameRef.current);
@@ -1600,7 +1609,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
             <input
               value={form.pixabayQuery}
               onChange={(event) => update("pixabayQuery", event.target.value)}
-              placeholder="friendly neighbours talking"
+              placeholder=""
             />
             <small className="muted">{t("admin.imageHelp")}</small>
           </label>
@@ -1725,7 +1734,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
               {levelSentences.map((sentence) => (
                 <article className="sentence-item" key={sentence.id}>
                   <div>
-                    <strong>{String(sentence.translations?.[interfaceLanguage]?.sentence || sentence.russian || "").replace(/\.+\s*$/, "")}</strong>
+                    <strong>{String(sentence.translations?.[interfaceLanguage]?.sentence || (interfaceLanguage === "ru" ? sentence.russian || "" : t("card.translationMissing"))).replace(/\.+\s*$/, "")}</strong>
                     <p className="sentence-item-english">
                       {(sentence.englishTemplate || "").replace(/\.+\s*$/, "").replace("{word}", `[${sentence.word || ""}]`)}
                     </p>
