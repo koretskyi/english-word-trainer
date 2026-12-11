@@ -1923,22 +1923,22 @@ function AppContent({ studyLanguage }) {
   useEffect(() => {
     try {
       localStorage.setItem(courseStorageKey(VIDEO_LIBRARY_KEY, studyLanguage), JSON.stringify(videos));
-      setStorageWarning((current) => current.startsWith("Не удалось сохранить библиотеку видео:") ? "" : current);
+      setStorageWarning("");
     } catch (error) {
       console.error("Не удалось сохранить библиотеку видео:", error);
-      setStorageWarning("Не удалось сохранить библиотеку видео: возможно, переполнено хранилище браузера. Освободи место и повтори сохранение; пока не перезагружай страницу.");
+      setStorageWarning(t("app.storageVideoLibraryError"));
     }
-  }, [videos, studyLanguage]);
+  }, [videos, studyLanguage, t]);
 
   useEffect(() => {
     try {
       localStorage.setItem(courseStorageKey(VIDEO_PROGRESS_KEY, studyLanguage), JSON.stringify(completedVideoIds));
-      setStorageWarning((current) => current.startsWith("Не удалось сохранить прогресс видео:") ? "" : current);
+      setStorageWarning("");
     } catch (error) {
       console.error("Не удалось сохранить прогресс по видео:", error);
-      setStorageWarning("Не удалось сохранить прогресс видео: возможно, переполнено хранилище браузера. Освободи место и повтори действие; пока не перезагружай страницу.");
+      setStorageWarning(t("app.storageVideoProgressError"));
     }
-  }, [completedVideoIds, studyLanguage]);
+  }, [completedVideoIds, studyLanguage, t]);
 
   useEffect(() => {
     try {
