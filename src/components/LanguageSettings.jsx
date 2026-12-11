@@ -34,7 +34,7 @@ function LanguagePicker({ kind, title, languages, value, onChange, disabledUnava
             >
               <span className="language-picker-flag" aria-hidden="true">{language.flag}</span>
               <span className="language-picker-name">{language.nativeName}</span>
-              {unavailable && <span className="language-picker-soon">Скоро</span>}
+              {unavailable && <span className="language-picker-soon">{t("language.comingSoon")}</span>}
               {value === language.code && <span className="language-picker-check" aria-hidden="true">✓</span>}
             </button>
           );
