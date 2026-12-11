@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import WordGap, { createWordGapOpenedPositions } from "../components/LetterGap.jsx";
 import CorrectFeedback from "../components/CorrectFeedback.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 // Та же загрузка иллюстрации через backend /api/word-image, что и на вкладке «Слова».
-function AuditionWordImage({ sentence }) {
+function AuditionWordImage({ sentence, t }) {
   const word = sentence?.word;
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -55,8 +56,8 @@ function AuditionWordImage({ sentence }) {
     return () => controller.abort();
   }, [word, sentence?.pixabayQuery, sentence?.englishTemplate]);
 
-  if (status === "loading") return <div className="word-image-placeholder" aria-live="polite">Подбираю изображение…</div>;
-  if (status !== "ready" || !image?.src) return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
+  if (status === "loading") return <div className="word-image-placeholder" aria-live="polite">{t("card.imageLoading")}</div>;
+  if (status !== "ready" || !image?.src) return <div className="word-image-placeholder is-empty">{t("card.imageMissing")}</div>;
   return <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}><img src={image.src} alt={`Иллюстрация к предложению: ${word}`} loading="eager"
     onLoad={() => setImageLoaded(true)}
     onError={() => { setImage(null); setImageLoaded(false); setStatus("error"); }} /></figure>;
@@ -146,6 +147,7 @@ function speakAuditionSentence(text, onStarted, onFinished, onError) {
 }
 
 export default function AuditionPage({ sentences, selectedLevel, setSelectedLevel, levels, audioEnabled, levelProgress = [], reviewWords = [] }) {
+  const { t, interfaceLanguage } = useLanguage();
   const filteredSentences = useMemo(
     () => (Array.isArray(sentences) ? sentences : [])
       .filter((item) => item && item.level === selectedLevel && item.word && item.englishTemplate),
@@ -194,6 +196,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     ? filteredSentences[cardIndex % filteredSentences.length]
     : null;
   const englishText = getSentenceText(sentence);
+  const interfaceSentence = sentence?.translations?.[interfaceLanguage]?.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
   const [maskedTokens, setMaskedTokens] = useState(() => createAuditionMask(englishText));
   const [wordAnswers, setWordAnswers] = useState({});
 
@@ -539,8 +542,8 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   if (!sentence) {
     return (
       <section className="panel audition-panel">
-        <h2>Аудирование</h2>
-        <p>На уровне {selectedLevel} пока нет предложений для аудирования.</p>
+        <h2>{t("nav.listening")}</h2>
+        <p>{t("card.noSentences")}</p>
       </section>
     );
   }
@@ -552,31 +555,31 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
       <div className="review-progress-meta audition-level-meta">
         <div className="level-selector">
           <div className="level-label-group">
-            <label htmlFor="audition-level">уровень:</label>
+            <label htmlFor="audition-level">{t("card.level")}</label>
   
           </div>
           <select id="audition-level" value={selectedLevel} onChange={(event) => setSelectedLevel(event.target.value)}>
             {levels.map((level) => <option key={level} value={level}>{level}</option>)}
           </select>
-          <div className="learning-progress-card learning-progress-card-compact" aria-label={`Прогресс аудирования: ${auditionProgressPercent}%`}>
+          <div className="learning-progress-card learning-progress-card-compact" aria-label={`${t("card.progress")}: ${auditionProgressPercent}%`}>
             <div className="learning-progress-heading">
-              <span>Прогресс</span>
+              <span>{t("card.progress")}</span>
               <strong>{auditionProgressPercent}%</strong>
             </div>
             <div className="learning-progress-track">
               <div className="learning-progress-fill" style={{ width: `${auditionProgressPercent}%` }} />
             </div>
           </div>
-          <span className="audition-counter audition-counter-uppercase">Предложение {cardIndex + 1} из {filteredSentences.length}</span>
+          <span className="audition-counter audition-counter-uppercase">{t("card.sentenceCounter").replace("{current}", String(cardIndex + 1)).replace("{total}", String(filteredSentences.length))}</span>
         </div>
       </div>
 
       <div className={`study-card-shell audition-card-shell${result === "correct" ? " is-answered is-success" : ""}`}>
-        <p className="eyebrow audition-card-heading">ПРОСЛУШАЙТЕ И ВОСПРОИЗВЕДИТЕ ПРЕДЛОЖЕНИЕ ГОЛОСОМ</p>
+        <p className="eyebrow audition-card-heading">{t("card.listenPrompt")}</p>
         <div className="study-card-image-slot audition-image-slot">
-          <AuditionWordImage key={sentence.id} sentence={sentence} />
+          <AuditionWordImage key={sentence.id} sentence={sentence} t={t} />
         </div>
-        <div className="audition-mask" aria-label="Английское предложение с пропущенными буквами">
+        <div className="audition-mask" aria-label={t("card.listenPrompt")}>
           {maskedTokens.map((token) => {
             if (!token.isWord) return <span key={token.id}>{token.value}</span>;
 
@@ -629,17 +632,17 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
               aria-label={`Прогресс уровня ${selectedLevel}: ${auditionProgressPercent}%`}
               aria-valuemin={0} aria-valuemax={100} aria-valuenow={auditionProgressPercent}>
               <div className="study-card-review-progress-heading">
-                <span>ПРОГРЕСС УРОВНЯ {selectedLevel}</span>
+                <span>{t("card.levelProgress")} {selectedLevel}</span>
                 <strong>{auditionProgressPercent}%</strong>
               </div>
               <div className="study-card-review-progress-track audition-level-progress-track">
                 <span className="is-filled" style={{ width: `${auditionProgressPercent}%` }} />
               </div>
             </div>
-            {sentence.russian && <h2 className="russian-sentence audition-success-translation">{sentence.russian}</h2>}
+            {interfaceSentence ? <h2 className="russian-sentence audition-success-translation">{interfaceSentence}</h2> : <p className="study-instruction translation-unavailable">{t("card.translationMissing")}</p>}
             <p className="study-result-english audition-success-english">{englishText}</p>
             <div className="answer-result-card is-correct" role="status" aria-live="polite">
-              <CorrectFeedback />
+              <CorrectFeedback message={t("card.correctFeedback")} />
             </div>
           </>
         ) : (
@@ -650,13 +653,13 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
                   <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20c.7-3.4 3.1-5 7-5s6.3 1.6 7 5"/><path d="M3 10v4m18-4v4"/></svg>
                 </span>
                 <span className={`voice-status-label${autoVoiceStatus === "listening" ? " is-speaking" : voicePreparing && voiceCountdown > 0 ? " is-countdown" : ""}`}>
-                  {autoVoiceStatus === "listening" ? "Говорите" :
-                    autoVoiceStatus === "transcribing" ? "Распознавание…" :
-                    autoVoiceStatus === "speaking" ? "Слушайте предложение…" :
+                  {autoVoiceStatus === "listening" ? t("card.voiceSpeak") :
+                    autoVoiceStatus === "transcribing" ? t("card.voiceTranscribing") :
+                    autoVoiceStatus === "speaking" ? t("card.listenPrompt") :
                     voicePreparing ? (speechError
-                      ? `${speechError}. Новая запись через ${voiceCountdown}…`
-                      : `Новая запись через ${voiceCountdown}…`) :
-                    speechError || "Голосовой режим включён"}
+                      ? `${speechError}. ${t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown))}`
+                      : t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown))) :
+                    speechError || t("card.voiceEnabled")}
                 </span>
               </p>
             )}
@@ -666,37 +669,37 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
                 type="button"
                 onClick={voiceModeActive ? stopContinuousVoiceMode : startContinuousVoiceMode}
                 disabled={result === "correct"}
-                aria-label={voiceModeActive ? "Выйти из голосового режима" : "Ответить голосом"}>
+                aria-label={voiceModeActive ? t("card.voiceExit") : t("card.voiceStart")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
-                <span className="voice-button-label">{voiceModeActive ? "Выйти из режима" : "Ответить голосом"}</span>
+                <span className="voice-button-label">{voiceModeActive ? t("card.voiceExit") : t("card.voiceStart")}</span>
               </button>
               <button className={`button audition-replay-button${replayPending ? " is-pending" : ""}${replayPlaying ? " is-playing" : ""}`} type="button" onClick={playSentenceAndListen} disabled={result === "correct"} aria-pressed={replayPlaying}>
-                {replayPlaying ? "Воспроизводится…" : replayPending ? "Подготовка звука…" : "Прослушать ещё раз"}
+                {replayPlaying ? t("card.playing") : replayPending ? t("card.preparingAudio") : t("card.listenAgain")}
               </button>
               <button className="button button-secondary button-dont-know" type="button" onClick={handleDontKnow}
                 disabled={dontKnowCountdown !== null}>
-                Подсказка
+                {t("card.hint")}
               </button>
             </div>
 
             {dontKnowCountdown !== null && (
               <div className="audition-countdown" role="status" aria-live="assertive">
-                подсказка исчезнет через {dontKnowCountdown}
+                {t("card.hintDisappears").replace("{count}", String(dontKnowCountdown))}
               </div>
             )}
             {speechError && <p className="audition-speech-error" role="status">{speechError}</p>}
             {voiceAnswer && (
               <p className={`audition-voice-answer${normalizeSentence(voiceAnswer) !== normalizeSentence(englishText) ? " is-incorrect" : ""}`}>
-                Распознано: {voiceAnswer}
+                {t("card.recognized")} {voiceAnswer}
               </p>
             )}
             {result === "incorrect" && (
               <div className="audition-feedback audition-feedback-incorrect" role="alert">
-                <strong>Допущены ошибки</strong>
-                <span>Устраните их для перехода к следующему предложению.</span>
+                <strong>{t("card.mistakesMade")}</strong>
+                <span>{t("card.fixToContinue")}</span>
                 {voiceAnswer && (
                   <button className="button button-primary voice-retry-button" type="button" onClick={startContinuousVoiceMode}>
-                    Попробовать ещё раз
+                    {t("card.tryAgain")}
                   </button>
                 )}
               </div>
