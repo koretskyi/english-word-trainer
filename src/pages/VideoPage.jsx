@@ -160,7 +160,8 @@ function createVideoOpenedPositions(word) {
   return positions.slice(0, openedCount);
 }
 
-export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {} }) {\n  const { t } = useLanguage();
+export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {} }) {
+  const { t } = useLanguage();
   const [selectedId, setSelectedId] = useState("");
   const [showCompletion, setShowCompletion] = useState(false);
   const selectedVideo = videos.find((item) => item.id === selectedId) || null;
