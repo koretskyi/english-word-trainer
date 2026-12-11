@@ -7,7 +7,7 @@ import { isCourseCard } from "./schema.js";
  * Admin and SRS flows continue to work while they are migrated incrementally.
  * No missing translations are machine-generated or silently substituted.
  */
-export function toEnglishCourseCard(sentence) {
+export function toEnglishCourseCard(sentence, language = "en") {
   if (!sentence || typeof sentence !== "object") return sentence;
 
   const answer = String(sentence.word || "");
@@ -16,7 +16,7 @@ export function toEnglishCourseCard(sentence) {
 
   const card = {
     ...sentence,
-    language: "en",
+    language: sentence.language || language,
     level: sentence.level,
     lemma: answer,
     forms: {
@@ -39,13 +39,9 @@ export function toEnglishCourseCard(sentence) {
     }],
     translations: {
       ...(sentence.russian || sentence.russianWord
-        ? {
-            ru: {
-              word: sentence.russianWord || "",
-              sentence: sentence.russian || "",
-            },
-          }
+        ? { ru: { word: sentence.russianWord || "", sentence: sentence.russian || "" } }
         : {}),
+      ...(sentence.translations || {}),
     },
     media: {
       imageQuery: sentence.pixabayQuery || "",
