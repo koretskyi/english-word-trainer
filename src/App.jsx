@@ -6,6 +6,7 @@ import VideoPage from "./pages/VideoPage.jsx";
 import GrammarPage from "./pages/GrammarPage.jsx";
 import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import LanguageSettings from "./components/LanguageSettings.jsx";
+import { useLanguage } from "./i18n/LanguageContext.jsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -1754,6 +1755,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
 // Главный компонент приложения.
 export default function App() {
+  const { t } = useLanguage();
   const [sentenceState, setSentenceState] = useState(loadSentenceState);
   const sentences = sentenceState.sentences;
   const [videos, setVideos] = useState(loadVideos);
@@ -2046,7 +2048,7 @@ export default function App() {
           <div className="brand-icon">Aa</div>
           <div>
             <h1>English Word Trainer</h1>
-            <p>Мама, я все выучил!</p>
+            <p>{t("app.tagline")}</p>
           </div>
         </div>
         <div className="header-actions">
@@ -2060,7 +2062,7 @@ export default function App() {
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.8-.9 5.5-.4 8 1.5v13c-2.5-1.9-5.2-2.4-8-1.5zM20 5.5c-2.8-.9-5.5-.4-8 1.5v13c2.5-1.9 5.2-2.4 8-1.5z" /></svg>
-              <span>Слова</span>
+              <span>{t("nav.words")}</span>
             </button>
             <button
               type="button"
@@ -2071,7 +2073,7 @@ export default function App() {
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v7H6a2 2 0 0 1-2-2zM20 13h-3v7h1a2 2 0 0 0 2-2z" /></svg>
-              <span>Аудирование</span>
+              <span>{t("nav.listening")}</span>
             </button>
             <button
               type="button"
@@ -2082,7 +2084,7 @@ export default function App() {
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h16M4 20h10" /></svg>
-              <span>Грамматика</span>
+              <span>{t("nav.grammar")}</span>
             </button>
             <button
               type="button"
@@ -2093,7 +2095,7 @@ export default function App() {
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
-              <span>Тест</span>
+              <span>{t("nav.test")}</span>
             </button>
             <button
               type="button"
@@ -2104,7 +2106,7 @@ export default function App() {
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="3" /><path d="m17 10 4-2v8l-4-2z" /></svg>
-              <span>Видео</span>
+              <span>{t("nav.video")}</span>
             </button>
           </nav>
           <div className="header-utility-controls">
@@ -2115,7 +2117,7 @@ export default function App() {
                 setPage("admin");
                 setShowStats(false);
               }}
-            >Админка</button>
+            >{t("nav.admin")}</button>
             <button
               type="button"
               className={page === "study" && showStats ? "nav-button nav-utility-button active" : "nav-button nav-utility-button"}
@@ -2127,7 +2129,7 @@ export default function App() {
                   setShowStats(true);
                 }
               }}
-            >Статистика</button>
+            >{t("nav.stats")}</button>
             <button
               className={"sound-toggle" + (audioEnabled ? "" : " sound-toggle-off")}
               type="button"
