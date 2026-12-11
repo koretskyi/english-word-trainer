@@ -276,7 +276,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
         playerRef.current = player;
       })
       .catch((error) => {
-        if (!cancelled) setPlayerError(error.message || "ui.video.playerLoad");
+        if (!cancelled) setPlayerError("ui.video.playerLoad");
       });
 
     return () => {
