@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import WordGap from "../components/LetterGap.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 let youtubeIframeApiPromise = null;
 
@@ -25,7 +26,7 @@ function loadYouTubeIframeApi() {
     script.onerror = () => {
       script.remove();
       youtubeIframeApiPromise = null;
-      reject(new Error("Не удалось загрузить плеер YouTube."));
+      reject(new Error("ui.video.playerLoad"));
     };
     document.head.appendChild(script);
   });
@@ -35,10 +36,10 @@ function loadYouTubeIframeApi() {
 function parseYouTubeUrl(rawValue) {
   let url;
   try { url = new URL(String(rawValue || "").trim()); }
-  catch { return { error: "Некорректная ссылка YouTube." }; }
+  catch { return { error: "ui.video.badUrl" }; }
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
   if (!["youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"].includes(host)) {
-    return { error: "Пока поддерживаются только ссылки YouTube." };
+    return { error: "ui.video.onlyYoutube" };
   }
   let id = host === "youtu.be" ? url.pathname.split("/").filter(Boolean)[0] : url.searchParams.get("v");
   if (!id) {
@@ -46,7 +47,7 @@ function parseYouTubeUrl(rawValue) {
     const at = parts.findIndex((part) => ["embed", "shorts", "live"].includes(part));
     if (at >= 0) id = parts[at + 1];
   }
-  if (!/^[A-Za-z0-9_-]{11}$/.test(id || "")) return { error: "Не удалось определить YouTube-видео." };
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id || "")) return { error: "ui.video.badId" };
   return { videoId: id, originalUrl: url.href };
 }
 
@@ -159,7 +160,7 @@ function createVideoOpenedPositions(word) {
   return positions.slice(0, openedCount);
 }
 
-export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {} }) {
+export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {} }) {\n  const { t } = useLanguage();
   const [selectedId, setSelectedId] = useState("");
   const [showCompletion, setShowCompletion] = useState(false);
   const selectedVideo = videos.find((item) => item.id === selectedId) || null;
@@ -268,13 +269,13 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
             onStateChange: (event) => {
               if (event.data === 0) setTrainingStarted(false);
             },
-            onError: () => setPlayerError("YouTube не удалось загрузить это видео. Открой оригинал по ссылке ниже."),
+            onError: () => setPlayerError("ui.video.playerError"),
           },
         });
         playerRef.current = player;
       })
       .catch((error) => {
-        if (!cancelled) setPlayerError(error.message || "Не удалось загрузить плеер YouTube.");
+        if (!cancelled) setPlayerError(error.message || "ui.video.playerLoad");
       });
 
     return () => {
@@ -350,7 +351,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
       setAnswerResult("correct");
     } else {
       setAnswerResult("incorrect");
-      setVoiceError("Ответ отличается от оригинала. Исправь буквы прямо в полях слов.");
+      setVoiceError("ui.video.answerDiff");
     }
   }, [selectedId, activeBlock?.id]);
 
@@ -423,7 +424,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
       maxRecordingMs: 20000,
       onStatus: setVoiceStatus,
       onNoSpeech: () => {
-        setVoiceError("Не услышал речь. Нажми «Ответить голосом» и попробуй ещё раз.");
+        setVoiceError("ui.video.notHeard");
         setRecordingSentenceIndex(null);
       },
       onError: (message) => { setVoiceError(message); setRecordingSentenceIndex(null); },
@@ -433,7 +434,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
         if (normalizeText(recognizedText) === normalizeText(sentence.text)) {
           setVoiceError("");
         } else {
-          setVoiceError("Ответ в предложении " + (sentenceIndex + 1) + " отличается от оригинала.");
+          setVoiceError(t("ui.video.sentenceDiff").replace("{number}", String(sentenceIndex + 1)));
         }
       },
     });
@@ -526,28 +527,28 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
 
   if (!videos.length) {
     return <section className="panel video-panel">
-      <h2>Видео</h2>
+      <h2>{t("ui.video.heading")}</h2>
       <div className="video-empty-state">
         <div className="video-empty-icon">▶</div>
-        <strong>Библиотека пока пустая</strong>
-        <p>Открой «Админку» и добавь ссылку на YouTube-ролик.</p>
+        <strong>{t("ui.video.emptyTitle")}</strong>
+        <p>{t("ui.video.emptyText")}</p>
       </div>
     </section>;
   }
 
   return <section className="panel video-panel">
     <div className="video-page-heading">
-      <div><p className="eyebrow">YOUTUBE LISTENING</p><h2>Видео</h2>
-        <p className="video-intro">Смотри видео и восстанавливай на слух фрагменты диалога.</p>
+      <div><p className="eyebrow">YOUTUBE LISTENING</p><h2>{t("ui.video.heading")}</h2>
+        <p className="video-intro">{t("ui.video.intro")}</p>
       </div>
       <span className="video-heading-icon" aria-hidden="true">▶</span>
     </div>
     <div className="video-library-progress" role="status">
-      <span>Выполнено заданий</span>
+      <span>{t("ui.video.completed")}</span>
       <strong>{videos.filter((item) => completedVideoIds.includes(item.id)).length} из {videos.length}</strong>
       <div className="video-library-progress-track"><span style={{ width: `${videos.length ? (videos.filter((item) => completedVideoIds.includes(item.id)).length / videos.length) * 100 : 0}%` }} /></div>
     </div>
-    <div className="video-library-list" aria-label="Библиотека видео">
+    <div className="video-library-list" aria-label={t("ui.video.heading")}>
       {videos.map((item) => {
         const itemVideoId = parseYouTubeUrl(item.url).videoId;
         return (
@@ -567,7 +568,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
             <span className="video-library-title">
               <strong>{item.title}</strong>
               <small>{item.level || "B1"} · YouTube</small>
-              {completedVideoIds.includes(item.id) && <span className="video-library-completed">✓ Задание выполнено</span>}
+              {completedVideoIds.includes(item.id) && <span className="video-library-completed">✓ {t("ui.video.taskDone")}</span>}
             </span>
           </button>
         );
@@ -575,22 +576,22 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
     </div>
     {showCompletion && <div className="video-completion-screen" role="status" aria-live="assertive">
       <div className="video-completion-fireworks" aria-hidden="true">🎉 ✨ 🎊 ✨ 🎉</div>
-      <h2>ЗАДАНИЕ ВЫПОЛНЕНО!</h2>
-      <p>Отличная работа!</p>
+      <h2>{t("ui.video.completion")}</h2>
+      <p>{t("ui.video.greatWork")}</p>
     </div>}
-    {selectedVideo && parsed?.error ? <p className="video-error" role="alert">{parsed.error}</p> : selectedVideo && <>
+    {selectedVideo && parsed?.error ? <p className="video-error" role="alert">{t(parsed.error)}</p> : selectedVideo && <>
       <div className="video-training-player-card" ref={trainingPlayerCardRef}>
       <section className="video-exercise-panel video-training-panel" ref={exercisePanelRef}>
         <div className="video-mask-heading">
-          <h3>Тренировка аудирования</h3>
+          <h3>{t("ui.video.training")}</h3>
         </div>
         {!subtitleCues.length ? (
-          <p className="video-training-note">Для этого ролика ещё не загружены субтитры. Сначала получи английские субтитры в админке.</p>
+          <p className="video-training-note">{t("ui.video.noSubtitles")}</p>
         ) : !trainingBlocks.length ? (
-          <p className="video-training-note">В выбранном фрагменте меньше 150 символов. Выбери более длинный тайм-фрейм или добавь субтитры.</p>
+          <p className="video-training-note">{t("ui.video.fragmentShort")}</p>
         ) : activeBlock ? (
           <>
-            <div className="video-training-mask" aria-label="Предложения с замаскированными буквами">
+            <div className="video-training-mask" aria-label={t("ui.video.masked")}>
               {exerciseSentences.map((sentence, sentenceIndex) => (
                 <div className={"video-training-sentence-card" + (answerResult === "correct" ? " is-correct" : "")} key={sentenceIndex}>
                   {answerResult === "correct" && <div className="feedback-fireworks" aria-hidden="true">
@@ -632,22 +633,22 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
                     <button className={`button button-secondary${replayingSentenceIndex === sentenceIndex ? " is-active" : ""}`} type="button"
                       onClick={() => replaySentence(sentence, sentenceIndex)}
                       disabled={replayingSentenceIndex === sentenceIndex}>
-                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.9 9a7.5 7.5 0 0 1 12.6-3L20 12M4 17v-5h5M19.1 15a7.5 7.5 0 0 1-12.6 3L4 12" /></svg><span>{replayingSentenceIndex === sentenceIndex ? "Прослушивание…" : "Прослушать ещё раз"}</span></>
+                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.9 9a7.5 7.5 0 0 1 12.6-3L20 12M4 17v-5h5M19.1 15a7.5 7.5 0 0 1-12.6 3L4 12" /></svg><span>{replayingSentenceIndex === sentenceIndex ? t("ui.video.replaying") : t("ui.video.replay")}</span></>
                     </button>
                     <button className={`button button-secondary${revealedSentences[sentenceIndex] ? " is-active" : ""}`} type="button"
                       onClick={() => useHint(sentenceIndex)}
                       disabled={hintsRemaining <= 0 || Boolean(revealedSentences[sentenceIndex])}>
-                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" /><circle cx="12" cy="12" r="3" /></svg><span>{revealedSentences[sentenceIndex] ? "Подсказка использована" : `Подсказка · осталось ${hintsRemaining}`}</span></>
+                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" /><circle cx="12" cy="12" r="3" /></svg><span>{revealedSentences[sentenceIndex] ? t("ui.video.hintUsed") : t("ui.video.hintRemaining").replace("{count}", String(hintsRemaining))}</span></>
                     </button>
                     <button className={`button button-secondary${recordingSentenceIndex === sentenceIndex ? " is-active" : ""}`} type="button"
                       onClick={() => startVoiceCapture(sentence, sentenceIndex)}
                       disabled={voiceStatus === "transcribing"}>
-                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6" /></svg><span>{recordingSentenceIndex === sentenceIndex ? "Завершить запись" : voiceStatus === "listening" ? "Идёт запись…" : "Ответить голосом"}</span></>
+                      <><svg className="video-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M9 21.5h6" /></svg><span>{recordingSentenceIndex === sentenceIndex ? t("ui.video.finishRecording") : voiceStatus === "listening" ? t("ui.video.recording") : t("ui.video.answerVoice")}</span></>
                     </button>
                   </div>
                   {sentenceVoiceAnswers[sentenceIndex] && (
                     <p className={"video-voice-answer" + (normalizeText(sentenceVoiceAnswers[sentenceIndex]) === normalizeText(sentence.text) ? "" : " is-incorrect")}>
-                      Распознано: {sentenceVoiceAnswers[sentenceIndex]}
+                      {t("ui.video.recognized")} {sentenceVoiceAnswers[sentenceIndex]}
                     </p>
                   )}
                 </div>
@@ -655,20 +656,20 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
             </div>
             <div className="video-voice-indicator" role="status" aria-live="polite">
               <span className={"auto-voice-dot" + (voiceStatus === "listening" ? " is-listening" : "")} />
-              {voiceStatus === "listening" ? "Микрофон активен — произнесите всё предложение, затем нажмите «Завершить запись» или дождитесь остановки…" :
-                voiceStatus === "transcribing" ? "Whisper распознаёт вашу речь…" :
-                  answerResult === "correct" ? "Все слова восстановлены правильно." : "Заполните поля текстом или голосом."}
+              {voiceStatus === "listening" ? t("ui.video.micActive") :
+                voiceStatus === "transcribing" ? t("ui.video.whisper") :
+                  answerResult === "correct" ? t("ui.video.allCorrect") : t("ui.video.fillFields")}
             </div>
-            {voiceError && <p className="video-voice-error" role="alert">{voiceError}</p>}
-            {voiceAnswer && <p className={"video-voice-answer" + (answerResult === "incorrect" ? " is-incorrect" : "")}>Распознано: {voiceAnswer}</p>}
-            {voiceError && <p className="video-voice-error" role="alert">{voiceError}</p>}
-            {answerResult === "incorrect" && <p className="video-voice-error" role="alert">Есть ошибки. Исправь буквы прямо в полях слов.</p>}
+            {voiceError && <p className="video-voice-error" role="alert">{t(voiceError)}</p>}
+            {voiceAnswer && <p className={"video-voice-answer" + (answerResult === "incorrect" ? " is-incorrect" : "")}>{t("ui.video.recognized")} {voiceAnswer}</p>}
+            {voiceError && <p className="video-voice-error" role="alert">{t(voiceError)}</p>}
+            {answerResult === "incorrect" && <p className="video-voice-error" role="alert">{t("ui.video.errors")}</p>}
             {answerResult === "correct" && (
               <div className="video-exercise-actions">
                 <p className="video-training-note">
                   {activeBlockIndex < trainingBlocks.length - 1
-                    ? "Отлично! Переходим к заданию " + (activeBlockIndex + 2) + "…"
-                    : "Отлично! Продолжаем просмотр видео…"}
+                    ? t("ui.video.nextTask").replace("{number}", String(activeBlockIndex + 2))
+                    : t("ui.video.continue")}
                 </p>
               </div>
             )}
@@ -681,10 +682,10 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
                   Начать тренировку
                 </button>
               )}
-              {trainingStarted && <span className="video-training-progress">Задание {Math.min(blockIndex + 1, trainingBlocks.length)} из {trainingBlocks.length}</span>}
+              {trainingStarted && <span className="video-training-progress">{t("ui.video.taskCounter").replace("{current}", String(Math.min(blockIndex + 1, trainingBlocks.length))).replace("{total}", String(trainingBlocks.length))}</span>}
             </div>
             {trainingStarted && blockIndex >= trainingBlocks.length && (
-              <p className="video-training-note video-training-complete">Все задания пройдены. Видео продолжает воспроизводиться.</p>
+              <p className="video-training-note video-training-complete">{t("ui.video.allDone")}</p>
             )}
           </>
         )}
@@ -695,18 +696,18 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
         <div className="video-frame-wrap">
           <div className="video-youtube-player" key={selectedId + "-" + parsed.videoId + "-" + startSeconds + "-" + (endSeconds || "end")} ref={playerContainerRef} />
           {remainingSeconds !== null && (
-            <div className="video-countdown" aria-label={"Осталось " + formatRemainingTime(remainingSeconds)}>
+            <div className="video-countdown" aria-label={t("ui.video.remaining").replace("{time}", formatRemainingTime(remainingSeconds))}>
               Осталось {formatRemainingTime(remainingSeconds)}
             </div>
           )}
         </div>
-        <a className="video-original-link" href={parsed.originalUrl} target="_blank" rel="noreferrer">Открыть оригинал ↗</a>
+        <a className="video-original-link" href={parsed.originalUrl} target="_blank" rel="noreferrer">{t("ui.video.openOriginal")}</a>
       </div>
       </div>
 
-      {playerError && <p className="video-error" role="alert">{playerError}</p>}
+      {playerError && <p className="video-error" role="alert">{t(playerError)}</p>}
 
     </>}
-    <p className="video-legal-note">Используются только субтитры, которые YouTube отдаёт для выбранного ролика. Само видео не скачивается.</p>
+    <p className="video-legal-note">{t("ui.video.legal")}</p>
   </section>;
 }
