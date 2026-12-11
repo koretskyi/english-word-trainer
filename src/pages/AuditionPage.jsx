@@ -336,7 +336,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     tick();
   }
 
-  function scheduleVoiceRetry(message = "Запись не распознана") {
+  function scheduleVoiceRetry(message = t("card.voiceNotRecognized")) {
     if (!voiceModeActiveRef.current) return;
     setAutoVoiceStatus("idle");
     setMicLevel(0);
@@ -421,11 +421,11 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
           setSpeechError(message);
           return;
         }
-        scheduleVoiceRetry(message || "Не удалось записать звук. Повторная попытка…");
+        scheduleVoiceRetry(message || t("card.voiceRecordingFailed"));
       },
       onNoSpeech: () => {
         if (attemptId !== voiceAttemptIdRef.current) return;
-        scheduleVoiceRetry("Запись не распознана");
+        scheduleVoiceRetry(t("card.voiceNotRecognized"));
       },
       onText: (recognizedText) => {
         if (attemptId !== voiceAttemptIdRef.current || manualInputRef.current) return;
@@ -450,7 +450,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
           setVoicePreparing(false);
           setVoiceCountdown(0);
           setAutoVoiceStatus("idle");
-          setSpeechError("Предложение распознано не полностью или с ошибками. Попробуй ещё раз.");
+          setSpeechError(t("card.sentenceRecognitionFailed"));
           setResult("incorrect");
         }
       },
@@ -491,14 +491,14 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
         setReplayPending(false);
         setReplayPlaying(false);
         setAutoVoiceStatus("idle");
-        setSpeechError("Не удалось озвучить предложение.");
+        setSpeechError(t("card.speechPlaybackFailed"));
       }
     );
     if (!ok) {
       setReplayPending(false);
       setReplayPlaying(false);
       setAutoVoiceStatus("idle");
-      setSpeechError("Браузер не поддерживает озвучивание.");
+      setSpeechError(t("card.speechUnsupported"));
     }
   }
 
