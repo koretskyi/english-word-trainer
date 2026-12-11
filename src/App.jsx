@@ -830,8 +830,8 @@ function StudyPage({
     <div className="review-progress-meta">
       <div className="level-selector">
         <div className="level-label-group">
-          <label htmlFor="study-level">уровень:</label>
-          <span className="level-word-count">{levelWordCount} слов</span>
+          <label htmlFor="study-level">{t("card.level")}</label>
+          <span className="level-word-count">{levelWordCount} {t("card.words")}</span>
         </div>
         <select id="study-level" value={selectedLevel}
           onChange={(event) => setSelectedLevel(event.target.value)}>
@@ -839,7 +839,7 @@ function StudyPage({
         </select>
         <div className="learning-progress-card learning-progress-card-compact" aria-label={`Прогресс уровня: ${selectedLevelProgressPercent}%`}>
           <div className="learning-progress-heading">
-            <span>Прогресс</span>
+            <span>{t("card.progress")}</span>
             <strong>{selectedLevelProgressPercent}%</strong>
           </div>
           <div className="learning-progress-track">
@@ -851,7 +851,7 @@ function StudyPage({
           aria-label={`Открыть статистику: ${selectedLevelReviewCount} слов на повторении уровня ${selectedLevel}`}
           title={`Слова на повторении уровня ${selectedLevel}`}>
           <strong>{selectedLevelReviewCount}</strong>
-          <span>на повторении</span>
+          <span>{t("card.reviewCount")}</span>
         </button>
       </div>
     </div>
