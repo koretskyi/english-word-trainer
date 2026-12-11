@@ -3,6 +3,7 @@ import WordGap, { createWordGapOpenedPositions } from "../components/LetterGap.j
 import CorrectFeedback from "../components/CorrectFeedback.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { courseStorageKey } from "../utils/courseStorage.js";
 
 // Та же загрузка иллюстрации через backend /api/word-image, что и на вкладке «Слова».
 function AuditionWordImage({ sentence, t }) {
@@ -66,18 +67,18 @@ function AuditionWordImage({ sentence, t }) {
 const AUDITION_PROGRESS_KEY = "english-word-trainer-audition-progress-v1";
 const AUDITION_POSITION_KEY = "english-word-trainer-audition-position-v1";
 
-function loadAuditionPosition(level) {
+function loadAuditionPosition(level, language = "en") {
   try {
-    const saved = JSON.parse(localStorage.getItem(AUDITION_POSITION_KEY) || "{}");
+    const saved = JSON.parse(localStorage.getItem(courseStorageKey(AUDITION_POSITION_KEY, language)) || "{}");
     return Number.isInteger(saved?.[level]) && saved[level] >= 0 ? saved[level] : 0;
   } catch {
     return 0;
   }
 }
 
-function loadAuditionCompletedWords() {
+function loadAuditionCompletedWords(language = "en") {
   try {
-    const saved = JSON.parse(localStorage.getItem(AUDITION_PROGRESS_KEY) || "{}");
+    const saved = JSON.parse(localStorage.getItem(courseStorageKey(AUDITION_PROGRESS_KEY, language)) || "{}");
     return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   } catch {
     return {};
@@ -147,7 +148,7 @@ function speakAuditionSentence(text, onStarted, onFinished, onError) {
 }
 
 export default function AuditionPage({ sentences, selectedLevel, setSelectedLevel, levels, audioEnabled, levelProgress = [], reviewWords = [] }) {
-  const { t, interfaceLanguage } = useLanguage();
+  const { t, interfaceLanguage, studyLanguage } = useLanguage();
   const filteredSentences = useMemo(
     () => (Array.isArray(sentences) ? sentences : [])
       .filter((item) => item && item.level === selectedLevel && item.word && item.englishTemplate),
@@ -160,7 +161,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     [filteredSentences]
   );
   const levelWordCount = levelWords.length;
-  const [auditionCompletedWords, setAuditionCompletedWords] = useState(loadAuditionCompletedWords);
+  const [auditionCompletedWords, setAuditionCompletedWords] = useState(() => loadAuditionCompletedWords(studyLanguage));
   const completedWordsForLevel = useMemo(
     () => Array.isArray(auditionCompletedWords[selectedLevel]) ? auditionCompletedWords[selectedLevel] : [],
     [auditionCompletedWords, selectedLevel]
@@ -170,7 +171,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     const completed = new Set(completedWordsForLevel);
     return Math.round((levelWords.filter((word) => completed.has(word)).length / levelWordCount) * 100);
   }, [levelWords, levelWordCount, completedWordsForLevel]);
-  const [cardIndex, setCardIndex] = useState(() => loadAuditionPosition(selectedLevel));
+  const [cardIndex, setCardIndex] = useState(() => loadAuditionPosition(selectedLevel, studyLanguage));
   const [voiceAnswer, setVoiceAnswer] = useState("");
   const [result, setResult] = useState("");
   const [speechError, setSpeechError] = useState("");
@@ -236,15 +237,15 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   // Позиция сохраняется отдельно для каждого уровня и переживает переключение вкладок.
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(AUDITION_POSITION_KEY) || "{}");
-      localStorage.setItem(AUDITION_POSITION_KEY, JSON.stringify({
+      const saved = JSON.parse(localStorage.getItem(courseStorageKey(AUDITION_POSITION_KEY, studyLanguage)) || "{}");
+      localStorage.setItem(courseStorageKey(AUDITION_POSITION_KEY, studyLanguage), JSON.stringify({
         ...(saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {}),
         [selectedLevel]: cardIndex,
       }));
     } catch (error) {
       console.warn("Не удалось сохранить позицию аудирования:", error);
     }
-  }, [cardIndex, selectedLevel]);
+  }, [cardIndex, selectedLevel, studyLanguage]);
 
   useEffect(() => {
     manualInputRef.current = false;
@@ -299,11 +300,11 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
 
   useEffect(() => {
     try {
-      localStorage.setItem(AUDITION_PROGRESS_KEY, JSON.stringify(auditionCompletedWords));
+      localStorage.setItem(courseStorageKey(AUDITION_PROGRESS_KEY, studyLanguage), JSON.stringify(auditionCompletedWords));
     } catch (error) {
       console.warn("Не удалось сохранить прогресс аудирования:", error);
     }
-  }, [auditionCompletedWords]);
+  }, [auditionCompletedWords, studyLanguage]);
 
   // Автоматически переходим дальше после короткой паузы с правильным ответом.
   useEffect(() => {
