@@ -1,5 +1,6 @@
 import { SENTENCES } from "../../sentences.js";
 import { isCourseCard } from "./schema.js";
+import { WORD_CARD_PROMPTS } from "./wordCourses.js";
 
 /**
  * Adapts the existing English dataset to the shared course model.
@@ -13,6 +14,11 @@ export function toEnglishCourseCard(sentence, language = "en") {
   const answer = String(sentence.word || "");
   const template = String(sentence.englishTemplate || "");
   const targetSentence = template.replace("{word}", answer);
+
+  const prompt = WORD_CARD_PROMPTS[sentence.id];
+  const starterTranslations = prompt
+    ? Object.fromEntries(Object.entries(prompt).map(([locale, value]) => [locale, { sentence: value[0], word: value[1] }]))
+    : {};
 
   const card = {
     ...sentence,
@@ -41,6 +47,7 @@ export function toEnglishCourseCard(sentence, language = "en") {
       ...(sentence.russian || sentence.russianWord
         ? { ru: { word: sentence.russianWord || "", sentence: sentence.russian || "" } }
         : {}),
+      ...starterTranslations,
       ...(sentence.translations || {}),
     },
     media: {
