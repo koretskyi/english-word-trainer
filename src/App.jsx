@@ -1943,7 +1943,7 @@ function AppContent({ studyLanguage }) {
   useEffect(() => {
     try {
       writeCourseProgress(studyLanguage, learningData);
-      setStorageWarning((current) => current.startsWith("Не удалось сохранить учебный прогресс:") ? "" : current);
+      setStorageWarning("");
     } catch (error) {
       console.error("Не удалось сохранить прогресс:", error);
       setStorageWarning(t("app.storageLearningError"));
