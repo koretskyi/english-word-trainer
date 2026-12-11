@@ -570,6 +570,7 @@ function StudyPage({
   onKnow,
   cardSession,
 }) {
+  const { t, interfaceLanguage } = useLanguage();
   const [answer, setAnswer] = useState(() => createInitialAnswer(sentence));
   const [checked, setChecked] = useState(false);
   const [audioFinished, setAudioFinished] = useState(false);
@@ -600,6 +601,10 @@ function StudyPage({
   const audioContextRef = useRef(null);
   const analyserFrameRef = useRef(null);
   const targetLetters = sentence ? [...sentence.word] : [];
+  const cardTranslation = sentence?.translations?.[interfaceLanguage] || {};
+  const interfaceSentence = cardTranslation.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
+  const interfaceWord = cardTranslation.word || (interfaceLanguage === "ru" ? sentence?.russianWord : "");
+  const hasCardTranslation = Boolean(String(interfaceSentence || "").trim());
 
   function stopMicrophoneMeter() {
     if (analyserFrameRef.current) cancelAnimationFrame(analyserFrameRef.current);
@@ -1041,11 +1046,11 @@ function StudyPage({
             aria-valuemin={1} aria-valuemax={6}
             aria-valuenow={Math.min(6, Math.max(1, reviewStage))}>
 {checked && !correct && !markedKnown && wasReviewAtStart ? (
-              <div className="study-card-review-reset" role="status">ПРОГРЕСС СБРОШЕН</div>
+              <div className="study-card-review-reset" role="status">{t("card.progressReset")}</div>
             ) : (
               <>
                 <div className="study-card-review-progress-heading">
-                  <span>ПРОГРЕСС ПОВТОРЕНИЯ</span>
+                  <span>{t("card.reviewProgress")}</span>
                   <strong>{Math.min(6, Math.max(1, reviewStage))}/6</strong>
                 </div>
                 <div className="study-card-review-progress-track">
@@ -1058,9 +1063,13 @@ function StudyPage({
           </div>
         )}
         <div className="study-card-image-slot">
-          <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} />
+          <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
-        <h2 className="russian-sentence">{renderRussianSentence(sentence.russian, sentence.russianWord)}</h2>
+        {hasCardTranslation ? (
+          <h2 className="russian-sentence">{renderRussianSentence(interfaceSentence, interfaceWord)}</h2>
+        ) : (
+          <p className="study-instruction translation-unavailable" role="status">{t("card.translationMissing")}</p>
+        )}
         <div className={`study-card-english${checked ? " is-result" : ""}`}>
           {checked ? (
             <p className="study-result-english">
@@ -1076,7 +1085,7 @@ function StudyPage({
                     showMistakes={false} />
                   <span>{parts.slice(1).join("{word}")}</span>
                 </div>
-                <p className="study-instruction">ВПИШИТЕ СЛОВО <strong className="target-translation">{sentence.russianWord || "—"}</strong> НА АНГЛИЙСКОМ:</p>
+                <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inEnglish")}:</p>
               </div>
             </div>
           )}
@@ -1085,19 +1094,19 @@ function StudyPage({
           <>
             <div className={`answer-result-card ${resultState}`} role="status" aria-live="polite">
               {markedKnown ? (
-                <strong className="known-result-message">✓ Слово перенесено в выученные</strong>
+                <strong className="known-result-message">{t("card.known")}</strong>
               ) : correct ? (
-                <CorrectFeedback />
+                <CorrectFeedback message={t("card.correctFeedback")} />
               ) : (
                 <div className="incorrect-result-content">
                   <div className="incorrect-word-pair is-compact">
                     <div className="answer-value-item">
                       <span className="answer-value-label is-correct-label"><strong>{sentence.word}</strong></span>
-                      <small className="answer-value-caption">Правильно:</small>
+                      <small className="answer-value-caption">{t("card.correct")}</small>
                     </div>
                     <div className="answer-value-item">
                       <span className="answer-value-label is-wrong-label"><strong>{answer.join("").trim() || "—"}</strong></span>
-                      <small className="answer-value-caption">Ваш ответ:</small>
+                      <small className="answer-value-caption">{t("card.yourAnswer")}</small>
                     </div>
                   </div>
                 </div>
@@ -1106,7 +1115,7 @@ function StudyPage({
             {voiceWrongAttempt && (
               <div className="voice-retry-actions">
                 <button className="button button-primary voice-retry-button" type="button" onClick={retryVoiceAnswer}>
-                  Попробовать ещё раз
+                  {t("card.tryAgain")}
                 </button>
               </div>
             )}
@@ -1119,12 +1128,12 @@ function StudyPage({
                   <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20c.7-3.4 3.1-5 7-5s6.3 1.6 7 5"/><path d="M3 10v4m18-4v4"/></svg>
                 </span>
                 <span className={`voice-status-label${voiceListening ? " is-speaking" : voicePreparing && voiceCountdown > 0 ? " is-countdown" : ""}`}>
-                  {voiceListening ? "Говорите" :
-                    voiceStatus === "transcribing" ? "Распознавание…" :
+                  {voiceListening ? t("card.voiceSpeak") :
+                    voiceStatus === "transcribing" ? t("card.voiceTranscribing") :
                     voicePreparing ? (voiceError
-                      ? `${voiceError}. ${voiceCountdown > 0 ? `Новая запись через ${voiceCountdown}…` : "Подготовка новой записи…"}`
-                      : (voiceCountdown > 0 ? `Новая запись через ${voiceCountdown}…` : "Подготовка записи…")) :
-                    voiceError || "Голосовой режим включён"}
+                      ? `${voiceError}. ${voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing")}`
+                      : (voiceCountdown > 0 ? `Новая запись через ${voiceCountdown}…` : t("card.voicePreparing"))) :
+                    voiceError || t("card.voiceEnabled")}
                 </span>
               </p>
             )}
@@ -1134,13 +1143,13 @@ function StudyPage({
                 aria-label={continuousVoiceMode ? "Выйти из голосового режима" : "Запустить голосовой режим без рук"}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
                 <span className="voice-button-label">
-                  {continuousVoiceMode ? "Выйти из режима" : "Ответить голосом"}
+                  {continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
                 </span>
               </button>
               <button className="button button-secondary button-dont-know" type="button"
-                onClick={dontKnow}>Не знаю</button>
+                onClick={dontKnow}>{t("card.dontKnow")}</button>
               <button className="button button-primary" type="button"
-                onClick={knowWord}>Я знаю</button>
+                onClick={knowWord}>{t("card.iKnow")}</button>
             </div>
           </div>
         )}
