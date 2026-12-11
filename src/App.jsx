@@ -1003,7 +1003,7 @@ function StudyPage({
     setVoiceStatus("idle");
     setChecked(true);
     recordAnswerOnce(sentence.word, false);
-    if (audioEnabled) speakEnglish(sentence.word);
+    if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
   }
 
   function knowWord() {
