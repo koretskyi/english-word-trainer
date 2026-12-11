@@ -36,3 +36,10 @@ Object.assign(interfaceMessages.de, {
 Object.assign(interfaceMessages.fr, {
   "ui.test.belowA1":"En dessous de A1","ui.test.section.vocabulary":"Vocabulaire","ui.test.section.grammar":"Grammaire","ui.test.section.reading":"Lecture","ui.test.section.listening":"Compréhension orale","ui.test.imageLoading":"Recherche d’une image…","ui.test.imageMissing":"Aucune illustration trouvée pour le moment"
 });
+
+Object.assign(interfaceMessages.ru, {"ui.voice.permission":"Разреши доступ к микрофону в настройках браузера.","ui.voice.failed":"Не удалось записать звук. Попробуй ещё раз."});
+Object.assign(interfaceMessages.uk, {"ui.voice.permission":"Дозволь доступ до мікрофона в налаштуваннях браузера.","ui.voice.failed":"Не вдалося записати звук. Спробуй ще раз."});
+Object.assign(interfaceMessages.en, {"ui.voice.permission":"Allow microphone access in your browser settings.","ui.voice.failed":"Could not record audio. Please try again."});
+Object.assign(interfaceMessages.is, {"ui.voice.permission":"Leyfðu aðgang að hljóðnemanum í stillingum vafrans.","ui.voice.failed":"Ekki tókst að taka upp hljóð. Reyndu aftur."});
+Object.assign(interfaceMessages.de, {"ui.voice.permission":"Erlaube den Mikrofonzugriff in den Browsereinstellungen.","ui.voice.failed":"Die Audioaufnahme ist fehlgeschlagen. Bitte versuche es erneut."});
+Object.assign(interfaceMessages.fr, {"ui.voice.permission":"Autorisez l’accès au microphone dans les paramètres du navigateur.","ui.voice.failed":"Impossible d’enregistrer le son. Veuillez réessayer."});
