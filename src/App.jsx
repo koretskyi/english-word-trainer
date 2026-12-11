@@ -687,7 +687,7 @@ function StudyPage({
     if (!continuousVoiceModeRef.current) return;
     setVoiceListening(false);
     setVoiceStatus("idle");
-    setVoiceError("Запись не распознана");
+    setVoiceError(t("card.voiceNotRecognized"));
     setVoicePreparing(false);
     setVoiceCountdown(0);
     if (voiceRetryTimerRef.current) window.clearTimeout(voiceRetryTimerRef.current);
