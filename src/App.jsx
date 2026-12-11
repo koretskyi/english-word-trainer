@@ -365,7 +365,7 @@ function createInitialAnswer(sentence) {
 // Озвучивание английского предложения встроенным синтезом речи браузера.
 let speechRequestId = 0;
 
-function speakEnglish(text, onFinished) {
+function speakEnglish(text, onFinished, language = "en") {
   if (!text || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     return false;
   }
@@ -376,15 +376,9 @@ function speakEnglish(text, onFinished) {
   const startSpeaking = () => {
     if (requestId !== speechRequestId) return;
     const voices = window.speechSynthesis.getVoices();
-    const englishVoices = voices.filter((voice) => /^en(-|_)/i.test(voice.lang));
-    // Prefer Microsoft Jenny; fall back to another English voice when unavailable.
-    const preferredVoice =
-      englishVoices.find((voice) => /microsoft.*jenny|jenny.*microsoft/i.test(voice.name)) ||
-      englishVoices.find((voice) => /jenny/i.test(voice.name)) ||
-      englishVoices.find((voice) => /aria|samantha|ava|zira|susan|karen|victoria|female/i.test(voice.name)) ||
-      englishVoices.find((voice) => /^en-US/i.test(voice.lang)) ||
-      englishVoices.find((voice) => /^en-GB/i.test(voice.lang)) ||
-      englishVoices[0];
+    const languagePrefixes = { en: "en", is: "is", de: "de", fr: "fr" };
+    const courseVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith(languagePrefixes[language] || "en"));
+    const preferredVoice = courseVoices.find((voice) => voice.lang.toLowerCase().startsWith(({ en: "en-us", is: "is-is", de: "de-de", fr: "fr-fr" })[language] || "en-us")) || courseVoices[0];
 
     const utterance = new SpeechSynthesisUtterance(text);
     if (preferredVoice) utterance.voice = preferredVoice;
@@ -530,7 +524,7 @@ const WordImage = ({ sentence, onReady, t }) => {
 
   return (
     <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}>
-      <img src={image.src} alt={`Иллюстрация: ${word}`} loading="eager" decoding="async"
+      <img src={image.src} alt={t ? t("card.imageAlt").replace("{word}", word) : word} loading="eager" decoding="async"
         onLoad={() => { setImageLoaded(true); onReady?.(); }}
         onError={() => { setImage(null); setStatus("error"); onReady?.(); }} />
     </figure>
@@ -781,7 +775,7 @@ function StudyPage({
         setVoiceWrongAttempt(true);
         setChecked(true);
         recordAnswerOnce(sentence.word, false);
-        if (audioEnabled) speakEnglish(sentence.word);
+        if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
       },
       onError: (message) => {
         if (attemptId !== voiceAttemptIdRef.current) return;
@@ -988,14 +982,14 @@ function StudyPage({
       if (isRight) {
         // Экран результата показывается сразу; озвучка завершится отдельно.
         if (audioEnabled) {
-          const started = speakEnglish(englishText, () => setAudioFinished(true));
+          const started = speakEnglish(englishText, () => setAudioFinished(true), studyLanguage);
           if (!started) setAudioFinished(true);
         } else {
           setAudioFinished(true);
         }
       } else if (audioEnabled) {
         // При ошибке произносим правильное английское слово.
-        speakEnglish(sentence.word);
+        speakEnglish(sentence.word, undefined, studyLanguage);
       }
     }
   }
@@ -1145,14 +1139,14 @@ function StudyPage({
               </p>
             )}
             <div className="form-actions word-answer-actions">
-              <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}`}
+              {studyLanguage === "en" && <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}` }
                 type="button" onClick={continuousVoiceMode ? stopContinuousVoiceMode : startContinuousVoiceMode}
                 aria-label={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
                 <span className="voice-button-label">
                   {continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
                 </span>
-              </button>
+              </button>}
               <button className="button button-secondary button-dont-know" type="button"
                 onClick={dontKnow}>{t("card.dontKnow")}</button>
               <button className="button button-primary" type="button"
@@ -1910,12 +1904,12 @@ function AppContent({ studyLanguage }) {
         userCreated: sentenceState.userCreated,
         deletedBuiltInIds: sentenceState.deletedBuiltInIds,
       }));
-      setStorageWarning((current) => current.startsWith("Не удалось сохранить карточки:") ? "" : current);
+      setStorageWarning("");
     } catch (error) {
       console.error("Не удалось сохранить предложения:", error);
-      setStorageWarning("Не удалось сохранить карточки: возможно, переполнено хранилище браузера. Освободи место и повтори сохранение; пока не перезагружай страницу.");
+      setStorageWarning(t("app.storageCardsError"));
     }
-  }, [sentenceState, studyLanguage]);
+  }, [sentenceState, studyLanguage, t]);
 
   useEffect(() => {
     try {
@@ -1943,9 +1937,9 @@ function AppContent({ studyLanguage }) {
       setStorageWarning((current) => current.startsWith("Не удалось сохранить учебный прогресс:") ? "" : current);
     } catch (error) {
       console.error("Не удалось сохранить прогресс:", error);
-      setStorageWarning("Не удалось сохранить учебный прогресс: возможно, переполнено хранилище браузера. Освободи место и повтори действие; пока не перезагружай страницу.");
+      setStorageWarning(t("app.storageLearningError"));
     }
-  }, [learningData, studyLanguage]);
+  }, [learningData, studyLanguage, t]);
 
   function completeWord(word, isCorrect) {
     const key = normalizeWord(word);
