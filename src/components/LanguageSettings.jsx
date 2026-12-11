@@ -8,7 +8,7 @@ function LanguagePicker({ kind, title, languages, value, onChange, t, disabledUn
 
   return (
     <details className={`language-picker language-picker-${kind}`}>
-      <summary aria-label={`${title}: ${selected.nativeName}`}>
+      <summary aria-label={`${selected.flag} ${title}: ${selected.nativeName}`} title={`${selected.flag} ${selected.nativeName}`}>
         <span className="language-picker-label">{title}</span>
         <span className="language-picker-current">
           <span className="language-picker-flag" aria-hidden="true">{selected.flag}</span>
