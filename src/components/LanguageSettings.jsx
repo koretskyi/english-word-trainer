@@ -3,7 +3,7 @@ import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getCourse } from "../data/courses/registry.js";
 import "./LanguageSettings.css";
 
-function LanguagePicker({ kind, title, languages, value, onChange, disabledUnavailable = false }) {
+function LanguagePicker({ kind, title, languages, value, onChange, t, disabledUnavailable = false }) {
   const selected = languages.find((language) => language.code === value) || languages[0];
 
   return (
@@ -58,6 +58,7 @@ export default function LanguageSettings() {
       <LanguagePicker
         kind="interface"
         title={t("language.interfaceShort")}
+        t={t}
         languages={INTERFACE_LANGUAGES}
         value={interfaceLanguage}
         onChange={setInterfaceLanguage}
@@ -65,6 +66,7 @@ export default function LanguageSettings() {
       <LanguagePicker
         kind="study"
         title={t("language.studyShort")}
+        t={t}
         languages={STUDY_LANGUAGES}
         value={studyLanguage}
         onChange={setStudyLanguage}
