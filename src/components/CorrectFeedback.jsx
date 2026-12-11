@@ -1,4 +1,4 @@
-export default function CorrectFeedback({ showFireworks = true }) {
+export default function CorrectFeedback({ showFireworks = true, message = "✓ Правильно!" }) {
   return (
     <>
       {showFireworks && (
@@ -23,7 +23,7 @@ export default function CorrectFeedback({ showFireworks = true }) {
           </div>
         </div>
       )}
-      <strong className="correct-inline-message">✓ Правильно!</strong>
+      <strong className="correct-inline-message">{message}</strong>
     </>
   );
 }
