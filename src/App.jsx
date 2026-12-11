@@ -322,11 +322,11 @@ function VideoTimeFields({ label, value, onSave, allowEmpty = false }) {
         <label><input type="number" min="0" step="1" value={minutes}
           onChange={(event) => setMinutes(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
-          placeholder="0" aria-label={`${label}: минуты`} /> <small>{t("admin.minutes")}</small></label>
+          placeholder="0" aria-label={`${label}: ${t("admin.minutes")}`} /> <small>{t("admin.minutes")}</small></label>
         <label><input type="number" min="0" max="59" step="1" value={seconds}
           onChange={(event) => setSeconds(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
-          placeholder="0" aria-label={`${label}: секунды`} /> <small>{t("admin.seconds")}</small></label>
+          placeholder="0" aria-label={`${label}: ${t("admin.seconds")}`} /> <small>{t("admin.seconds")}</small></label>
       </div>
     </div>
   );
@@ -1188,7 +1188,7 @@ const EMPTY_FORM = {
 
 function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteVideo }) {
   const { t, studyLanguage, interfaceLanguage } = useLanguage();
-  const studyLanguageName = STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
+  const studyLanguageName = STUDY_LANGUAGE_LABELS[interfaceLanguage]?.[studyLanguage] || STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
   const safeSentences = Array.isArray(sentences)
     ? sentences.filter((sentence) => sentence && typeof sentence === "object")
     : [];
@@ -1417,7 +1417,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
           event.currentTarget.reset();
         }}>
           <label>{t("admin.videoTitle")}
-            <input name="videoTitle" required placeholder="YouTube video title" />
+            <input name="videoTitle" required placeholder="" />
           </label>
           <label>{t("admin.videoUrl")}
             <input name="videoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." />
