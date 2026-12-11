@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { courseStorageKey } from "../utils/courseStorage.js";
 
 
 function normalizeWord(part) {
@@ -361,9 +363,9 @@ const TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
 const ASSESSMENT_STORAGE_KEY = "english-word-trainer-assessment-v1";
 
-function readAssessmentStorage() {
+function readAssessmentStorage(language = "en") {
   try {
-    const saved = JSON.parse(localStorage.getItem(ASSESSMENT_STORAGE_KEY) || "{}");
+    const saved = JSON.parse(localStorage.getItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, language)) || "{}");
     return {
       activeAttempt: saved.activeAttempt && Array.isArray(saved.activeAttempt.questions) ? saved.activeAttempt : null,
       history: Array.isArray(saved.history) ? saved.history : []
@@ -387,7 +389,8 @@ function createFullTestQuestions() {
 }
 
 export default function GrammarTestPage({ includeAllSections = false, onStartLearning }) {
-  const [storedAssessment] = useState(() => readAssessmentStorage());
+  const { studyLanguage } = useLanguage();
+  const [storedAssessment] = useState(() => readAssessmentStorage(studyLanguage));
   const [questions, setQuestions] = useState(() => includeAllSections
     ? storedAssessment.activeAttempt?.questions || createFullTestQuestions()
     : TENSE_QUESTIONS);
@@ -472,7 +475,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   useEffect(() => {
     if (!includeAllSections || finished) return;
     try {
-      localStorage.setItem(ASSESSMENT_STORAGE_KEY, JSON.stringify({
+      localStorage.setItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, studyLanguage), JSON.stringify({
         activeAttempt: {
           questions,
           index,
@@ -487,7 +490,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     } catch (error) {
       console.warn("Не удалось сохранить прогресс теста", error);
     }
-  }, [includeAllSections, finished, questions, index, answers, remainingSeconds, vocabularyFinished, sectionCheckpoint, testHistory]);
+  }, [includeAllSections, finished, questions, index, answers, remainingSeconds, vocabularyFinished, sectionCheckpoint, testHistory, studyLanguage]);
 
   useEffect(() => {
     if (!includeAllSections || !finished || completionSaved.current) return;
