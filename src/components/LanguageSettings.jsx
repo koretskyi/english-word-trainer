@@ -3,6 +3,19 @@ import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getCourse } from "../data/courses/registry.js";
 import "./LanguageSettings.css";
 
+function LanguageFlag({ code }) {
+  return (
+    <img
+      className="language-picker-flag"
+      src={`/flags/${code}.svg`}
+      alt=""
+      aria-hidden="true"
+      width="22"
+      height="16"
+    />
+  );
+}
+
 function LanguagePicker({ kind, title, languages, value, onChange, t, disabledUnavailable = false }) {
   const selected = languages.find((language) => language.code === value) || languages[0];
 
@@ -11,7 +24,7 @@ function LanguagePicker({ kind, title, languages, value, onChange, t, disabledUn
       <summary aria-label={`${selected.flag} ${title}: ${selected.nativeName}`} title={`${selected.flag} ${selected.nativeName}`}>
         <span className="language-picker-label">{title}</span>
         <span className="language-picker-current">
-          <span className="language-picker-flag" aria-hidden="true">{selected.flag}</span>
+          <LanguageFlag code={selected.code} />
           <span>{selected.nativeName}</span>
           <span className="language-picker-chevron" aria-hidden="true">▾</span>
         </span>
@@ -32,7 +45,7 @@ function LanguagePicker({ kind, title, languages, value, onChange, t, disabledUn
                 if (details) details.open = false;
               }}
             >
-              <span className="language-picker-flag" aria-hidden="true">{language.flag}</span>
+              <LanguageFlag code={language.code} />
               <span className="language-picker-name">{language.nativeName}</span>
               {unavailable && <span className="language-picker-soon">{t("language.comingSoon")}</span>}
               {value === language.code && <span className="language-picker-check" aria-hidden="true">✓</span>}
