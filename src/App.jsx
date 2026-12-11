@@ -1735,7 +1735,12 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
               {levelSentences.map((sentence) => (
                 <article className="sentence-item" key={sentence.id}>
                   <div>
-                    <strong>{String(sentence.translations?.[interfaceLanguage]?.sentence || (interfaceLanguage === "ru" ? sentence.russian || "" : t("card.translationMissing"))).replace(/\.+\s*$/, "")}</strong>
+                    <strong>{String(
+                    (studyLanguage === "en"
+                      ? getEnglishCardTranslations(sentence)[interfaceLanguage]?.sentence
+                      : sentence.translations?.[interfaceLanguage]?.sentence) ||
+                    (interfaceLanguage === "ru" ? sentence.russian || "" : t("card.translationMissing"))
+                  ).replace(/\.+\s*$/, "")}</strong>
                     <p className="sentence-item-english">
                       {(sentence.englishTemplate || "").replace(/\.+\s*$/, "").replace("{word}", `[${sentence.word || ""}]`)}
                     </p>
