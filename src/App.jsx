@@ -7,7 +7,7 @@ import GrammarPage from "./pages/GrammarPage.jsx";
 import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import LanguageSettings from "./components/LanguageSettings.jsx";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
-import { toEnglishCourseCard } from "./data/courses/english.js";
+import { getEnglishCardTranslations, toEnglishCourseCard } from "./data/courses/english.js";
 import { WORD_COURSES } from "./data/courses/wordCourses.js";
 import { STUDY_LANGUAGES } from "./i18n/languages.js";
 import { readCourseProgress, writeCourseProgress } from "./utils/courseProgress.js";
@@ -612,7 +612,8 @@ function StudyPage({
   const audioContextRef = useRef(null);
   const analyserFrameRef = useRef(null);
   const targetLetters = sentence ? [...sentence.word] : [];
-  const cardTranslation = sentence?.translations?.[interfaceLanguage] || {};
+  const completeCardTranslations = studyLanguage === "en" ? getEnglishCardTranslations(sentence) : {};
+  const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
   const interfaceSentence = cardTranslation.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
   const interfaceWord = cardTranslation.word || (interfaceLanguage === "ru" ? sentence?.russianWord : "");
   const hasCardTranslation = Boolean(String(interfaceSentence || "").trim());
