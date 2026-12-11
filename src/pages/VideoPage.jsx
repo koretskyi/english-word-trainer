@@ -428,7 +428,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
         setVoiceError("ui.video.notHeard");
         setRecordingSentenceIndex(null);
       },
-      onError: (message) => { setVoiceError(message); setRecordingSentenceIndex(null); },
+      onError: () => { setVoiceError(t("ui.voice.failed")); setRecordingSentenceIndex(null); },
       onText: (recognizedText) => {
         setSentenceVoiceAnswers((current) => ({ ...current, [sentenceIndex]: recognizedText }));
         setRecordingSentenceIndex(null);
