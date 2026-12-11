@@ -1,0 +1,75 @@
+.language-settings {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  z-index: 20;
+}
+
+.language-settings > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-color, #d9dee8);
+  border-radius: 10px;
+  color: var(--text-color, #253047);
+  background: var(--panel-background, #fff);
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.language-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-settings-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 12px;
+  width: min(280px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--border-color, #d9dee8);
+  border-radius: 12px;
+  background: var(--panel-background, #fff);
+  box-shadow: 0 12px 32px rgb(20 32 55 / 16%);
+}
+
+.language-settings-panel label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-color, #253047);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.language-settings-panel select {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--border-color, #d9dee8);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--panel-background, #fff);
+  font: inherit;
+}
+
+.language-settings-panel p {
+  margin: 0;
+  color: var(--muted-color, #687386);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .language-settings-panel {
+    right: -4px;
+  }
+}
