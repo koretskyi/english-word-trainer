@@ -514,7 +514,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     const nextHistory = [attempt, ...testHistory].slice(0, 20);
     setTestHistory(nextHistory);
     try {
-      localStorage.setItem(ASSESSMENT_STORAGE_KEY, JSON.stringify({
+      localStorage.setItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, studyLanguage), JSON.stringify({
         activeAttempt: null,
         history: nextHistory
       }));
