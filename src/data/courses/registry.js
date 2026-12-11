@@ -1,7 +1,7 @@
 import { STUDY_LANGUAGES, isStudyLanguage } from "../../i18n/languages.js";
 
-// A course is marked available only when its real learning content is present.
-// Do not enable a language merely because its selector or translations exist.
+// All four study-language selectors are enabled; non-English courses currently
+// contain only the starter Words cards. Other learning modes remain English-only.
 export const COURSE_REGISTRY = {
   en: { language: "en", status: "available" },
   is: { language: "is", status: "available" },
