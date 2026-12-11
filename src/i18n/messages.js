@@ -1,5 +1,7 @@
 const messages = {
   ru: {
+    "app.storageVideoLibraryError": "Не удалось сохранить библиотеку видео. Проверь свободное место в хранилище браузера.",
+    "app.storageVideoProgressError": "Не удалось сохранить прогресс видео. Проверь свободное место в хранилище браузера.",
     "card.letter": "Буква {number}",
     "card.imageAlt": "Иллюстрация: {word}",
     "app.storageCardsError": "Не удалось сохранить карточки. Проверь свободное место в хранилище браузера.",
@@ -69,6 +71,8 @@ const messages = {
     "card.levelProgress": "ПРОГРЕСС УРОВНЯ",
   },
   uk: {
+    "app.storageVideoLibraryError": "Не вдалося зберегти бібліотеку відео. Перевір вільне місце у сховищі браузера.",
+    "app.storageVideoProgressError": "Не вдалося зберегти прогрес відео. Перевір вільне місце у сховищі браузера.",
     "card.letter": "Літера {number}",
     "card.imageAlt": "Ілюстрація: {word}",
     "app.storageCardsError": "Не вдалося зберегти картки. Перевір вільне місце у сховищі браузера.",
@@ -138,6 +142,8 @@ const messages = {
     "card.levelProgress": "ПРОГРЕС РІВНЯ",
   },
   en: {
+    "app.storageVideoLibraryError": "Could not save the video library. Check available browser storage.",
+    "app.storageVideoProgressError": "Could not save video progress. Check available browser storage.",
     "card.letter": "Letter {number}",
     "card.imageAlt": "Illustration: {word}",
     "app.storageCardsError": "Could not save the cards. Check available browser storage.",
@@ -207,6 +213,8 @@ const messages = {
     "card.levelProgress": "LEVEL PROGRESS",
   },
   is: {
+    "app.storageVideoLibraryError": "Ekki tókst að vista myndbandasafnið. Athugaðu laust geymslupláss í vafranum.",
+    "app.storageVideoProgressError": "Ekki tókst að vista framvindu myndbanda. Athugaðu laust geymslupláss í vafranum.",
     "card.letter": "Stafur {number}",
     "card.imageAlt": "Mynd af: {word}",
     "app.storageCardsError": "Ekki tókst að vista spjöldin. Athugaðu laust geymslupláss í vafranum.",
@@ -276,6 +284,8 @@ const messages = {
     "card.levelProgress": "STIGAFRAMVINDA",
   },
   de: {
+    "app.storageVideoLibraryError": "Die Videobibliothek konnte nicht gespeichert werden. Prüfe den verfügbaren Browserspeicher.",
+    "app.storageVideoProgressError": "Der Videofortschritt konnte nicht gespeichert werden. Prüfe den verfügbaren Browserspeicher.",
     "card.letter": "Buchstabe {number}",
     "card.imageAlt": "Abbildung: {word}",
     "app.storageCardsError": "Die Karten konnten nicht gespeichert werden. Prüfe den verfügbaren Browserspeicher.",
@@ -345,6 +355,8 @@ const messages = {
     "card.levelProgress": "LEVEL-FORTSCHRITT",
   },
   fr: {
+    "app.storageVideoLibraryError": "Impossible d’enregistrer la bibliothèque vidéo. Vérifiez l’espace de stockage du navigateur.",
+    "app.storageVideoProgressError": "Impossible d’enregistrer la progression vidéo. Vérifiez l’espace de stockage du navigateur.",
     "card.letter": "Lettre {number}",
     "card.imageAlt": "Illustration : {word}",
     "app.storageCardsError": "Impossible d’enregistrer les cartes. Vérifiez l’espace de stockage du navigateur.",
