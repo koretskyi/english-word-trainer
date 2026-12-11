@@ -113,7 +113,7 @@ function normalizeWord(word) {
 
 function renderRussianSentence(sentence, targetWord) {
   sentence = String(sentence || "").replace(/\.+\s*$/, "");
-  const normalize = (value) => String(value || "").toLocaleLowerCase("ru").replace(/[^а-яё]/gi, "");
+  const normalize = (value) => String(value || "").toLocaleLowerCase().replace(/[^\p{L}]/gu, "");
   const target = normalize(targetWord);
   if (!target) return sentence;
 
@@ -447,7 +447,7 @@ function ReviewLadder({ stage = 1, compact = false }) {
 
 // Загружает локальную иллюстрацию, а при её отсутствии ищет подходящую в Openverse.
 // Загружает локальное изображение слова или получает его с Pixabay и сохраняет на диск.
-const WordImage = ({ sentence, onReady }) => {
+const WordImage = ({ sentence, onReady, t }) => {
   const word = sentence?.word;
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -515,10 +515,10 @@ const WordImage = ({ sentence, onReady }) => {
   }, [word, sentence?.pixabayQuery, sentence?.englishTemplate, onReady]);
 
   if (status === "loading") {
-    return <div className="word-image-placeholder" aria-live="polite">Подбираю изображение…</div>;
+    return <div className="word-image-placeholder" aria-live="polite">{t ? t("card.imageLoading") : "Подбираю изображение…"}</div>;
   }
   if (status !== "ready" || !image) {
-    return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
+    return <div className="word-image-placeholder is-empty">{t ? t("card.imageMissing") : "Иллюстрация пока не найдена"}</div>;
   }
 
   return (
@@ -1024,9 +1024,7 @@ function StudyPage({
       <section className="panel">
         {levelSelector}
         {statsPanel}
-        <h2>На уровне {selectedLevel} пока нет доступных карточек</h2>
-        <p>Новые слова закончились, а слова на повторение ещё не подошли по интервалу.</p>
-        <p>Выполнено ответов: {completedCount}. Переключи уровень или добавь слова через админку.</p>
+        <h2>{t("card.noSentences")}</h2>
       </section>
     );
   }
@@ -1132,7 +1130,7 @@ function StudyPage({
                     voiceStatus === "transcribing" ? t("card.voiceTranscribing") :
                     voicePreparing ? (voiceError
                       ? `${voiceError}. ${voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing")}`
-                      : (voiceCountdown > 0 ? `Новая запись через ${voiceCountdown}…` : t("card.voicePreparing"))) :
+                      : (voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing"))) :
                     voiceError || t("card.voiceEnabled")}
                 </span>
               </p>
@@ -1140,7 +1138,7 @@ function StudyPage({
             <div className="form-actions word-answer-actions">
               <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}`}
                 type="button" onClick={continuousVoiceMode ? stopContinuousVoiceMode : startContinuousVoiceMode}
-                aria-label={continuousVoiceMode ? "Выйти из голосового режима" : "Запустить голосовой режим без рук"}>
+                aria-label={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
                 <span className="voice-button-label">
                   {continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
