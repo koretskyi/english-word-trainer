@@ -1,5 +1,6 @@
 import { useState } from "react";
 import GrammarTestPage from "./GrammarTestPage.jsx";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const THEORY = [
   {
@@ -66,13 +67,13 @@ function TheoryView() {
         <article className="panel grammar-topic-card" key={topic.title}>
           <div className="grammar-topic-heading">
             <span className="grammar-topic-number">{String(index + 1).padStart(2, "0")}</span>
-            <span className="grammar-topic-kicker">ГРАММАТИКА</span>
+            <span className="grammar-topic-kicker">{t("ui.grammar.kicker")}</span>
           </div>
           <h3>{topic.title}</h3>
           <p className="grammar-topic-description">{topic.description}</p>
 
           <section className="grammar-theory-block">
-            <div className="grammar-theory-label">ФОРМУЛА</div>
+            <div className="grammar-theory-label">{t("ui.grammar.formula")}</div>
             <div className="grammar-formula">
               {topic.formula.split("\n").map((line) => {
                 const separator = line.indexOf(":");
@@ -91,7 +92,7 @@ function TheoryView() {
           </section>
 
           <section className="grammar-theory-block">
-            <div className="grammar-theory-label">ПРИМЕРЫ</div>
+            <div className="grammar-theory-label">{t("ui.grammar.examples")}</div>
             <div className="grammar-examples">
               {topic.examples.map((example) => {
                 const [english, russian] = example.split(" — ");
@@ -116,13 +117,14 @@ function TheoryView() {
 }
 
 export default function GrammarPage() {
+  const { t } = useLanguage();
   const [tab, setTab] = useState("practice");
 
   return (
     <div className="grammar-learning-page">
-      <div className="grammar-section-tabs" role="tablist" aria-label="Разделы грамматики">
-        <button type="button" role="tab" aria-selected={tab === "practice"} className={tab === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("practice")}>Практика</button>
-        <button type="button" role="tab" aria-selected={tab === "theory"} className={tab === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("theory")}>Теория</button>
+      <div className="grammar-section-tabs" role="tablist" aria-label={t("ui.grammar.tabs")}>
+        <button type="button" role="tab" aria-selected={tab === "practice"} className={tab === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("practice")}>{t("ui.grammar.practice")}</button>
+        <button type="button" role="tab" aria-selected={tab === "theory"} className={tab === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("theory")}>{t("ui.grammar.theory")}</button>
       </div>
       {tab === "theory" ? <TheoryView /> : <GrammarTestPage />}
     </div>
