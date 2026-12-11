@@ -4,9 +4,9 @@ import { STUDY_LANGUAGES, isStudyLanguage } from "../../i18n/languages.js";
 // Do not enable a language merely because its selector or translations exist.
 export const COURSE_REGISTRY = {
   en: { language: "en", status: "available" },
-  is: { language: "is", status: "planned" },
-  de: { language: "de", status: "planned" },
-  fr: { language: "fr", status: "planned" },
+  is: { language: "is", status: "available" },
+  de: { language: "de", status: "available" },
+  fr: { language: "fr", status: "available" },
 };
 
 export function getCourse(language) {
