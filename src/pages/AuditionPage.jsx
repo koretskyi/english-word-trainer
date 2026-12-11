@@ -419,10 +419,10 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
         if (/доступ к микрофону/i.test(message || "")) {
           // Permission errors will not resolve by retrying; stop the voice loop.
           stopContinuousVoiceMode();
-          setSpeechError(message);
+          setSpeechError(t("ui.voice.permission"));
           return;
         }
-        scheduleVoiceRetry(message || t("card.voiceRecordingFailed"));
+        scheduleVoiceRetry(t("ui.voice.failed"));
       },
       onNoSpeech: () => {
         if (attemptId !== voiceAttemptIdRef.current) return;
