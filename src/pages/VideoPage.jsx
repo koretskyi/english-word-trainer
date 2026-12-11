@@ -545,7 +545,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
     </div>
     <div className="video-library-progress" role="status">
       <span>{t("ui.video.completed")}</span>
-      <strong>{videos.filter((item) => completedVideoIds.includes(item.id)).length} из {videos.length}</strong>
+      <strong>{videos.filter((item) => completedVideoIds.includes(item.id)).length} {t("stats.of")} {videos.length}</strong>
       <div className="video-library-progress-track"><span style={{ width: `${videos.length ? (videos.filter((item) => completedVideoIds.includes(item.id)).length / videos.length) * 100 : 0}%` }} /></div>
     </div>
     <div className="video-library-list" aria-label={t("ui.video.heading")}>
@@ -679,7 +679,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
             <div className="video-exercise-actions">
               {!trainingStarted && (
                 <button className="button button-primary" type="button" disabled={!playerReady} onClick={startTraining}>
-                  Начать тренировку
+                  {t("ui.video.start")}
                 </button>
               )}
               {trainingStarted && <span className="video-training-progress">{t("ui.video.taskCounter").replace("{current}", String(Math.min(blockIndex + 1, trainingBlocks.length))).replace("{total}", String(trainingBlocks.length))}</span>}
@@ -697,7 +697,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
           <div className="video-youtube-player" key={selectedId + "-" + parsed.videoId + "-" + startSeconds + "-" + (endSeconds || "end")} ref={playerContainerRef} />
           {remainingSeconds !== null && (
             <div className="video-countdown" aria-label={t("ui.video.remaining").replace("{time}", formatRemainingTime(remainingSeconds))}>
-              Осталось {formatRemainingTime(remainingSeconds)}
+              {t("ui.video.remaining").replace("{time}", formatRemainingTime(remainingSeconds))}
             </div>
           )}
         </div>
