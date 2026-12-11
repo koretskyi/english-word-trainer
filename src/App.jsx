@@ -1414,7 +1414,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
           event.currentTarget.reset();
         }}>
           <label>{t("admin.videoTitle")}
-            <input name="videoTitle" required placeholder="Например: Ordering food in a café" />
+            <input name="videoTitle" required placeholder="YouTube video title" />
           </label>
           <label>{t("admin.videoUrl")}
             <input name="videoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." />
@@ -1504,9 +1504,9 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
           {editingId
 
-            ? "Редактировать предложение"
+            ? t("admin.editSentence")
 
-            : "Добавить предложение"}
+             : t("admin.addSentence")}
 
         </h2>
 
@@ -1540,7 +1540,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
               }
 
-              placeholder="Я оставил пальто в машине."
+              placeholder=""
 
             />
 
@@ -1548,7 +1548,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
             {t("admin.meaningLabel")}
             <input required value={form.russianWord}
               onChange={(event) => update("russianWord", event.target.value)}
-              placeholder="пальто" />
+              placeholder="" />
           </label>
 
           <label>
@@ -1567,7 +1567,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
               }
 
-              placeholder="I left my {word} in the car."
+              placeholder="{word}"
 
             />
 
@@ -1591,7 +1591,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
               }
 
-              placeholder="coat"
+              placeholder=""
 
             />
 
@@ -1661,9 +1661,9 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
               {editingId
 
-                ? "Сохранить изменения"
+                ? t("admin.save")
 
-                : "Добавить предложение"}
+                 : t("admin.add")}
 
             </button>
 
@@ -1738,7 +1738,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                   </div>
                   <div className="sentence-item-actions">
                     <button className="button button-secondary" onClick={() => editSentence(sentence)}>
-                      Изменить
+                      {t("admin.edit")}
                     </button>
                     <button
                       className="button button-danger"
@@ -1749,7 +1749,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
                         }
                       }}
                     >
-                      Удалить
+                      {t("admin.delete")}
                     </button>
                   </div>
                 </article>
