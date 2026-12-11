@@ -1,10 +1,10 @@
 export const INTERFACE_LANGUAGES = [
-  { code: "ru", name: "Русский", nativeName: "Русский" },
-  { code: "uk", name: "Українська", nativeName: "Українська" },
-  { code: "en", name: "English", nativeName: "English" },
-  { code: "is", name: "Icelandic", nativeName: "Íslenska" },
-  { code: "de", name: "German", nativeName: "Deutsch" },
-  { code: "fr", name: "French", nativeName: "Français" },
+  { code: "ru", name: "Russian", nativeName: "Русский", flag: "🇷🇺" },
+  { code: "uk", name: "Ukrainian", nativeName: "Українська", flag: "🇺🇦" },
+  { code: "en", name: "English", nativeName: "English", flag: "🇬🇧" },
+  { code: "is", name: "Icelandic", nativeName: "Íslenska", flag: "🇮🇸" },
+  { code: "de", name: "German", nativeName: "Deutsch", flag: "🇩🇪" },
+  { code: "fr", name: "French", nativeName: "Français", flag: "🇫🇷" },
 ];
 
 export const STUDY_LANGUAGES = [
