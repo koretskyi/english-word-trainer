@@ -8,6 +8,8 @@ import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import LanguageSettings from "./components/LanguageSettings.jsx";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
 import { toEnglishCourseCard } from "./data/courses/english.js";
+import { WORD_COURSES } from "./data/courses/wordCourses.js";
+import { STUDY_LANGUAGES } from "./i18n/languages.js";
 import { readCourseProgress, writeCourseProgress } from "./utils/courseProgress.js";
 import { courseStorageKey } from "./utils/courseStorage.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -37,7 +39,7 @@ function isValidSentence(sentence) {
 }
 
 function loadSentenceState(language = "en") {
-  const courseSentences = language === "en" ? SENTENCES : [];
+  const courseSentences = language === "en" ? SENTENCES : (WORD_COURSES[language] || []);
   const storageKey = courseStorageKey(STORAGE_KEY, language);
   try {
     const saved = localStorage.getItem(storageKey);
@@ -1766,8 +1768,8 @@ function AppContent({ studyLanguage }) {
   const { t } = useLanguage();
   const [sentenceState, setSentenceState] = useState(() => loadSentenceState(studyLanguage));
   const sentences = useMemo(
-    () => sentenceState.sentences.map(toEnglishCourseCard),
-    [sentenceState.sentences]
+    () => sentenceState.sentences.map((sentence) => toEnglishCourseCard(sentence, studyLanguage)),
+    [sentenceState.sentences, studyLanguage]
   );
   const [videos, setVideos] = useState(() => loadVideos(studyLanguage));
   const [completedVideoIds, setCompletedVideoIds] = useState(() => loadCompletedVideoIds(studyLanguage));
@@ -2187,7 +2189,7 @@ function AppContent({ studyLanguage }) {
           </div>
         ) : page === "audition" ? (
           <AuditionPage
-            sentences={sentences}
+            sentences={studyLanguage === "en" ? sentences : SENTENCES.map((item) => toEnglishCourseCard(item, "en"))}
             selectedLevel={selectedLevel}
             setSelectedLevel={changeLevel}
             levels={levels}
