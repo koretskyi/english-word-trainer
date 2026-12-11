@@ -9,6 +9,7 @@ import LanguageSettings from "./components/LanguageSettings.jsx";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
 import { toEnglishCourseCard } from "./data/courses/english.js";
 import { readCourseProgress, writeCourseProgress } from "./utils/courseProgress.js";
+import { courseStorageKey } from "./utils/courseStorage.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 
@@ -35,15 +36,17 @@ function isValidSentence(sentence) {
   );
 }
 
-function loadSentenceState() {
+function loadSentenceState(language = "en") {
+  const courseSentences = language === "en" ? SENTENCES : [];
+  const storageKey = courseStorageKey(STORAGE_KEY, language);
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(storageKey);
     if (saved !== null) {
       const parsed = JSON.parse(saved);
       const deletedBuiltInIds = Array.isArray(parsed?.deletedBuiltInIds)
         ? parsed.deletedBuiltInIds.filter((id) => typeof id === "string")
         : [];
-      const builtInById = new Map(SENTENCES.map((sentence) => [sentence.id, sentence]));
+      const builtInById = new Map(courseSentences.map((sentence) => [sentence.id, sentence]));
       const builtInIds = new Set(builtInById.keys());
       let overrides = {};
       let userCreated = [];
@@ -76,7 +79,7 @@ function loadSentenceState() {
       }
 
       const deletedIds = new Set(deletedBuiltInIds);
-      const mergedBuiltIn = SENTENCES
+      const mergedBuiltIn = courseSentences
         .filter((sentence) => !deletedIds.has(sentence.id))
         .map((sentence) => {
           const merged = { ...sentence, ...(overrides[sentence.id] || {}) };
@@ -96,7 +99,7 @@ function loadSentenceState() {
     console.error("Ошибка загрузки предложений:", error);
   }
   return {
-    sentences: SENTENCES.filter(isValidSentence),
+    sentences: courseSentences.filter(isValidSentence),
     overrides: {},
     userCreated: [],
     deletedBuiltInIds: [],
@@ -135,7 +138,7 @@ function getLocalDateKey() {
   return `${year}-${month}-${day}`;
 }
 
-function loadLearningData() {
+function loadLearningData(language = "en") {
   const emptyStats = {
     totalAnswers: 0,
     correctAnswers: 0,
@@ -143,7 +146,7 @@ function loadLearningData() {
     daily: { date: getLocalDateKey(), count: 0 },
   };
   try {
-    const parsed = readCourseProgress("en");
+    const parsed = readCourseProgress(language);
     if (parsed && parsed.version === 1 && parsed.words) {
       return {
         version: 1,
@@ -252,18 +255,18 @@ function recordWordAnswer(previous, word, isCorrect) {
 const VIDEO_LIBRARY_KEY = "english-word-trainer-video-library-v1";
 const VIDEO_PROGRESS_KEY = "english-word-trainer-video-progress-v1";
 
-function loadCompletedVideoIds() {
+function loadCompletedVideoIds(language = "en") {
   try {
-    const saved = JSON.parse(localStorage.getItem(VIDEO_PROGRESS_KEY) || "[]");
+    const saved = JSON.parse(localStorage.getItem(courseStorageKey(VIDEO_PROGRESS_KEY, language)) || "[]");
     return Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : [];
   } catch {
     return [];
   }
 }
 
-function loadVideos() {
+function loadVideos(language = "en") {
   try {
-    const saved = localStorage.getItem(VIDEO_LIBRARY_KEY);
+    const saved = localStorage.getItem(courseStorageKey(VIDEO_LIBRARY_KEY, language));
     const parsed = saved ? JSON.parse(saved) : [];
     return Array.isArray(parsed)
       ? parsed.filter((item) => item && item.id && item.url).map((item) => Object.fromEntries(Object.entries(item).filter(([key]) => key !== "transcript")))
@@ -1759,26 +1762,26 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
 
 // Главный компонент приложения.
-export default function App() {
+function AppContent({ studyLanguage }) {
   const { t } = useLanguage();
-  const [sentenceState, setSentenceState] = useState(loadSentenceState);
+  const [sentenceState, setSentenceState] = useState(() => loadSentenceState(studyLanguage));
   const sentences = useMemo(
     () => sentenceState.sentences.map(toEnglishCourseCard),
     [sentenceState.sentences]
   );
-  const [videos, setVideos] = useState(loadVideos);
-  const [completedVideoIds, setCompletedVideoIds] = useState(loadCompletedVideoIds);
+  const [videos, setVideos] = useState(() => loadVideos(studyLanguage));
+  const [completedVideoIds, setCompletedVideoIds] = useState(() => loadCompletedVideoIds(studyLanguage));
   const [page, setPage] = useState("study");
   const [showStats, setShowStats] = useState(false);
   const [storageWarning, setStorageWarning] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("A1");
   const [statsLevel, setStatsLevel] = useState("A1");
-  const [learningData, setLearningData] = useState(loadLearningData);
+  const [learningData, setLearningData] = useState(() => loadLearningData(studyLanguage));
   const [activeWordKey, setActiveWordKey] = useState(null);
   const [cardSession, setCardSession] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(() => {
     try {
-      return localStorage.getItem("english-word-trainer-audio") !== "off";
+      return localStorage.getItem(courseStorageKey("english-word-trainer-audio", studyLanguage)) !== "off";
     } catch {
       return true;
     }
@@ -1789,7 +1792,7 @@ export default function App() {
     setAudioEnabled((enabled) => {
       const next = !enabled;
       try {
-        localStorage.setItem("english-word-trainer-audio", next ? "on" : "off");
+        localStorage.setItem(courseStorageKey("english-word-trainer-audio", studyLanguage), next ? "on" : "off");
       } catch (error) {
         console.error("Не удалось сохранить настройку звука:", error);
       }
@@ -1893,7 +1896,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      localStorage.setItem(courseStorageKey(STORAGE_KEY, studyLanguage), JSON.stringify({
         version: 2,
         overrides: sentenceState.overrides,
         userCreated: sentenceState.userCreated,
@@ -1904,37 +1907,37 @@ export default function App() {
       console.error("Не удалось сохранить предложения:", error);
       setStorageWarning("Не удалось сохранить карточки: возможно, переполнено хранилище браузера. Освободи место и повтори сохранение; пока не перезагружай страницу.");
     }
-  }, [sentenceState]);
+  }, [sentenceState, studyLanguage]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(VIDEO_LIBRARY_KEY, JSON.stringify(videos));
+      localStorage.setItem(courseStorageKey(VIDEO_LIBRARY_KEY, studyLanguage), JSON.stringify(videos));
       setStorageWarning((current) => current.startsWith("Не удалось сохранить библиотеку видео:") ? "" : current);
     } catch (error) {
       console.error("Не удалось сохранить библиотеку видео:", error);
       setStorageWarning("Не удалось сохранить библиотеку видео: возможно, переполнено хранилище браузера. Освободи место и повтори сохранение; пока не перезагружай страницу.");
     }
-  }, [videos]);
+  }, [videos, studyLanguage]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(VIDEO_PROGRESS_KEY, JSON.stringify(completedVideoIds));
+      localStorage.setItem(courseStorageKey(VIDEO_PROGRESS_KEY, studyLanguage), JSON.stringify(completedVideoIds));
       setStorageWarning((current) => current.startsWith("Не удалось сохранить прогресс видео:") ? "" : current);
     } catch (error) {
       console.error("Не удалось сохранить прогресс по видео:", error);
       setStorageWarning("Не удалось сохранить прогресс видео: возможно, переполнено хранилище браузера. Освободи место и повтори действие; пока не перезагружай страницу.");
     }
-  }, [completedVideoIds]);
+  }, [completedVideoIds, studyLanguage]);
 
   useEffect(() => {
     try {
-      writeCourseProgress("en", learningData);
+      writeCourseProgress(studyLanguage, learningData);
       setStorageWarning((current) => current.startsWith("Не удалось сохранить учебный прогресс:") ? "" : current);
     } catch (error) {
       console.error("Не удалось сохранить прогресс:", error);
       setStorageWarning("Не удалось сохранить учебный прогресс: возможно, переполнено хранилище браузера. Освободи место и повтори действие; пока не перезагружай страницу.");
     }
-  }, [learningData]);
+  }, [learningData, studyLanguage]);
 
   function completeWord(word, isCorrect) {
     const key = normalizeWord(word);
@@ -2207,4 +2210,12 @@ export default function App() {
       <footer className="app-footer">English Word Trainer · MVP v1</footer>
     </div>
   );
+}
+
+
+// Remount the course workspace when the study language changes. This resets
+// transient component state while each course reloads only its own persisted data.
+export default function App() {
+  const { studyLanguage } = useLanguage();
+  return <AppContent key={studyLanguage} studyLanguage={studyLanguage} />;
 }
