@@ -389,7 +389,8 @@ function createFullTestQuestions() {
 }
 
 export default function GrammarTestPage({ includeAllSections = false, onStartLearning }) {
-  const { studyLanguage } = useLanguage();
+  const { studyLanguage, interfaceLanguage, t } = useLanguage();
+  const sectionName = (key) => t("ui.test.section." + key);
   const [storedAssessment] = useState(() => readAssessmentStorage(studyLanguage));
   const [questions, setQuestions] = useState(() => includeAllSections
     ? storedAssessment.activeAttempt?.questions || createFullTestQuestions()
@@ -597,22 +598,22 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
       <section className="panel study-panel grammar-panel">
         <div className="grammar-vocabulary-study-card grammar-assessment-card">
           <div className="card-topline">
-            <span>Слова · результат</span>
-            <span className="level-badge">20 вопросов</span>
+            <span>{t("ui.test.wordsResult")}</span>
+            <span className="level-badge">{t("ui.test.questions").replace("{count}", "20")}</span>
           </div>
-          <p className="eyebrow">ТВОЙ СЛОВАРНЫЙ УРОВЕНЬ</p>
-          <h2 className="grammar-vocabulary-assessed-level">{assessedVocabularyLevel}</h2>
-          <p className="grammar-vocabulary-assessment-note">Для каждого уровня учитывается результат от 3 правильных ответов из 4.</p>
+          <p className="eyebrow">{t("ui.test.vocabularyLevel")}</p>
+          <h2 className="grammar-vocabulary-assessed-level">{assessedVocabularyLevel === "Ниже A1" ? t("ui.test.belowA1") : assessedVocabularyLevel}</h2>
+          <p className="grammar-vocabulary-assessment-note">{t("ui.test.threshold")}</p>
           <div className="grammar-vocabulary-level-results">
             {vocabularyScores.map((level) => (
               <div className="grammar-vocabulary-level-result" key={level.name}>
                 <strong>{level.name}</strong>
                 <span>{level.score} / 4</span>
-                <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Не пройден"}</span>
+                <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? t("ui.test.passed") : t("ui.test.notPassed")}</span>
               </div>
             ))}
           </div>
-          <button type="button" className="button button-primary grammar-submit" onClick={continueAfterVocabulary}>Продолжить тест</button>
+          <button type="button" className="button button-primary grammar-submit" onClick={continueAfterVocabulary}>{t("ui.test.continue")}</button>
         </div>
       </section>
     );
@@ -624,14 +625,14 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
       <section className="panel study-panel grammar-panel">
         <div className="grammar-vocabulary-study-card grammar-assessment-card">
           <div className="card-topline">
-            <span>{result.name} · результат</span>
-            <span className="level-badge">{result.correct} из {result.total}</span>
+            <span>{sectionName(result.key)} · {t("ui.test.wordsResult").split("·").pop().trim()}</span>
+            <span className="level-badge">{result.correct} {t("stats.of")} {result.total}</span>
           </div>
-          <p className="eyebrow">ТВОЙ УРОВЕНЬ В ЭТОМ РАЗДЕЛЕ</p>
+          <p className="eyebrow">{t("ui.test.sectionLevel")}</p>
           <h2 className="grammar-vocabulary-assessed-level">{result.level}</h2>
           <div className="grammar-section-score-track"><span style={{ width: result.percent + "%" }} /></div>
-          <p className="grammar-vocabulary-assessment-note">{result.percent}% правильных ответов. Предварительная оценка по шкале CEFR.</p>
-          <button type="button" className="button button-primary grammar-submit" onClick={continueAfterSection}>Продолжить тест</button>
+          <p className="grammar-vocabulary-assessment-note">{t("ui.test.preliminaryPercent").replace("{percent}", String(result.percent))}</p>
+          <button type="button" className="button button-primary grammar-submit" onClick={continueAfterSection}>{t("ui.test.continue")}</button>
         </div>
       </section>
     );
@@ -642,39 +643,39 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
       <section className="panel study-panel grammar-panel">
         <div className="grammar-vocabulary-study-card grammar-assessment-card">
           <div className="card-topline">
-            <span>{includeAllSections ? "Итоговый тест" : "Грамматика"}</span>
-            <span className="level-badge">Завершено</span>
+            <span>{includeAllSections ? t("ui.test.final") : t("ui.test.grammar")}</span>
+            <span className="level-badge">{t("ui.test.completed")}</span>
           </div>
           <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
-            <strong className="known-result-message">✓ {includeAllSections ? "Тест завершён" : "Все упражнения выполнены"}</strong>
-            {includeAllSections && <span className="grammar-test-score">Правильных ответов: {correctCount} из {questions.length}</span>}
+            <strong className="known-result-message">✓ {includeAllSections ? t("ui.test.finished") : t("ui.test.allExercises")}</strong>
+            {includeAllSections && <span className="grammar-test-score">{t("ui.test.correct").replace("{correct}", String(correctCount)).replace("{total}", String(questions.length))}</span>}
           </div>
           {includeAllSections && (
             <>
-              <p className="eyebrow grammar-final-eyebrow">ИТОГОВАЯ ОЦЕНКА ПО ВСЕМ РАЗДЕЛАМ</p>
+              <p className="eyebrow grammar-final-eyebrow">{t("ui.test.finalScore")}</p>
               <div className="grammar-vocabulary-assessed-level">{overallLevel}</div>
               <div className="grammar-final-average">
-                {isOverallPreliminary ? "Предварительная оценка" : "Подтверждённая оценка"}
+                {isOverallPreliminary ? t("ui.test.preliminary") : t("ui.test.confirmed")}
               </div>
               <div className="grammar-final-results">
                 {sectionResults.map((item) => (
                   <div className="grammar-vocabulary-level-result" key={item.key}>
-                    <strong>{item.name}</strong>
+                    <strong>{sectionName(item.key)}</strong>
                     <span>{item.level}</span>
                     <span>{item.correct}/{item.total}</span>
                   </div>
                 ))}
               </div>
               <p className="grammar-vocabulary-assessment-note">
-                Общий уровень ограничен самым слабым навыком — {weakestSection?.name.toLowerCase()}.
+                {t("ui.test.weakest").replace("{skill}", sectionName(weakestSection?.key).toLowerCase())}
               </p>
               {testHistory.length > 0 && (
                 <>
-                  <p className="eyebrow grammar-final-eyebrow">ИСТОРИЯ ПОСЛЕДНИХ ТЕСТИРОВАНИЙ</p>
+                  <p className="eyebrow grammar-final-eyebrow">{t("ui.test.history")}</p>
                   <div className="grammar-final-results">
                     {testHistory.slice(0, 5).map((attempt) => (
                       <div className="grammar-vocabulary-level-result" key={attempt.id}>
-                        <strong>{new Date(attempt.completedAt).toLocaleDateString("ru-RU")}</strong>
+                        <strong>{new Date(attempt.completedAt).toLocaleDateString(interfaceLanguage)}</strong>
                         <span>{attempt.overallLevel}</span>
                         <span>{attempt.correct}/{attempt.total}</span>
                       </div>
@@ -682,19 +683,19 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
                   </div>
                 </>
               )}
-              <p className="eyebrow grammar-final-eyebrow">СЛОВАРНЫЙ ЗАПАС ПО УРОВНЯМ</p>
+              <p className="eyebrow grammar-final-eyebrow">{t("ui.test.vocabulary")}</p>
               <div className="grammar-vocabulary-level-results">
                 {vocabularyScores.map((level) => (
                   <div className="grammar-vocabulary-level-result" key={level.name}>
                     <strong>{level.name}</strong><span>{level.score}/4</span>
-                    <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? "Пройден" : "Не пройден"}</span>
+                    <span className={level.score >= 3 ? "is-passed" : "is-not-passed"}>{level.score >= 3 ? t("ui.test.passed") : t("ui.test.notPassed")}</span>
                   </div>
                 ))}
               </div>
             </>
           )}
-          {includeAllSections && <button type="button" className="button button-primary grammar-submit" onClick={() => onStartLearning?.(assessedVocabularyLevel === "Ниже A1" ? "A1" : assessedVocabularyLevel)}>Начать обучение</button>}
-          <button type="button" className="button button-secondary grammar-submit" onClick={restart}>Пройти ещё раз</button>
+          {includeAllSections && <button type="button" className="button button-primary grammar-submit" onClick={() => onStartLearning?.(assessedVocabularyLevel === "Ниже A1" ? "A1" : assessedVocabularyLevel)}>{t("ui.test.startLearning")}</button>}
+          <button type="button" className="button button-secondary grammar-submit" onClick={restart}>{t("ui.test.retry")}</button>
         </div>
       </section>
     );
@@ -704,29 +705,29 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     <section className="panel study-panel grammar-panel">
       <div className="grammar-vocabulary-study-card grammar-question-study-card">
         <div className="card-topline grammar-vocabulary-card-topline">
-          <span>Вопрос {index + 1} из {questions.length}</span>
+          <span>{t("ui.test.question").replace("{current}", String(index + 1)).replace("{total}", String(questions.length))}</span>
           <div className="grammar-test-meta">
             
             {includeAllSections && <span className={remainingSeconds <= 60 ? "grammar-countdown is-warning" : "grammar-countdown"} aria-live="off">{formatCountdown(remainingSeconds)}</span>}
           </div>
         </div>
-        {question.type === "vocabulary" && <p className="eyebrow">ВЫБЕРИ ПЕРЕВОД НА АНГЛИЙСКИЙ</p>}
+        {question.type === "vocabulary" && <p className="eyebrow">{t("ui.test.chooseVocabulary")}</p>}
         {question.type === "listening" ? (
           <>
-            <p className="eyebrow">ПРОСЛУШАЙ И ОТВЕТЬ НА ВОПРОС</p>
+            <p className="eyebrow">{t("ui.test.listenPrompt")}</p>
             <div className="grammar-listening-player">
               <button type="button" className="button button-secondary grammar-listening-play" onClick={playListeningAudio}>
-                ▶ Прослушать запись
+                ▶ {t("ui.test.listen")}
               </button>
-              <p>Можно прослушать запись несколько раз.</p>
+              <p>{t("ui.test.listenAgain")}</p>
             </div>
             <h2 className="grammar-question">{question.prompt}</h2>
           </>
         ) : question.type === "reading" ? (
           <>
-            <p className="eyebrow">ПРОЧИТАЙ ТЕКСТ И ОТВЕТЬ НА ВОПРОС</p>
+            <p className="eyebrow">{t("ui.test.readPrompt")}</p>
             <div className="grammar-reading-passage">{question.passage}</div>
-            {question.source && <p className="grammar-source">Источник: <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
+            {question.source && <p className="grammar-source">{t("ui.test.source")} <a href={question.sourceUrl} target="_blank" rel="noreferrer">{question.source}</a></p>}
             <h2 className="grammar-question">{question.prompt}</h2>
           </>
         ) : question.type === "vocabulary" ? (
@@ -738,7 +739,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
           </>
         ) : (
           <>
-            <p className="eyebrow">{question.instruction || "ВЫБЕРИ ПРАВИЛЬНЫЙ ПЕРЕВОД"}</p>
+            <p className="eyebrow">{question.instruction || t("ui.test.chooseCorrect")}</p>
             <h2 className="grammar-question">{question.russian}</h2>
           </>
         )}
@@ -763,7 +764,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
           </div>
         )}
       </div>
-      {includeAllSections && <p className="grammar-test-footnote">В тест входят слова, грамматика, чтение и аудирование. На выполнение — 10 минут.</p>}
+      {includeAllSections && <p className="grammar-test-footnote">{t("ui.test.footnote")}</p>}
     </section>
   );
 }
