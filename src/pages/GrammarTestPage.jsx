@@ -108,6 +108,7 @@ function loadContextImage(word, context) {
 }
 
 function ContextQuestionImage({ word, context }) {
+  const { t } = useLanguage();
   const [image, setImage] = useState(() => null);
   const [status, setStatus] = useState(() => "loading");
 
@@ -133,9 +134,9 @@ function ContextQuestionImage({ word, context }) {
     return () => { active = false; };
   }, [word, context]);
 
-  if (status === "loading") return <div className="word-image-placeholder">Подбираю изображение…</div>;
-  if (status !== "ready" || !image) return <div className="word-image-placeholder is-empty">Иллюстрация пока не найдена</div>;
-  return <figure className="word-image-card grammar-test-image-ready"><img src={image.src} alt="Иллюстрация к заданию" loading="eager" decoding="async" /></figure>;
+  if (status === "loading") return <div className="word-image-placeholder">{t("ui.test.imageLoading")}</div>;
+  if (status !== "ready" || !image) return <div className="word-image-placeholder is-empty">{t("ui.test.imageMissing")}</div>;
+  return <figure className="word-image-card grammar-test-image-ready"><img src={image.src} alt={t("ui.test.imageMissing")} loading="eager" decoding="async" /></figure>;
 }
 
 function getQuestionImageRequest(question) {
