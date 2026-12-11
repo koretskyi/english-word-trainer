@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 export function createWordGapOpenedPositions(word) {
   const letters = [...word];
@@ -14,6 +15,7 @@ export function createWordGapOpenedPositions(word) {
 }
 
 function WordGap({ sentence, value, onChange, disabled, containerRef, showMistakes = false, autoFocus = true, firstInputRef, lastInputRef, nextInputRef, previousWordValue, previousWordOnChange, previousWordLastInputRef, openedPositions, revealAll = false }) {
+  const { t } = useLanguage();
   const letters = [...sentence.word];
   // Открываем одну случайную букву на каждые полные 3 буквы слова.
   // Выбор фиксируется на время показа карточки и меняется при переходе к новой.
@@ -52,7 +54,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
   function handleChange(index, rawValue) {
     const character = [...rawValue].slice(-1)[0] || "";
 
-    if (character && !/^[a-z]$/i.test(character)) {
+    if (character && !/^\\p{L}$/u.test(character)) {
       return;
     }
 
@@ -186,7 +188,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            aria-label={`Буква ${index + 1}`}
+            aria-label={t("card.letter").replace("{number}", String(index + 1))}
             style={{
               width: "calc(1.4em + 2px)",
               minWidth: "calc(1.4em + 2px)",
