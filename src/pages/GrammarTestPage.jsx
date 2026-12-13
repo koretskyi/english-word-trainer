@@ -399,10 +399,10 @@ function createFullTestQuestions(language = "en") {
   return [...vocabulary, ...grammar, ...reading, ...listening];
 }
 
-export default function GrammarTestPage({ includeAllSections = false, onStartLearning }) {
+export default function GrammarTestPage({ includeAllSections = false, onStartLearning, practiceQuestions }) {
   const { studyLanguage, interfaceLanguage, t } = useLanguage();
   const sectionName = (key) => t("ui.test.section." + key);
-  const tenseQuestions = GRAMMAR_QUESTIONS[studyLanguage] || ENGLISH_TENSE_QUESTIONS;
+  const tenseQuestions = practiceQuestions || GRAMMAR_QUESTIONS[studyLanguage] || ENGLISH_TENSE_QUESTIONS;
   const [storedAssessment] = useState(() => readAssessmentStorage(studyLanguage));
   const [questions, setQuestions] = useState(() => includeAllSections
     ? storedAssessment.activeAttempt?.questions || createFullTestQuestions(studyLanguage)
@@ -575,7 +575,18 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     } else if (includeAllSections && [29, 34].includes(index)) {
       setSectionCheckpoint(index === 29 ? "grammar" : "reading");
     } else if (index === questions.length - 1) {
-      setFinished(true);
+      const roundCorrect = nextAnswers.filter((answer) => answer.correct).length;
+      const passed = roundCorrect / questions.length >= 0.8;
+      if (passed) {
+        setFinished(true);
+      } else {
+        const missedQuestions = nextAnswers
+          .filter((answer) => !answer.correct)
+          .map((answer) => questions[answer.questionIndex]);
+        setQuestions(missedQuestions);
+        setAnswers([]);
+        setIndex(0);
+      }
     } else {
       preloadQuestionImage(questions[index + 1]);
       setIndex((value) => value + 1);
