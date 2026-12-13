@@ -1,7 +1,7 @@
 import { useState } from "react";
 import GrammarTestPage from "./GrammarTestPage.jsx";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
-import { GRAMMAR_THEORY } from "../data/grammar/languageTheory.js";
+import { SIMPLE_TENSES, SIMPLE_TENSE_QUESTIONS } from "../data/grammar/simpleTenses.js";
 
 function TheoryView({ topics, t }) {
   return (
@@ -55,7 +55,7 @@ function TheoryView({ topics, t }) {
 export default function GrammarPage() {
   const { t, studyLanguage } = useLanguage();
   const [tab, setTab] = useState("practice");
-  const topics = GRAMMAR_THEORY[studyLanguage] || GRAMMAR_THEORY.en;
+  const topics = SIMPLE_TENSES[studyLanguage] || SIMPLE_TENSES.en;
 
   return (
     <div className="grammar-learning-page">
@@ -63,7 +63,7 @@ export default function GrammarPage() {
         <button type="button" role="tab" aria-selected={tab === "practice"} className={tab === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("practice")}>{t("ui.grammar.practice")}</button>
         <button type="button" role="tab" aria-selected={tab === "theory"} className={tab === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("theory")}>{t("ui.grammar.theory")}</button>
       </div>
-      {tab === "theory" ? <TheoryView topics={topics} t={t} /> : <GrammarTestPage />}
+      {tab === "theory" ? <TheoryView topics={topics} t={t} /> : <GrammarTestPage practiceQuestions={SIMPLE_TENSE_QUESTIONS[studyLanguage] || SIMPLE_TENSE_QUESTIONS.en} />}
     </div>
   );
 }
