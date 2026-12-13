@@ -415,6 +415,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   const [index, setIndex] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.index || 0 : 0);
   const [answers, setAnswers] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.answers || [] : []);
   const [selectedOption, setSelectedOption] = useState(null);
+  const [practiceFeedback, setPracticeFeedback] = useState(null);
   const [finished, setFinished] = useState(false);
   const [vocabularyFinished, setVocabularyFinished] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.vocabularyFinished || false : false);
   const [sectionCheckpoint, setSectionCheckpoint] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.sectionCheckpoint || null : null);
@@ -566,10 +567,22 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   function selectAnswer(optionIndex) {
     if (selectedOption !== null) return;
     setSelectedOption(optionIndex);
+    if (!includeAllSections) {
+      setPracticeFeedback(optionIndex);
+      return;
+    }
     window.setTimeout(() => {
       setSelectedOption(null);
       answerQuestion(optionIndex);
     }, 260);
+  }
+
+  function continuePractice() {
+    if (practiceFeedback === null) return;
+    const optionIndex = practiceFeedback;
+    setPracticeFeedback(null);
+    setSelectedOption(null);
+    answerQuestion(optionIndex);
   }
 
   function answerQuestion(optionIndex) {
@@ -790,6 +803,14 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
                 <span>{option}</span>
               </button>
             ))}
+          </div>
+        )}
+        {!includeAllSections && practiceFeedback !== null && (
+          <div className="answer-result-card grammar-practice-feedback" role="status" aria-live="polite">
+            <strong>{practiceFeedback === question.correct ? t("ui.test.passed") : t("ui.test.notPassed")}</strong>
+            {practiceFeedback !== question.correct && <p>{question.options[question.correct]}</p>}
+            {question.note && <p>{question.note}</p>}
+            <button type="button" className="button button-primary grammar-submit" onClick={continuePractice}>{t("ui.test.continue")}</button>
           </div>
         )}
       </div>
