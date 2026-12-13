@@ -85,20 +85,30 @@ function loadAuditionCompletedWords(language = "en") {
   }
 }
 
-function getSentenceText(sentence) {
+function getSentenceText(sentence, language = "en") {
   if (!sentence) return "";
+  if (language !== "en") {
+    return String(sentence.translations?.[language]?.sentence || "").trim();
+  }
   return (sentence.englishTemplate || "")
     .replace("{word}", sentence.word || "")
     .replace(/\s+([.,!?;:])/g, "$1")
     .replace(/\s*\.$/, "");
 }
 
+function getTargetWord(sentence, language = "en") {
+  if (!sentence) return "";
+  return language === "en"
+    ? String(sentence.word || "").trim()
+    : String(sentence.translations?.[language]?.word || "").trim();
+}
+
 // Маскируем каждое слово общим WordGap — тем же компонентом, что и в режиме «Слова».
 function createAuditionMask(text) {
-  return (text.match(/[A-Za-z]+|[^A-Za-z]+/g) || []).map((part, tokenIndex) => ({
+  return (text.match(/[\p{L}\p{M}]+|[^\p{L}\p{M}]+/gu) || []).map((part, tokenIndex) => ({
     id: `token-${tokenIndex}`,
     value: part,
-    isWord: /^[A-Za-z]/.test(part),
+    isWord: /^[\p{L}\p{M}]/u.test(part),
   }));
 }
 
@@ -112,13 +122,18 @@ function normalizeSentence(value) {
     .trim();
 }
 
-function speakAuditionSentence(text, onStarted, onFinished, onError) {
+function speakAuditionSentence(text, language, onStarted, onFinished, onError) {
   if (!text || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     return false;
   }
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
+  const locale = ({ en: "en-US", is: "is-IS", de: "de-DE", fr: "fr-FR" })[language] || "en-US";
+  const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(language));
+  const preferredVoice = voices.find((voice) => /microsoft|natural|google/i.test(voice.name)) || voices[0];
+  if (preferredVoice) utterance.voice = preferredVoice;
+  utterance.lang = preferredVoice?.lang || locale;
   if (onStarted) utterance.onstart = onStarted;
   if (onFinished) {
     utterance.onend = onFinished;
@@ -129,18 +144,6 @@ function speakAuditionSentence(text, onStarted, onFinished, onError) {
       onError?.(event);
     };
   }
-  const englishVoices = window.speechSynthesis.getVoices()
-    .filter((voice) => /^en(-|_)/i.test(voice.lang));
-  const preferredVoice =
-    englishVoices.find((voice) => /microsoft.*jenny|jenny.*microsoft/i.test(voice.name)) ||
-    englishVoices.find((voice) => /jenny/i.test(voice.name)) ||
-    englishVoices.find((voice) => /aria|samantha|ava|zira|susan|karen|victoria|female/i.test(voice.name)) ||
-    englishVoices.find((voice) => /^en-US/i.test(voice.lang)) ||
-    englishVoices.find((voice) => /^en-GB/i.test(voice.lang)) ||
-    englishVoices[0];
-
-  if (preferredVoice) utterance.voice = preferredVoice;
-  utterance.lang = preferredVoice?.lang || "en-US";
   utterance.rate = 0.9;
   utterance.pitch = 1.08;
   window.speechSynthesis.speak(utterance);
@@ -151,12 +154,13 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   const { t, interfaceLanguage, studyLanguage } = useLanguage();
   const filteredSentences = useMemo(
     () => (Array.isArray(sentences) ? sentences : [])
-      .filter((item) => item && item.level === selectedLevel && item.word && item.englishTemplate),
-    [sentences, selectedLevel]
+      .filter((item) => item && item.level === selectedLevel && item.word && item.englishTemplate)
+      .filter((item) => studyLanguage === "en" || (item.translations?.[studyLanguage]?.sentence && item.translations?.[studyLanguage]?.word)),
+    [sentences, selectedLevel, studyLanguage]
   );
   const levelWords = useMemo(
     () => [...new Set(filteredSentences
-      .map((item) => String(item.word || "").trim().toLowerCase())
+      .map((item) => getTargetWord(item, studyLanguage).toLowerCase())
       .filter(Boolean))],
     [filteredSentences]
   );
@@ -196,9 +200,10 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   const sentence = filteredSentences.length
     ? filteredSentences[cardIndex % filteredSentences.length]
     : null;
-  const englishText = getSentenceText(sentence);
+  const targetText = getSentenceText(sentence, studyLanguage);
+  const targetWord = getTargetWord(sentence, studyLanguage);
   const interfaceSentence = sentence?.translations?.[interfaceLanguage]?.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
-  const [maskedTokens, setMaskedTokens] = useState(() => createAuditionMask(englishText));
+  const [maskedTokens, setMaskedTokens] = useState(() => createAuditionMask(targetText));
   const [wordAnswers, setWordAnswers] = useState({});
 
   const wordTokens = maskedTokens.filter((token) => token.isWord);
@@ -207,12 +212,12 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     () => Object.fromEntries(
       wordTokens.map((token) => [token.id, createWordGapOpenedPositions(token.value)])
     ),
-    [sentence?.id, englishText, maskedTokens]
+    [sentence?.id, targetText, maskedTokens]
   );
   // При возврате на вкладку восстанавливаем последнюю карточку выбранного уровня.
   useEffect(() => {
-    setCardIndex(loadAuditionPosition(selectedLevel));
-  }, [selectedLevel]);
+    setCardIndex(loadAuditionPosition(selectedLevel, studyLanguage));
+  }, [selectedLevel, studyLanguage]);
 
   // Полностью останавливаем аудирование при уходе со страницы:
   // микрофон, повторные попытки, обратный отсчёт и синтез речи.
@@ -290,13 +295,13 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   // Фиксируем слово в прогрессе аудирования после правильного ответа.
   useEffect(() => {
     if (result !== "correct" || !sentence?.word) return;
-    const completedWord = String(sentence.word).trim().toLowerCase();
+    const completedWord = getTargetWord(sentence, studyLanguage).toLowerCase();
     setAuditionCompletedWords((current) => {
       const levelWords = Array.isArray(current[selectedLevel]) ? current[selectedLevel] : [];
       if (levelWords.includes(completedWord)) return current;
       return { ...current, [selectedLevel]: [...levelWords, completedWord] };
     });
-  }, [result, sentence?.id, sentence?.word]);
+  }, [result, sentence?.id, sentence?.word, studyLanguage]);
 
   useEffect(() => {
     try {
@@ -355,7 +360,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   }
 
   function startContinuousVoiceMode() {
-    if (!englishText || result === "correct") return;
+    if (!targetText || result === "correct") return;
     manualInputRef.current = false;
     voiceModeActiveRef.current = true;
     setVoiceModeActive(true);
@@ -387,7 +392,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   }
 
   function startVoiceInput() {
-    if (!englishText || !voiceModeActiveRef.current || result === "correct") return;
+    if (!targetText || !voiceModeActiveRef.current || result === "correct") return;
     window.clearTimeout(retryTimerRef.current);
     retryTimerRef.current = null;
     const attemptId = ++voiceAttemptIdRef.current;
@@ -398,8 +403,9 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     setVoiceCountdown(0);
     setAutoVoiceStatus("listening");
     const capture = startAutoVoiceCapture({
-      expectedWord: englishText,
+      expectedWord: targetText,
       transcriptionMode: "sentence",
+      language: studyLanguage,
       whisperModel: "medium",
       silenceMs: 900,
       maxRecordingMs: 20000,
@@ -433,7 +439,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
         const transcript = String(recognizedText || "").trim();
         setVoiceAnswer(transcript);
         setMicLevel(0);
-        if (normalizeSentence(transcript) === normalizeSentence(englishText)) {
+        if (normalizeSentence(transcript) === normalizeSentence(targetText)) {
           setVoiceConfetti(true);
           window.clearTimeout(confettiTimerRef.current);
           confettiTimerRef.current = window.setTimeout(() => setVoiceConfetti(false), 1400);
@@ -478,7 +484,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     setReplayPending(true);
     setReplayPlaying(false);
     setSpeechError("");
-    const ok = speakAuditionSentence(englishText,
+    const ok = speakAuditionSentence(targetText, studyLanguage,
       () => {
         setReplayPending(false);
         setReplayPlaying(true);
@@ -523,7 +529,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     });
 
     if (complete) {
-      setResult(normalizeSentence(assembled) === normalizeSentence(englishText) ? "correct" : "incorrect");
+      setResult(normalizeSentence(assembled) === normalizeSentence(targetText) ? "correct" : "incorrect");
     }
   }
 
@@ -641,7 +647,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
               </div>
             </div>
             {interfaceSentence ? <h2 className="russian-sentence audition-success-translation">{interfaceSentence}</h2> : <p className="study-instruction translation-unavailable">{t("card.translationMissing")}</p>}
-            <p className="study-result-english audition-success-english">{englishText}</p>
+            <p className="study-result-english audition-success-english">{targetText}</p>
             <div className="answer-result-card is-correct" role="status" aria-live="polite">
               <CorrectFeedback message={t("card.correctFeedback")} />
             </div>
@@ -690,7 +696,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
             )}
             {speechError && <p className="audition-speech-error" role="status">{speechError}</p>}
             {voiceAnswer && (
-              <p className={`audition-voice-answer${normalizeSentence(voiceAnswer) !== normalizeSentence(englishText) ? " is-incorrect" : ""}`}>
+              <p className={`audition-voice-answer${normalizeSentence(voiceAnswer) !== normalizeSentence(targetText) ? " is-incorrect" : ""}`}>
                 {t("card.recognized")} {voiceAnswer}
               </p>
             )}
