@@ -510,6 +510,7 @@ def score_pixabay_hit(hit: dict, context: str) -> int:
 class WordImageRequest(BaseModel):
     word: str = ""
     context: str
+    imageKey: str = ""
     force: bool = False
 
 
@@ -517,14 +518,16 @@ class WordImageRequest(BaseModel):
 def get_or_download_word_image(payload: WordImageRequest):
     word = re.sub(r"\s+", " ", payload.word.strip())
     context = re.sub(r"\s+", " ", payload.context.strip())
-    # Pixabay exposes one q parameter, so combine the target word and context.
+    image_key = re.sub(r"[^a-zA-Z0-9_-]", "", payload.imageKey.strip())[:80]
+    # A shared concept key lets every translated version of the same card
+    # reuse one local image instead of issuing a new Pixabay request.
     search_query = re.sub(r"\s+", " ", f"{word} {context}".strip())[:100]
     if not search_query:
         raise HTTPException(status_code=400, detail="Не переданы слово и контекст для поиска изображения.")
 
-    query_hash = hashlib.sha256(search_query.casefold().encode("utf-8")).hexdigest()[:24]
-    manifest_key = f"query:{query_hash}"
-    filename = f"query-{query_hash}.jpg"
+    query_hash = hashlib.sha256((f"concept:{image_key}" if image_key else search_query.casefold()).encode("utf-8")).hexdigest()[:24]
+    manifest_key = f"concept:{image_key}" if image_key else f"query:{query_hash}"
+    filename = f"concept-{query_hash}.jpg" if image_key else f"query-{query_hash}.jpg"
 
     PIXABAY_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     manifest = read_image_manifest()
