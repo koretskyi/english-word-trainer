@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { INTERFACE_LANGUAGES, STUDY_LANGUAGES } from "../i18n/languages.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getCourse } from "../data/courses/registry.js";
@@ -18,9 +19,22 @@ function LanguageFlag({ code }) {
 
 function LanguagePicker({ kind, title, languages, value, onChange, t, disabledUnavailable = false }) {
   const selected = languages.find((language) => language.code === value) || languages[0];
+  const pickerRef = useRef(null);
+
+  useEffect(() => {
+    function closeOnOutsideClick(event) {
+      const picker = pickerRef.current;
+      if (picker?.open && !picker.contains(event.target)) {
+        picker.open = false;
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
 
   return (
-    <details className={`language-picker language-picker-${kind}`}>
+    <details ref={pickerRef} className={`language-picker language-picker-${kind}`}>
       <summary aria-label={`${selected.flag} ${title}: ${selected.nativeName}`} title={`${selected.flag} ${selected.nativeName}`}>
         <span className="language-picker-label">{title}</span>
         <span className="language-picker-current">
