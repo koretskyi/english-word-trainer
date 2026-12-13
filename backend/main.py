@@ -532,6 +532,9 @@ def get_or_download_word_image(payload: WordImageRequest):
     PIXABAY_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     manifest = read_image_manifest()
     existing = manifest.get(manifest_key)
+    if not existing and image_key:
+        legacy_hash = hashlib.sha256(search_query.casefold().encode("utf-8")).hexdigest()[:24]
+        existing = manifest.get(f"query:{legacy_hash}")
     if not payload.force and existing and existing.get("searchVersion") == 13 and (image_key or existing.get("searchQuery") == search_query) and existing.get("src") and existing.get("provider") == "Pixabay":
         existing_file = PIXABAY_ROOT / "public" / existing["src"].lstrip("/")
         if existing_file.is_file():
