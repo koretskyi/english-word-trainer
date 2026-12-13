@@ -374,8 +374,15 @@ const ASSESSMENT_STORAGE_KEY = "english-word-trainer-assessment-v1";
 function readAssessmentStorage(language = "en") {
   try {
     const saved = JSON.parse(localStorage.getItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, language)) || "{}");
+    const expectedWords = new Set((ASSESSMENT_CONTENT[language] || ASSESSMENT_CONTENT.en).vocabulary.map((item) => item.word));
+    const activeAttempt = saved.activeAttempt;
+    const hasCurrentAssessment = activeAttempt
+      && activeAttempt.schemaVersion === 2
+      && Array.isArray(activeAttempt.questions)
+      && activeAttempt.questions.length === 40
+      && activeAttempt.questions.slice(0, 20).every((item) => item.type === "vocabulary" && expectedWords.has(item.word));
     return {
-      activeAttempt: saved.activeAttempt && Array.isArray(saved.activeAttempt.questions) ? saved.activeAttempt : null,
+      activeAttempt: hasCurrentAssessment ? activeAttempt : null,
       history: Array.isArray(saved.history) ? saved.history : []
     };
   } catch {
@@ -483,6 +490,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     try {
       localStorage.setItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, studyLanguage), JSON.stringify({
         activeAttempt: {
+          schemaVersion: 2,
           questions,
           index,
           answers,
@@ -537,7 +545,6 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(speechLocale));
     const voice = voices.find((item) => /microsoft.*jenny|jenny.*microsoft/i.test(item.name))
       || voices.find((item) => /aria|samantha|ava|zira|susan|karen|victoria/i.test(item.name))
-      || voices.find((item) => /^en-US/i.test(item.lang))
       || voices[0];
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || ({ en: "en-US", de: "de-DE", is: "is-IS", fr: "fr-FR" })[studyLanguage] || "en-US";
