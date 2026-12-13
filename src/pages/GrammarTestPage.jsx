@@ -76,21 +76,26 @@ function createVocabularyQuestions(language = "en") {
     is: "Veldu rétta merkingu:",
     fr: "Choisissez la bonne signification :"
   };
-  return rows.map((item) => {
+  return rows.map((item, index) => {
     const sameLevel = rows.filter((candidate) => candidate.level === item.level);
     const options = shuffleQuestions(sameLevel.map((candidate) => candidate.meaning));
-    return { ...item, russian: (prompts[language] || prompts.en) + " " + item.word, options, correct: options.indexOf(item.meaning), query: item.word };
+    const canonical = (ASsessmentContentFallback())[index] || item;
+    return { ...item, russian: (prompts[language] || prompts.en) + " " + item.word, options, correct: options.indexOf(item.meaning), query: canonical.word, imageKey: "vocabulary-" + index };
   });
 }
 
 function VocabularyQuestionImage({ question }) {
-  return <ContextQuestionImage word={question.word} context={question.query} />;
+  return <ContextQuestionImage imageKey={question.imageKey} word={question.word} context={question.query} />;
 }
 
 const contextImageCache = new Map();
 
-function loadContextImage(word, context) {
-  const key = JSON.stringify([word, context]);
+function ASsessmentContentFallback() {
+  return (ASSESSMENT_CONTENT.en?.vocabulary || []);
+}
+
+function loadContextImage(imageKey, word, context) {
+  const key = imageKey || JSON.stringify([word, context]);
   if (contextImageCache.has(key)) {
     const cached = contextImageCache.get(key);
     return cached && typeof cached.then === "function" ? cached : Promise.resolve(cached);
@@ -99,7 +104,7 @@ function loadContextImage(word, context) {
     const request = fetch("/api/word-image", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ word, context })
+      body: JSON.stringify({ word, context, imageKey })
     }).then(async (response) => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Image request failed");
@@ -114,14 +119,14 @@ function loadContextImage(word, context) {
   return contextImageCache.get(key);
 }
 
-function ContextQuestionImage({ word, context }) {
+function ContextQuestionImage({ imageKey, word, context }) {
   const { t } = useLanguage();
   const [image, setImage] = useState(() => null);
   const [status, setStatus] = useState(() => "loading");
 
   useEffect(() => {
     let active = true;
-    const key = JSON.stringify([word, context]);
+    const key = imageKey || JSON.stringify([word, context]);
     const cached = contextImageCache.get(key);
     if (cached && typeof cached.then !== "function") {
       setImage(cached);
@@ -130,7 +135,7 @@ function ContextQuestionImage({ word, context }) {
       setImage(null);
       setStatus("loading");
     }
-    loadContextImage(word, context).then((data) => {
+    loadContextImage(imageKey, word, context).then((data) => {
       if (!active) return;
       contextImageCache.set(key, data);
       setImage(data);
@@ -139,7 +144,7 @@ function ContextQuestionImage({ word, context }) {
       if (active) setStatus("error");
     });
     return () => { active = false; };
-  }, [word, context]);
+  }, [imageKey, word, context]);
 
   if (status === "loading") return <div className="word-image-placeholder">{t("ui.test.imageLoading")}</div>;
   if (status !== "ready" || !image) return <div className="word-image-placeholder is-empty">{t("ui.test.imageMissing")}</div>;
@@ -148,12 +153,12 @@ function ContextQuestionImage({ word, context }) {
 
 function getQuestionImageRequest(question) {
   if (!question || question.type !== "vocabulary") return null;
-  return { word: question.word, context: question.query };
+  return { imageKey: question.imageKey, word: question.word, context: question.query };
 }
 
 function preloadQuestionImage(question) {
   const request = getQuestionImageRequest(question);
-  if (request) loadContextImage(request.word, request.context).catch(() => {});
+  if (request) loadContextImage(request.imageKey, request.word, request.context).catch(() => {});
 }
 
 const QUESTIONS = [
