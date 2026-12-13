@@ -79,7 +79,7 @@ function createVocabularyQuestions(language = "en") {
   return rows.map((item) => {
     const sameLevel = rows.filter((candidate) => candidate.level === item.level);
     const options = shuffleQuestions(sameLevel.map((candidate) => candidate.meaning));
-    return { ...item, russian: prompts[language] || prompts.en, options, correct: options.indexOf(item.meaning), query: item.word };
+    return { ...item, russian: (prompts[language] || prompts.en) + " " + item.word, options, correct: options.indexOf(item.meaning), query: item.word };
   });
 }
 
