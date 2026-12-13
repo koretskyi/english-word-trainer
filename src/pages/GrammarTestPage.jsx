@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { courseStorageKey } from "../utils/courseStorage.js";
 import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
+import { ASSESSMENT_CONTENT } from "../data/grammar/assessmentContent.js";
 
 
 function normalizeWord(part) {
@@ -66,14 +67,19 @@ function shuffleQuestions(items) {
   return result;
 }
 
-function createVocabularyQuestions() {
-  const levelCounts = { A1: 4, A2: 4, B1: 4, B2: 4, C1: 4 };
-  const selected = Object.entries(levelCounts).flatMap(([level, count]) =>
-    shuffleQuestions(VOCABULARY_BANK.filter((item) => item.level === level)).slice(0, count)
-  );
-  return selected.map((item) => {
-    const options = shuffleQuestions(item.options);
-    return { ...item, options, correct: options.indexOf(item.word) };
+function createVocabularyQuestions(language = "en") {
+  const content = ASSESSMENT_CONTENT[language] || ASSESSMENT_CONTENT.en;
+  const rows = content.vocabulary;
+  const prompts = {
+    en: "Choose the correct meaning:",
+    de: "Wähle die richtige Bedeutung:",
+    is: "Veldu rétta merkingu:",
+    fr: "Choisissez la bonne signification :"
+  };
+  return rows.map((item) => {
+    const sameLevel = rows.filter((candidate) => candidate.level === item.level);
+    const options = shuffleQuestions(sameLevel.map((candidate) => candidate.meaning));
+    return { ...item, russian: prompts[language] || prompts.en, options, correct: options.indexOf(item.meaning), query: item.word };
   });
 }
 
@@ -377,16 +383,12 @@ function readAssessmentStorage(language = "en") {
   }
 }
 
-function createFullTestQuestions() {
-  const vocabulary = createVocabularyQuestions().map((item) => ({
-    ...item,
-    type: "vocabulary",
-    prompt: item.russian,
-    note: item.word
-  }));
-  const grammar = shuffleQuestions(QUESTIONS.filter((question) => !question.type));
-  const reading = shuffleQuestions(QUESTIONS.filter((question) => question.type === "reading"));
-  const listening = shuffleQuestions(LISTENING_QUESTIONS);
+function createFullTestQuestions(language = "en") {
+  const content = ASSESSMENT_CONTENT[language] || ASSESSMENT_CONTENT.en;
+  const vocabulary = createVocabularyQuestions(language);
+  const grammar = shuffleQuestions((GRAMMAR_QUESTIONS[language] || GRAMMAR_QUESTIONS.en).map((item) => ({ ...item, type: "grammar" })));
+  const reading = shuffleQuestions(content.reading);
+  const listening = shuffleQuestions(content.listening);
   return [...vocabulary, ...grammar, ...reading, ...listening];
 }
 
@@ -396,7 +398,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
   const tenseQuestions = GRAMMAR_QUESTIONS[studyLanguage] || ENGLISH_TENSE_QUESTIONS;
   const [storedAssessment] = useState(() => readAssessmentStorage(studyLanguage));
   const [questions, setQuestions] = useState(() => includeAllSections
-    ? storedAssessment.activeAttempt?.questions || createFullTestQuestions()
+    ? storedAssessment.activeAttempt?.questions || createFullTestQuestions(studyLanguage)
     : tenseQuestions);
   const [index, setIndex] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.index || 0 : 0);
   const [answers, setAnswers] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.answers || [] : []);
@@ -531,13 +533,14 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     if (!question?.audioText || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(question.audioText);
-    const voices = window.speechSynthesis.getVoices().filter((voice) => /^en(-|_)/i.test(voice.lang));
+    const speechLocale = ({ en: "en", de: "de", is: "is", fr: "fr" })[studyLanguage] || "en";
+    const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(speechLocale));
     const voice = voices.find((item) => /microsoft.*jenny|jenny.*microsoft/i.test(item.name))
       || voices.find((item) => /aria|samantha|ava|zira|susan|karen|victoria/i.test(item.name))
       || voices.find((item) => /^en-US/i.test(item.lang))
       || voices[0];
     if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang || "en-US";
+    utterance.lang = voice?.lang || ({ en: "en-US", de: "de-DE", is: "is-IS", fr: "fr-FR" })[studyLanguage] || "en-US";
     utterance.rate = 0.9;
     window.speechSynthesis.speak(utterance);
   }
@@ -587,7 +590,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
 
   function restart() {
     completionSaved.current = false;
-    setQuestions(includeAllSections ? createFullTestQuestions() : tenseQuestions);
+    setQuestions(includeAllSections ? createFullTestQuestions(studyLanguage) : tenseQuestions);
     setIndex(0);
     setAnswers([]);
     setFinished(false);
