@@ -1,4 +1,4 @@
-export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "medium", transcriptionMode = "word", onStatus, onText, onError, onNoSpeech, onLevel, silenceMs = 700, maxRecordingMs = 20000, speechConfirmMs = 350, calibrationMs = 500, noSpeechTimeoutMs = 3000 }) {
+export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "medium", transcriptionMode = "word", language = "en", onStatus, onText, onError, onNoSpeech, onLevel, silenceMs = 700, maxRecordingMs = 20000, speechConfirmMs = 350, calibrationMs = 500, noSpeechTimeoutMs = 3000 }) {
   let recorder = null;
   let stream = null;
   let audioContext = null;
@@ -84,6 +84,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
               "X-Expected-Word": expectedWord,
               "X-Whisper-Model": whisperModel,
               "X-Transcription-Mode": transcriptionMode,
+              "X-Transcription-Language": language,
             },
             body: blob,
             signal: transcriptionController.signal,
