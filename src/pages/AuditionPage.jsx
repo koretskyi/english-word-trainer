@@ -201,7 +201,6 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     ? filteredSentences[cardIndex % filteredSentences.length]
     : null;
   const targetText = getSentenceText(sentence, studyLanguage);
-  const targetWord = getTargetWord(sentence, studyLanguage);
   const interfaceSentence = sentence?.translations?.[interfaceLanguage]?.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
   const [maskedTokens, setMaskedTokens] = useState(() => createAuditionMask(targetText));
   const [wordAnswers, setWordAnswers] = useState({});
@@ -274,9 +273,9 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     setSpeechError("");
     setDontKnowCountdown(null);
     setWordAnswers({});
-    setMaskedTokens(createAuditionMask(englishText));
+    setMaskedTokens(createAuditionMask(targetText));
     wordInputRefs.current = [];
-  }, [sentence?.id, englishText]);
+  }, [sentence?.id, targetText]);
 
   // «Подсказка» временно раскрывает все буквы на 3 секунды.
   // После исчезновения подсказки введённые пользователем буквы сохраняются.
@@ -467,7 +466,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   }
 
   function playSentenceAndListen() {
-    if (!englishText || result === "correct") return;
+    if (!targetText || result === "correct") return;
     // Playback is independent: the replay button must never activate the microphone.
     window.clearTimeout(retryTimerRef.current);
     window.clearTimeout(countdownTimerRef.current);
