@@ -5,7 +5,7 @@ import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
 
 
 function normalizeWord(part) {
-  return part.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9'-]+$/gi, "");
+  return part.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}\p{M}'-]+$/giu, "");
 }
 function getSharedWords(options) {
   const wordSets = options.map((option) => new Set(option.split(/\s+/).map(normalizeWord).filter(Boolean)));
