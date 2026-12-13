@@ -17,7 +17,7 @@ export const GRAMMAR_QUESTIONS = {
     { topic: "Perfekt", russian: "Wähle die richtige Perfektform.", options: ["Ich bin gestern gearbeitet.", "Ich habe gestern gearbeitet.", "Ich habe gestern arbeiten.", "Ich gearbeitet gestern habe."], correct: 1, note: "Arbeiten bildet das Perfekt mit haben + gearbeitet." }
   ],
   is: [
-    { topic: "Kyn nafnorða", russian: "Veldu réttan greini: ___ bók er góð.", options: ["Hann", "Hún", "Það", "Bókin"], correct: 1, note: "Bók er kvenkyns; persónufornafnið hún er kvenkyn." },
+    { topic: "Kyn nafnorða", russian: "Veldu réttan greini: ___ bók er góð.", options: ["Góður", "Góð", "Gott", "Góðan"], correct: 1, note: "Bók er kvenkyns; persónufornafnið hún er kvenkyn." },
     { topic: "Þolfall", russian: "Veldu rétta mynd: Ég sé ___ .", options: ["hestur", "hest", "hesti", "hests"], correct: 1, note: "Sögnin sjá tekur hér með sér þolfall: ég sé hest." },
     { topic: "Þágufall", russian: "Fylltu í eyðuna: Ég hjálpa ___ .", options: ["maður", "mann", "manni", "manns"], correct: 2, note: "Sögnin hjálpa stýrir þágufalli: hjálpa manni." },
     { topic: "Orðaröð", russian: "Veldu rétta setningu.", options: ["Á morgun ég fer í vinnuna.", "Á morgun fer ég í vinnuna.", "Á morgun í vinnuna ég fer.", "Ég á morgun í vinnuna fer."], correct: 1, note: "Í aðalsetningu stendur persónubeygða sögnin yfirleitt í öðru sæti." },
