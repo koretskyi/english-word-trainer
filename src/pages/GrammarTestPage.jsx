@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { courseStorageKey } from "../utils/courseStorage.js";
+import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
 
 
 function normalizeWord(part) {
@@ -360,7 +361,7 @@ const LISTENING_QUESTIONS = [
   }
 ];
 
-const TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
+const ENGLISH_TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
 const ASSESSMENT_STORAGE_KEY = "english-word-trainer-assessment-v1";
 
@@ -392,10 +393,11 @@ function createFullTestQuestions() {
 export default function GrammarTestPage({ includeAllSections = false, onStartLearning }) {
   const { studyLanguage, interfaceLanguage, t } = useLanguage();
   const sectionName = (key) => t("ui.test.section." + key);
+  const tenseQuestions = GRAMMAR_QUESTIONS[studyLanguage] || ENGLISH_TENSE_QUESTIONS;
   const [storedAssessment] = useState(() => readAssessmentStorage(studyLanguage));
   const [questions, setQuestions] = useState(() => includeAllSections
     ? storedAssessment.activeAttempt?.questions || createFullTestQuestions()
-    : TENSE_QUESTIONS);
+    : tenseQuestions);
   const [index, setIndex] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.index || 0 : 0);
   const [answers, setAnswers] = useState(() => includeAllSections ? storedAssessment.activeAttempt?.answers || [] : []);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -585,7 +587,7 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
 
   function restart() {
     completionSaved.current = false;
-    setQuestions(includeAllSections ? createFullTestQuestions() : TENSE_QUESTIONS);
+    setQuestions(includeAllSections ? createFullTestQuestions() : tenseQuestions);
     setIndex(0);
     setAnswers([]);
     setFinished(false);
