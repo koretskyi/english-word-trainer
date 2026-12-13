@@ -55,8 +55,8 @@ def get_whisper_model(model_size: str = "medium"):
 
 
 def normalize_spoken_word(value: str) -> str:
-    """Keep only English letters and compare without case or punctuation."""
-    return re.sub(r"[^a-z]", "", value.casefold())
+    """Keep Unicode letters so accented Icelandic, German and French words survive."""
+    return re.sub(r"[\W_0-9]", "", value.casefold(), flags=re.UNICODE)
 
 
 def levenshtein_distance(left: str, right: str) -> int:
@@ -249,7 +249,9 @@ async def transcribe_audio(request: Request):
     model_size = requested_model if requested_model in {"medium", "small"} else "medium"
     transcription_mode = request.headers.get("x-transcription-mode", "word").strip().lower()
     is_sentence_mode = transcription_mode == "sentence"
-    logger.info("Whisper decoded audio: %.2f seconds; model=%s; mode=%s", audio_samples.size / 16000, model_size, transcription_mode)
+    requested_language = request.headers.get("x-transcription-language", "en").strip().lower()
+    whisper_language = requested_language if requested_language in {"en", "is", "de", "fr"} else "en"
+    logger.info("Whisper decoded audio: %.2f seconds; model=%s; mode=%s; language=%s", audio_samples.size / 16000, model_size, transcription_mode, whisper_language)
     model = get_whisper_model(model_size)
     try:
         expected_word = request.headers.get("x-expected-word", "").strip()
@@ -258,7 +260,7 @@ async def transcribe_audio(request: Request):
         hotwords = expected_word if not is_sentence_mode and expected_word and len(expected_word) <= 80 else None
         segments, _ = model.transcribe(
             audio_samples,
-            language="en",
+            language=whisper_language,
             hotwords=hotwords,
             beam_size=1,
             max_new_tokens=128 if is_sentence_mode else 8,
@@ -266,7 +268,7 @@ async def transcribe_audio(request: Request):
             condition_on_previous_text=False,
         )
         raw_transcript = " ".join(segment.text.strip() for segment in segments).strip()
-        recognized_words = re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", raw_transcript)
+        recognized_words = re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", raw_transcript, flags=re.UNICODE)
         transcript = " ".join(recognized_words if is_sentence_mode else recognized_words[:2])
         logger.info("Whisper result (%s): raw=%r final=%r", "full sentence" if is_sentence_mode else "limited to 2 words", raw_transcript, transcript)
     except Exception as error:
@@ -285,7 +287,7 @@ async def transcribe_audio(request: Request):
     expected_normalized = normalize_spoken_word(expected_word)
     recognized_tokens = [
         normalize_spoken_word(token)
-        for token in re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", transcript)
+        for token in re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", transcript, flags=re.UNICODE)
     ]
     recognized_tokens = [token for token in recognized_tokens if token]
 
