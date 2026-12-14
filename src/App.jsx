@@ -368,7 +368,7 @@ function getSentenceTargetWord(sentence) {
 
   let start = targetIndex;
   let end = targetIndex + targetCharacters.length;
-  const isLetter = (character) => Boolean(character) && /\\p{L}/u.test(character);
+  const isLetter = (character) => Boolean(character) && /\p{L}/u.test(character);
   while (start > 0 && isLetter(characters[start - 1])) start--;
   while (end < characters.length && isLetter(characters[end])) end++;
   return characters.slice(start, end).join("");
@@ -986,7 +986,7 @@ function StudyPage({
         if (targetIndex < 0) return source;
         let wordStart = targetIndex;
         let wordEnd = targetIndex + [...target].length;
-        const isLetter = (character) => Boolean(character) && /\\p{L}/u.test(character);
+        const isLetter = (character) => Boolean(character) && /\p{L}/u.test(character);
         while (wordStart > 0 && isLetter(characters[wordStart - 1])) wordStart--;
         while (wordEnd < characters.length && isLetter(characters[wordEnd])) wordEnd++;
         return characters.slice(0, wordStart).join("") + "{word}" + characters.slice(wordEnd).join("");
