@@ -877,6 +877,8 @@ function StudyPage({
       expectedWord: sentence.word,
       // TEST MODE: use the smaller model on vocabulary cards; VideoPage stays on Medium.
       whisperModel: "small",
+      // Whisper must use the selected study language (en/is/de/fr).
+      language: studyLanguage,
       // Short, responsive capture for a single vocabulary word.
       silenceMs: 2000,
       maxRecordingMs: 8000,
@@ -901,14 +903,16 @@ function StudyPage({
           }, 1300);
           return;
         }
-        // Show the recognized wrong answer and wait for an explicit retry.
-        setAnswer([...transcript]);
+        // Reveal a wrong voice answer, then keep the normal input open for retry.
+        setLastWrongAnswer(transcript);
+        setAnswer(createInitialAnswer(sentence));
+        setShowCorrectAnswer(true);
         setVoiceRecognizedText(transcript);
         setVoiceError("");
         setVoiceListening(false);
         setVoiceStatus("idle");
-        setVoiceWrongAttempt(true);
-        setChecked(true);
+        setVoiceWrongAttempt(false);
+        setChecked(false);
         recordAnswerOnce(sentence.word, false);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
       },
@@ -1284,7 +1288,7 @@ function StudyPage({
               </p>
             )}
             <div className="form-actions word-answer-actions">
-              {studyLanguage === "en" && <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}` }
+              {["en", "is", "de", "fr"].includes(studyLanguage) && <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}` }
                 type="button" onClick={continuousVoiceMode ? stopContinuousVoiceMode : startContinuousVoiceMode}
                 aria-label={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
