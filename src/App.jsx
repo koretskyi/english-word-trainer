@@ -1232,7 +1232,6 @@ function StudyPage({
                 <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
                 {showCorrectAnswer && (
                   <div className="study-instruction" role="status" aria-live="polite">
-                    {lastWrongAnswer && <p>{lastWrongAnswer}</p>}
                     <p>{t("card.correct")}: <strong>{sentence.word}</strong>.</p>
                   </div>
                 )}
@@ -1296,10 +1295,12 @@ function StudyPage({
                   {continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
                 </span>
               </button>}
-              <button className="button button-secondary button-dont-know" type="button"
-                onClick={dontKnow}>{t("card.dontKnow")}</button>
-              <button className="button button-primary" type="button"
-                onClick={knowWord}>{t("card.iKnow")}</button>
+              {!showCorrectAnswer && <>
+                <button className="button button-secondary button-dont-know" type="button"
+                  onClick={dontKnow}>{t("card.dontKnow")}</button>
+                <button className="button button-primary" type="button"
+                  onClick={knowWord}>{t("card.iKnow")}</button>
+              </>}
             </div>
           </div>
         )}
