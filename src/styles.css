@@ -7755,3 +7755,39 @@ button:disabled {
   color: #963f59 !important;
   opacity: 1 !important;
 }
+
+
+/* Words: show an incorrect attempt and the correct form as stacked feedback rows. */
+.word-answer-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 12px;
+}
+.word-answer-comparison-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  line-height: 1.35;
+}
+.word-answer-comparison-row > span {
+  font-size: 12px;
+  font-weight: 650;
+}
+.word-answer-comparison-row > strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.word-answer-comparison-row.is-wrong {
+  border-color: #efb5bd;
+  background: #fff0f1;
+  color: #a52f3d;
+}
+.word-answer-comparison-row.is-correct {
+  border-color: #b9df91;
+  background: #eff9e6;
+  color: #426f20;
+}
