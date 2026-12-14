@@ -98,10 +98,6 @@ function VocabularyQuestionImage({ question }) {
 
 const contextImageCache = new Map();
 
-function ASsessmentContentFallback() {
-  return (ASSESSMENT_CONTENT.en?.vocabulary || []);
-}
-
 function loadContextImage(imageKey, word, context) {
   const key = imageKey || JSON.stringify([word, context]);
   if (contextImageCache.has(key)) {
