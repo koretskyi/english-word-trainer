@@ -4201,6 +4201,7 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 .study-result-english strong {
+  margin-inline: 0.2em;
   color: #3157d5;
   font-weight: 800;
 }
