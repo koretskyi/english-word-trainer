@@ -726,8 +726,14 @@ function StudyPage({
   const targetLetters = sentence ? [...sentence.word] : [];
   const completeCardTranslations = studyLanguage === "en" ? getEnglishCardTranslations(sentence) : {};
   const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
-  const interfaceSentence = cardTranslation.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
-  const interfaceWord = cardTranslation.word || (interfaceLanguage === "ru" ? sentence?.russianWord : "");
+  // Russian is the default interface locale; always use the canonical
+  // Russian fields rather than a possibly stale saved locale override.
+  const interfaceSentence = interfaceLanguage === "ru"
+    ? sentence?.russian
+    : cardTranslation.sentence || "";
+  const interfaceWord = interfaceLanguage === "ru"
+    ? sentence?.russianWord
+    : cardTranslation.word || "";
   const hasCardTranslation = Boolean(String(interfaceSentence || "").trim());
   const studyLanguageName = STUDY_LANGUAGE_LABELS[interfaceLanguage]?.[studyLanguage] || STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
 
