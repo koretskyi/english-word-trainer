@@ -365,6 +365,19 @@ function createInitialAnswer(sentence) {
 // Озвучивание английского предложения встроенным синтезом речи браузера.
 let speechRequestId = 0;
 
+function getStudyLanguageSentenceText(sentence, language) {
+  if (!sentence) return "";
+
+  // Built-in cards must always speak the canonical text for the selected course.
+  // This prevents stale/localStorage overrides from leaking another language's sentence.
+  const courseCards = language === "en" ? SENTENCES : (WORD_COURSES[language] || []);
+  const canonicalCard = courseCards.find((card) =>
+    card.id === sentence.id || (sentence.sourceId && card.sourceId === sentence.sourceId)
+  );
+  const source = canonicalCard || sentence;
+  return String(source.englishTemplate || "").replace("{word}", source.word || "");
+}
+
 function speakEnglish(text, onFinished, language = "en") {
   if (!text || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     return false;
@@ -825,9 +838,7 @@ function StudyPage({
     return () => clearTimeout(timer);
   }, [checked, correct, audioFinished, onAdvance, voiceWrongAttempt]);
 
-  const englishText = sentence
-    ? sentence.englishTemplate.replace("{word}", sentence.word)
-    : "";
+  const englishText = getStudyLanguageSentenceText(sentence, studyLanguage);
 
   const displayTemplate = sentence
     ? sentence.englishTemplate.replace(/\.+\s*$/, "")
