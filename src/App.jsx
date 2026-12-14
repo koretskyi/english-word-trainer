@@ -584,8 +584,10 @@ const WordImage = ({ sentence, onReady, t }) => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            word,
-            context: sentence?.pixabayQuery ?? String(sentence?.englishTemplate || "").replace("{word}", word),
+            // All language versions of one vocabulary card use the original English
+            // image query, so the backend finds the already downloaded local file.
+            word: sentence?.imageWord || word,
+            context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
           }),
           signal: controller.signal,
         });
@@ -622,7 +624,7 @@ const WordImage = ({ sentence, onReady, t }) => {
 
     loadWordImage();
     return () => controller.abort();
-  }, [word, sentence?.pixabayQuery, sentence?.englishTemplate, onReady]);
+  }, [word, sentence?.imageWord, sentence?.pixabayQuery, sentence?.englishTemplate, onReady]);
 
   if (status === "loading") {
     return <div className="word-image-placeholder" aria-live="polite">{t ? t("card.imageLoading") : "Подбираю изображение…"}</div>;
