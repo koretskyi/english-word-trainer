@@ -356,10 +356,28 @@ function createId() {
 // Открытые буквы сразу помещаются на свои места.
 
 
+function getSentenceTargetWord(sentence) {
+  const target = String(sentence?.word || "").trim();
+  const source = String(sentence?.englishTemplate || "");
+  if (!target || !source || source.includes("{word}")) return target;
+
+  const characters = [...source];
+  const targetCharacters = [...target];
+  const targetIndex = source.toLocaleLowerCase().indexOf(target.toLocaleLowerCase());
+  if (targetIndex < 0) return target;
+
+  let start = targetIndex;
+  let end = targetIndex + targetCharacters.length;
+  const isLetter = (character) => Boolean(character) && /\\p{L}/u.test(character);
+  while (start > 0 && isLetter(characters[start - 1])) start--;
+  while (end < characters.length && isLetter(characters[end])) end++;
+  return characters.slice(start, end).join("");
+}
+
 function createInitialAnswer(sentence) {
   if (!sentence) return [];
 
-  const letters = [...sentence.word];
+  const letters = [...getSentenceTargetWord(sentence)];
 
   // Все поля изначально пустые, включая открытые буквы.
   // Открытые буквы остаются подсказками, но пользователь вводит их сам.
@@ -728,7 +746,7 @@ function StudyPage({
   const micStreamRef = useRef(null);
   const audioContextRef = useRef(null);
   const analyserFrameRef = useRef(null);
-  const targetLetters = sentence ? [...sentence.word] : [];
+  const targetWord = getSentenceTargetWord(sentence);\n  const targetLetters = [...targetWord];
   const completeCardTranslations = studyLanguage === "en" ? getEnglishCardTranslations(sentence) : {};
   const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
   // Russian is the default interface locale; always use the canonical
@@ -958,12 +976,19 @@ function StudyPage({
 
   const displayTemplate = sentence
     ? (() => {
-        const source = sentence.englishTemplate.replace(/\.+\s*$/, "");
+        const source = String(sentence.englishTemplate || "").replace(/[.!?]+\\s*$/, "");
+        if (source.includes("{word}")) return source;
         const target = String(sentence.word || "").trim();
         if (!target) return source;
+        const characters = [...source];
         const targetIndex = source.toLocaleLowerCase().indexOf(target.toLocaleLowerCase());
         if (targetIndex < 0) return source;
-        return source.slice(0, targetIndex) + "{word}" + source.slice(targetIndex + target.length);
+        let wordStart = targetIndex;
+        let wordEnd = targetIndex + [...target].length;
+        const isLetter = (character) => Boolean(character) && /\\p{L}/u.test(character);
+        while (wordStart > 0 && isLetter(characters[wordStart - 1])) wordStart--;
+        while (wordEnd < characters.length && isLetter(characters[wordEnd])) wordEnd++;
+        return characters.slice(0, wordStart).join("") + "{word}" + characters.slice(wordEnd).join("");
       })()
     : "";
   const parts = sentence ? displayTemplate.split("{word}") : [];
@@ -1224,14 +1249,14 @@ function StudyPage({
           )}
           {checked ? (
             <p className="study-result-english">
-              {parts[0]}<strong>{sentence.word}</strong>{parts.slice(1).join("{word}")}
+              {parts[0]}<strong>{targetWord}</strong>{parts.slice(1).join("{word}")}
             </p>
           ) : (
             <div className="english-section">
               <div className="answer-area">
                 <div className="english-sentence">
                   <span>{parts[0]}</span>
-                  <WordGap key={`${sentence.id}-${sentence.word}`} sentence={sentence} value={answer}
+                  <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
                     onChange={handleAnswerChange} disabled={false} autoFocus
                     showMistakes={false} />
                   <span>{parts.slice(1).join("{word}")}</span>
@@ -1239,7 +1264,7 @@ function StudyPage({
                 <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
                 {showCorrectAnswer && (
                   <div className="study-instruction" role="status" aria-live="polite">
-                    <p>{t("card.correct")}: <strong>{sentence.word}</strong>.</p>
+                    <p>{t("card.correct")}: <strong>{targetWord}</strong>.</p>
                   </div>
                 )}
               </div>
