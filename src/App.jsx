@@ -957,7 +957,20 @@ function StudyPage({
   const englishText = getStudyLanguageSentenceText(sentence, studyLanguage);
 
   const displayTemplate = sentence
+    ? (() => {
+        const source = sentence.englishTemplate.replace(/\.+\s*$/, "");
+        const target = String(sentence.word || "").trim();
+        if (!target) return source;
+        const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, "\\  const displayTemplate = sentence
     ? sentence.englishTemplate.replace(/\.+\s*$/, "")
+    : "";");
+        // Localized course templates contain the complete sentence, so mask
+        // the target word here before rendering WordGap (otherwise it appears twice).
+        return source.replace(
+          new RegExp(`(^|[^\\p{L}])(${escapedTarget})(?=$|[^\\p{L}])`, "iu"),
+          "$1{word}"
+        );
+      })()
     : "";
   const parts = sentence ? displayTemplate.split("{word}") : [];
   const selectedLevelReviewCount = reviewWords.filter(
