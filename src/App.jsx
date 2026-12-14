@@ -746,7 +746,8 @@ function StudyPage({
   const micStreamRef = useRef(null);
   const audioContextRef = useRef(null);
   const analyserFrameRef = useRef(null);
-  const targetWord = getSentenceTargetWord(sentence);\n  const targetLetters = [...targetWord];
+  const targetWord = getSentenceTargetWord(sentence);
+  const targetLetters = [...targetWord];
   const completeCardTranslations = studyLanguage === "en" ? getEnglishCardTranslations(sentence) : {};
   const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
   // Russian is the default interface locale; always use the canonical
