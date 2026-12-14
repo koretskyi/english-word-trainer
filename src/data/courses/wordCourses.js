@@ -1,7 +1,7 @@
 import { SENTENCES } from "../../sentences.js";
 
-// Starter word-only datasets for Icelandic, German and French.
-// Each course follows the exact same 5 English source-card IDs per CEFR level.
+// Complete word-only datasets for Icelandic, German and French.
+// Each course follows all 405 English source-card IDs across CEFR levels.
 export const WORD_CARD_PROMPTS = {
   a1_001: { ru:["Я ем яблоко каждый день.","яблоко"], uk:["Я їм яблуко щодня.","яблуко"], en:["I eat an apple every day.","apple"], is:["Ég borða epli á hverjum degi.","epli"], de:["Ich esse jeden Tag einen Apfel.","Apfel"], fr:["Je mange une pomme tous les jours.","pomme"] },
   a1_002: { ru:["На столе лежит банан.","банан"], uk:["На столі лежить банан.","банан"], en:["There is a banana on the table.","banana"], is:["Það er banani á borðinu.","banani"], de:["Auf dem Tisch liegt eine Banane.","Banane"], fr:["Il y a une banane sur la table.","banane"] },
