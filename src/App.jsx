@@ -1210,6 +1210,11 @@ function StudyPage({
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
         <div className={`study-card-english${checked ? " is-result" : ""}`}>
+          {hasCardTranslation ? (
+            <p className="russian-sentence">{renderRussianSentence(interfaceSentence, interfaceWord)}</p>
+          ) : (
+            <p className="study-instruction translation-unavailable">{t("card.translationMissing")}</p>
+          )}
           {checked ? (
             <p className="study-result-english">
               {parts[0]}<strong>{sentence.word}</strong>{parts.slice(1).join("{word}")}
