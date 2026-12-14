@@ -1,6 +1,8 @@
 import gc
 import hashlib
 import html
+import io
+import threading
 import logging
 import json
 import os
@@ -17,6 +19,7 @@ from urllib.parse import urlparse
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from faster_whisper import WhisperModel
 from pydantic import BaseModel
 
@@ -74,6 +77,54 @@ def levenshtein_distance(left: str, right: str) -> int:
             ))
         previous = current
     return previous[-1]
+
+
+class IcelandicTTSRequest(BaseModel):
+    text: str
+
+
+_icelandic_voice = None
+_icelandic_voice_lock = threading.Lock()
+
+
+def get_icelandic_voice():
+    """Load the local Piper Salka voice once, on the first Icelandic TTS request."""
+    global _icelandic_voice
+    if _icelandic_voice is None:
+        model_path = Path(__file__).resolve().parent / "models" / "is_IS-salka-medium.onnx"
+        if not model_path.is_file():
+            raise HTTPException(status_code=503, detail=f"Icelandic Piper voice model not found: {model_path}")
+        try:
+            from piper import PiperVoice
+            _icelandic_voice = PiperVoice.load(str(model_path))
+            logger.info("Loaded Icelandic Piper voice: %s", model_path.name)
+        except Exception as error:
+            logger.exception("Failed to load Icelandic Piper voice")
+            raise HTTPException(status_code=503, detail=f"Не удалось загрузить голос Piper Salka: {error}") from error
+    return _icelandic_voice
+
+
+@app.post("/api/tts/is")
+def synthesize_icelandic(payload: IcelandicTTSRequest):
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Текст для озвучивания пуст.")
+    if len(text) > 1000:
+        raise HTTPException(status_code=413, detail="Текст слишком длинный для озвучивания.")
+
+    voice = get_icelandic_voice()
+    audio_buffer = io.BytesIO()
+    try:
+        # Piper writes a WAV file to the supplied binary file-like object.
+        with _icelandic_voice_lock:
+            voice.synthesize_wav(text, audio_buffer)
+        audio_buffer.seek(0)
+        return StreamingResponse(audio_buffer, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("Icelandic Piper synthesis failed")
+        raise HTTPException(status_code=500, detail=f"Ошибка синтеза речи Piper: {error}") from error
 
 
 class SubtitleRequest(BaseModel):
