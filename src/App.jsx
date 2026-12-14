@@ -356,7 +356,7 @@ function createId() {
 // Открытые буквы сразу помещаются на свои места.
 
 
-function getSentenceTargetWord(sentence) {
+function getSentenceTargetWord(sentence, studyLanguage) {
   const target = String(sentence?.word || "").trim();
   const source = String(sentence?.englishTemplate || "");
   if (!target || !source || source.includes("{word}")) return target;
@@ -364,20 +364,46 @@ function getSentenceTargetWord(sentence) {
   const characters = [...source];
   const targetCharacters = [...target];
   const targetIndex = source.toLocaleLowerCase().indexOf(target.toLocaleLowerCase());
-  if (targetIndex < 0) return target;
 
-  let start = targetIndex;
-  let end = targetIndex + targetCharacters.length;
-  const isLetter = (character) => Boolean(character) && /\p{L}/u.test(character);
-  while (start > 0 && isLetter(characters[start - 1])) start--;
-  while (end < characters.length && isLetter(characters[end])) end++;
-  return characters.slice(start, end).join("");
+  if (targetIndex >= 0) {
+    let start = targetIndex;
+    let end = targetIndex + targetCharacters.length;
+    const isLetter = (character) => Boolean(character) && /\p{L}/u.test(character);
+    while (start > 0 && isLetter(characters[start - 1])) start--;
+    while (end < characters.length && isLetter(characters[end])) end++;
+    return characters.slice(start, end).join("");
+  }
+
+  // Icelandic words can change their stem when declined (e.g. gluggi → gluggann).
+  // If the lemma is not a literal substring, locate the sentence token with the
+  // strongest shared beginning so the complete declined form can still be masked.
+  if (studyLanguage === "is") {
+    const tokens = [...source.matchAll(/\p{L}+/gu)].map((match) => match[0]);
+    const lemma = target.toLocaleLowerCase();
+    let bestToken = "";
+    let bestPrefix = 0;
+    for (const token of tokens) {
+      const candidate = token.toLocaleLowerCase();
+      let prefix = 0;
+      while (prefix < lemma.length && prefix < candidate.length && lemma[prefix] === candidate[prefix]) prefix++;
+      if (prefix > bestPrefix) {
+        bestPrefix = prefix;
+        bestToken = token;
+      }
+    }
+    if (bestPrefix >= Math.min(3, Math.ceil([...lemma].length * 0.4))) return bestToken;
+  }
+
+  return target;
 }
 
-function createInitialAnswer(sentence) {
+function createInitialAnswer(sentence, studyLanguage) {
   if (!sentence) return [];
 
-  const letters = [...getSentenceTargetWord(sentence)];
+  const inputWord = studyLanguage === "is"
+    ? String(sentence.word || "").trim()
+    : getSentenceTargetWord(sentence, studyLanguage);
+  const letters = [...inputWord];
 
   // Все поля изначально пустые, включая открытые буквы.
   // Открытые буквы остаются подсказками, но пользователь вводит их сам.
@@ -715,7 +741,7 @@ function StudyPage({
   cardSession,
 }) {
   const { t, interfaceLanguage, studyLanguage } = useLanguage();
-  const [answer, setAnswer] = useState(() => createInitialAnswer(sentence));
+  const [answer, setAnswer] = useState(() => createInitialAnswer(sentence, studyLanguage));
   const [checked, setChecked] = useState(false);
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
   const [lastWrongAnswer, setLastWrongAnswer] = useState("");
@@ -746,7 +772,8 @@ function StudyPage({
   const micStreamRef = useRef(null);
   const audioContextRef = useRef(null);
   const analyserFrameRef = useRef(null);
-  const targetWord = getSentenceTargetWord(sentence);
+  const sentenceFormWord = getSentenceTargetWord(sentence, studyLanguage);
+  const targetWord = studyLanguage === "is" ? String(sentence?.word || "").trim() : sentenceFormWord;
   const targetLetters = [...targetWord];
   const completeCardTranslations = studyLanguage === "en" ? getEnglishCardTranslations(sentence) : {};
   const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
@@ -788,7 +815,7 @@ function StudyPage({
     voiceCaptureRef.current?.stop();
     voiceCaptureRef.current = null;
     stopMicrophoneMeter();
-    setAnswer(createInitialAnswer(sentence));
+    setAnswer(createInitialAnswer(sentence, studyLanguage));
     setChecked(false);
     setShowCorrectAnswer(false);
     setLastWrongAnswer("");
@@ -924,7 +951,7 @@ function StudyPage({
         }
         // Reveal a wrong voice answer, then keep the normal input open for retry.
         setLastWrongAnswer(transcript);
-        setAnswer(createInitialAnswer(sentence));
+        setAnswer(createInitialAnswer(sentence, studyLanguage));
         setShowCorrectAnswer(true);
         setVoiceRecognizedText(transcript);
         setVoiceError("");
@@ -979,7 +1006,7 @@ function StudyPage({
     ? (() => {
         const source = String(sentence.englishTemplate || "").replace(/[.!?]+\\s*$/, "");
         if (source.includes("{word}")) return source;
-        const target = String(sentence.word || "").trim();
+        const target = sentenceFormWord;
         if (!target) return source;
         const characters = [...source];
         const targetIndex = source.toLocaleLowerCase().indexOf(target.toLocaleLowerCase());
@@ -1161,7 +1188,7 @@ function StudyPage({
       } else {
         // Reveal the answer, clear the gap, and require the learner to type it.
         setLastWrongAnswer(nextAnswer.join(""));
-        setAnswer(createInitialAnswer(sentence));
+        setAnswer(createInitialAnswer(sentence, studyLanguage));
         setShowCorrectAnswer(true);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
       }
@@ -1175,7 +1202,7 @@ function StudyPage({
     voiceCaptureRef.current = null;
     setVoiceListening(false);
     setVoiceStatus("idle");
-    setAnswer(createInitialAnswer(sentence));
+    setAnswer(createInitialAnswer(sentence, studyLanguage));
     setLastWrongAnswer("");
     setShowCorrectAnswer(true);
     recordAnswerOnce(sentence.word, false);
@@ -1250,7 +1277,7 @@ function StudyPage({
           )}
           {checked ? (
             <p className="study-result-english">
-              {parts[0]}<strong>{targetWord}</strong>{parts.slice(1).join("{word}")}
+              {parts[0]}<strong>{sentenceFormWord}</strong>{parts.slice(1).join("{word}")}
             </p>
           ) : (
             <div className="english-section">
