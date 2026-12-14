@@ -278,6 +278,22 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     wordInputRefs.current = [];
   }, [sentence?.id, targetText]);
 
+  // Автоматически озвучиваем предложение при открытии и каждой смене карточки.
+  // Учитываем общий переключатель звука и отменяем старую фразу перед новой.
+  useEffect(() => {
+    if (!audioEnabled || !targetText || !("speechSynthesis" in window)) return undefined;
+
+    let active = true;
+    speakAuditionSentence(targetText, studyLanguage);
+
+    return () => {
+      active = false;
+      if (active === false && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [sentence?.id, targetText, studyLanguage, audioEnabled]);
+
   // «Подсказка» временно раскрывает все буквы на 3 секунды.
   // После исчезновения подсказки введённые пользователем буквы сохраняются.
   useEffect(() => {
