@@ -4981,6 +4981,17 @@ button:disabled {
 .study-card-shell .study-instruction {
   margin-top: 14px;
   margin-bottom: 4px;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.study-card-shell .study-instruction .target-translation {
+  font-size: 26px !important;
+}
+
+.study-card-shell .study-instruction strong:not(.target-translation) {
+  font-size: 22px;
 }
 @media (max-width: 700px) {
   .study-card-shell > .study-card-image-slot:not(.is-feedback) {
