@@ -446,11 +446,20 @@ const IMAGE_QUERIES = {
 function buildCourse(language) {
   return ROWS[language].map(([id, level, word, englishTemplate]) => {
     const prompt = WORD_CARD_PROMPTS[id];
+    const source = SENTENCES.find((card) => card.id === id);
     const translations = Object.fromEntries(
-      ["ru","uk","en","is","de","fr"].map((locale) => [locale, {
-        sentence: prompt[locale][0],
-        word: prompt[locale][1],
-      }])
+      ["ru","uk","en","is","de","fr"].map((locale) => {
+        const localized = prompt[locale];
+        const fallbackSentence = locale === "ru"
+          ? source?.russian
+          : locale === "en"
+            ? source?.englishTemplate?.replace("{word}", source.word || "")
+            : prompt[language][0];
+        return [locale, {
+          sentence: localized?.[0] || fallbackSentence || "",
+          word: localized?.[1] || (locale === "ru" ? source?.russianWord : locale === "en" ? source?.word : prompt[language][1]) || "",
+        }];
+      })
     );
     return {
       id: `${language}_${id}`,
@@ -459,8 +468,8 @@ function buildCourse(language) {
       level,
       word,
       englishTemplate,
-      russian: prompt.ru[0],
-      russianWord: prompt.ru[1],
+      russian: prompt.ru?.[0] || source?.russian || "",
+      russianWord: prompt.ru?.[1] || source?.russianWord || "",
       pixabayQuery: IMAGE_QUERIES[id],
       revealIndices: [...new Set([1, Math.min(3, Math.max(0, word.length - 1))])],
       translations,
