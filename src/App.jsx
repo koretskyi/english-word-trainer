@@ -1090,7 +1090,7 @@ function StudyPage({
       if (isRight) {
         // Экран результата показывается сразу; озвучка завершится отдельно.
         if (audioEnabled) {
-          const started = speakEnglish(englishText, () => setAudioFinished(true), studyLanguage);
+          const started = speakEnglish(sentence.word, () => setAudioFinished(true), studyLanguage);
           if (!started) setAudioFinished(true);
         } else {
           setAudioFinished(true);
