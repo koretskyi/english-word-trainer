@@ -54,7 +54,27 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
   function handleChange(index, rawValue) {
     const character = [...rawValue].slice(-1)[0] || "";
 
-    if (character && !/^\p{L}$/u.test(character)) {
+    if (character && !/^\\p{L}$/u.test(character)) {
+      return;
+    }
+
+    // Нельзя перескочить через открытую букву: сначала пользователь
+    // обязан ввести её, даже если нажал мышкой на следующую ячейку.
+    const firstUnfilledOpened = letters.findIndex((_, position) =>
+      opened.has(position) &&
+      (!value[position] ||
+        value[position].toLocaleLowerCase() !== letters[position].toLocaleLowerCase())
+    );
+
+    if (character && firstUnfilledOpened >= 0 && index > firstUnfilledOpened) {
+      focusAt(firstUnfilledOpened);
+      return;
+    }
+
+    // В открытой ячейке принимается только показанная буква.
+    if (character && opened.has(index) &&
+      character.toLocaleLowerCase() !== letter.toLocaleLowerCase()) {
+      focusAt(index);
       return;
     }
 
