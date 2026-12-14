@@ -362,8 +362,25 @@ function createInitialAnswer(sentence) {
 
 
 
-// Озвучивание английского предложения встроенным синтезом речи браузера.
+// Озвучивание предложений: Piper Salka для исландского, browser TTS для остальных языков.
 let speechRequestId = 0;
+let currentPiperAudio = null;
+let currentPiperAudioUrl = null;
+
+function stopPiperAudio() {
+  if (currentPiperAudio) {
+    currentPiperAudio.onended = null;
+    currentPiperAudio.onerror = null;
+    currentPiperAudio.pause();
+    currentPiperAudio.src = "";
+    currentPiperAudio = null;
+  }
+
+  if (currentPiperAudioUrl) {
+    URL.revokeObjectURL(currentPiperAudioUrl);
+    currentPiperAudioUrl = null;
+  }
+}
 
 function getStudyLanguageSentenceText(sentence, language) {
   if (!sentence) return "";
@@ -379,25 +396,95 @@ function getStudyLanguageSentenceText(sentence, language) {
 }
 
 function speakEnglish(text, onFinished, language = "en") {
-  if (!text || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-    return false;
-  }
+  if (!text) return false;
 
   const requestId = ++speechRequestId;
-  window.speechSynthesis.cancel();
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  stopPiperAudio();
+
+  // Icelandic: use the local Piper voice Salka.
+  if (language === "is") {
+    const speakWithPiper = async () => {
+      try {
+        const response = await fetch("/api/tts/is", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Icelandic TTS error: ${response.status}`);
+        }
+
+        const blob = await response.blob();
+        if (requestId !== speechRequestId) return;
+
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        currentPiperAudio = audio;
+        currentPiperAudioUrl = audioUrl;
+
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+
+          if (requestId === speechRequestId) {
+            stopPiperAudio();
+            onFinished?.();
+          }
+        };
+
+        audio.onended = finish;
+        audio.onerror = finish;
+        await audio.play();
+      } catch (error) {
+        if (requestId === speechRequestId) {
+          console.error("Icelandic Piper TTS failed:", error);
+          stopPiperAudio();
+          onFinished?.();
+        }
+      }
+    };
+
+    speakWithPiper();
+    return true;
+  }
+
+  // Keep the existing browser speech synthesis for English, German and French.
+  if (
+    !("speechSynthesis" in window) ||
+    !("SpeechSynthesisUtterance" in window)
+  ) {
+    return false;
+  }
 
   const startSpeaking = () => {
     if (requestId !== speechRequestId) return;
     const voices = window.speechSynthesis.getVoices();
-    const languagePrefixes = { en: "en", is: "is", de: "de", fr: "fr" };
-    const courseVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith(languagePrefixes[language] || "en"));
-    const preferredVoice = courseVoices.find((voice) => voice.lang.toLowerCase().startsWith(({ en: "en-us", is: "is-is", de: "de-de", fr: "fr-fr" })[language] || "en-us")) || courseVoices[0];
+    const languagePrefixes = { en: "en", de: "de", fr: "fr" };
+    const courseVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith(languagePrefixes[language] || "en")
+    );
+    const preferredVoice =
+      courseVoices.find((voice) =>
+        voice.lang.toLowerCase().startsWith(
+          ({ en: "en-us", de: "de-de", fr: "fr-fr" })[language] || "en-us"
+        )
+      ) || courseVoices[0];
 
     const utterance = new SpeechSynthesisUtterance(text);
     if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.lang = preferredVoice?.lang || ({ en: "en-US", is: "is-IS", de: "de-DE", fr: "fr-FR" })[language] || "en-US";
+    utterance.lang =
+      preferredVoice?.lang ||
+      ({ en: "en-US", de: "de-DE", fr: "fr-FR" })[language] ||
+      "en-US";
     utterance.rate = 0.9;
     utterance.pitch = 1.08;
+
     let finished = false;
     const finish = () => {
       if (requestId === speechRequestId && !finished) {
@@ -1824,9 +1911,12 @@ function AppContent({ studyLanguage }) {
       } catch (error) {
         console.error("Не удалось сохранить настройку звука:", error);
       }
-      if (!next && "speechSynthesis" in window) {
+      if (!next) {
         speechRequestId += 1;
-        window.speechSynthesis.cancel();
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        stopPiperAudio();
       }
       return next;
     });
