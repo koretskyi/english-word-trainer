@@ -470,7 +470,9 @@ function buildCourse(language) {
       englishTemplate,
       russian: prompt.ru?.[0] || source?.russian || "",
       russianWord: prompt.ru?.[1] || source?.russianWord || "",
-      pixabayQuery: IMAGE_QUERIES[id],
+      // Keep the original English image identity across translated courses.
+      imageWord: source?.word || word,
+      pixabayQuery: IMAGE_QUERIES[id] || source?.pixabayQuery || "",
       revealIndices: [...new Set([1, Math.min(3, Math.max(0, word.length - 1))])],
       translations,
     };
