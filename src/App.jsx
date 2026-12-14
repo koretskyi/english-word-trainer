@@ -700,6 +700,7 @@ function StudyPage({
   const [answer, setAnswer] = useState(() => createInitialAnswer(sentence));
   const [checked, setChecked] = useState(false);
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
+  const [lastWrongAnswer, setLastWrongAnswer] = useState("");
   const [audioFinished, setAudioFinished] = useState(false);
   const [markedKnown, setMarkedKnown] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -771,6 +772,7 @@ function StudyPage({
     setAnswer(createInitialAnswer(sentence));
     setChecked(false);
     setShowCorrectAnswer(false);
+    setLastWrongAnswer("");
     setAudioFinished(false);
     setMarkedKnown(false);
     setVoiceListening(false);
@@ -1121,6 +1123,7 @@ function StudyPage({
         }
       } else {
         // Reveal the answer, clear the gap, and require the learner to type it.
+        setLastWrongAnswer(nextAnswer.join(""));
         setAnswer(createInitialAnswer(sentence));
         setShowCorrectAnswer(true);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
@@ -1135,7 +1138,9 @@ function StudyPage({
     voiceCaptureRef.current = null;
     setVoiceListening(false);
     setVoiceStatus("idle");
-    setChecked(true);
+    setAnswer(createInitialAnswer(sentence));
+    setLastWrongAnswer("");
+    setShowCorrectAnswer(true);
     recordAnswerOnce(sentence.word, false);
     if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
   }
@@ -1222,9 +1227,10 @@ function StudyPage({
                 </div>
                 <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
                 {showCorrectAnswer && (
-                  <p className="study-instruction" role="status" aria-live="polite">
-                    {t("card.correct")}: <strong>{sentence.word}</strong>. {t("card.writeWord")}
-                  </p>
+                  <div className="study-instruction" role="status" aria-live="polite">
+                    {lastWrongAnswer && <p>{lastWrongAnswer}</p>}
+                    <p>{t("card.correct")}: <strong>{sentence.word}</strong>.</p>
+                  </div>
                 )}
               </div>
             </div>
