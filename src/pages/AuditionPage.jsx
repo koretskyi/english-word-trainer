@@ -3,6 +3,7 @@ import WordGap, { createWordGapOpenedPositions } from "../components/LetterGap.j
 import CorrectFeedback from "../components/CorrectFeedback.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { getEnglishCardTranslations } from "../data/courses/english.js";
 import { courseStorageKey } from "../utils/courseStorage.js";
 
 // Та же загрузка иллюстрации через backend /api/word-image, что и на вкладке «Слова».
@@ -201,7 +202,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     ? filteredSentences[cardIndex % filteredSentences.length]
     : null;
   const targetText = getSentenceText(sentence, studyLanguage);
-  const interfaceSentence = sentence?.translations?.[interfaceLanguage]?.sentence || (interfaceLanguage === "ru" ? sentence?.russian : "");
+  const interfaceSentence = sentence?.translations?.[interfaceLanguage]?.sentence || (studyLanguage === "en" ? getEnglishCardTranslations(sentence)?.[interfaceLanguage]?.sentence : "") || (interfaceLanguage === "ru" ? sentence?.russian : "");
   const [maskedTokens, setMaskedTokens] = useState(() => createAuditionMask(targetText));
   const [wordAnswers, setWordAnswers] = useState({});
 
@@ -631,6 +632,12 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
           })}
         </div>
 
+        {interfaceSentence && (
+          <p className="russian-sentence audition-success-translation audition-interface-translation">
+            {interfaceSentence}
+          </p>
+        )}
+
         {result === "correct" ? (
           <>
             <div className="study-card-review-progress audition-success-progress"
@@ -645,7 +652,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
                 <span className="is-filled" style={{ width: `${auditionProgressPercent}%` }} />
               </div>
             </div>
-            {interfaceSentence ? <h2 className="russian-sentence audition-success-translation">{interfaceSentence}</h2> : <p className="study-instruction translation-unavailable">{t("card.translationMissing")}</p>}
+            
             <p className="study-result-english audition-success-english">{targetText}</p>
             <div className="answer-result-card is-correct" role="status" aria-live="polite">
               <CorrectFeedback message={t("card.correctFeedback")} />
