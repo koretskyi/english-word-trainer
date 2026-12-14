@@ -88,6 +88,10 @@ function loadSentenceState(language = "en") {
           const merged = {
             ...sentence,
             ...savedOverrides,
+            // Russian card text is canonical source data. Older localStorage
+            // overrides may contain a translated sentence in these fields.
+            russian: sentence.russian,
+            russianWord: sentence.russianWord,
             // Preserve canonical locale entries when an older localStorage
             // override contains only a partial translations object.
             translations: savedOverrides.translations
