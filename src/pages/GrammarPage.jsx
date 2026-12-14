@@ -55,7 +55,11 @@ function TheoryView({ topics, t }) {
 export default function GrammarPage() {
   const { t, studyLanguage } = useLanguage();
   const [tab, setTab] = useState("practice");
-  const topics = SIMPLE_TENSES[studyLanguage] || SIMPLE_TENSES.en;
+  const topics = SIMPLE_TENSES[studyLanguage];
+  const practiceQuestions = SIMPLE_TENSE_QUESTIONS[studyLanguage];
+  if (!topics || !practiceQuestions) {
+    throw new Error(`Grammar content is unavailable for study language "${studyLanguage}".`);
+  }
 
   return (
     <div className="grammar-learning-page">
@@ -63,7 +67,7 @@ export default function GrammarPage() {
         <button type="button" role="tab" aria-selected={tab === "practice"} className={tab === "practice" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("practice")}>{t("ui.grammar.practice")}</button>
         <button type="button" role="tab" aria-selected={tab === "theory"} className={tab === "theory" ? "grammar-section-tab active" : "grammar-section-tab"} onClick={() => setTab("theory")}>{t("ui.grammar.theory")}</button>
       </div>
-      {tab === "theory" ? <TheoryView topics={topics} t={t} /> : <GrammarTestPage practiceQuestions={SIMPLE_TENSE_QUESTIONS[studyLanguage] || SIMPLE_TENSE_QUESTIONS.en} />}
+      {tab === "theory" ? <TheoryView topics={topics} t={t} /> : <GrammarTestPage practiceQuestions={practiceQuestions} />}
     </div>
   );
 }
