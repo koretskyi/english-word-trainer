@@ -101,13 +101,15 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
 
       // Если в текущей клетке есть буква — удаляем её.
       // Если клетка пустая — удаляем ближайшую заполненную букву слева.
-      let removeIndex = value[index] ? index : index - 1;
-      while (removeIndex >= 0 && !value[removeIndex]) removeIndex--;
+      let removeIndex = value[index] && !opened.has(index) ? index : index - 1;
+      while (removeIndex >= 0 && (!value[removeIndex] || opened.has(removeIndex))) removeIndex--;
 
       // В начале слова тоже можно удалить букву: ищем первую заполненную
-      // клетку справа, если слева от курсора букв нет.
+      // незакреплённую клетку справа, если слева от курсора букв нет.
       if (removeIndex < 0) {
-        removeIndex = value.findIndex((letter, position) => position > index && Boolean(letter));
+        removeIndex = value.findIndex((letter, position) =>
+          position > index && Boolean(letter) && !opened.has(position)
+        );
       }
 
       if (removeIndex >= 0) {
