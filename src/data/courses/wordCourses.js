@@ -1,3 +1,5 @@
+import { SENTENCES } from "../../sentences.js";
+
 // Starter word-only datasets for Icelandic, German and French.
 // Each course follows the exact same 5 English source-card IDs per CEFR level.
 export const WORD_CARD_PROMPTS = {
@@ -418,29 +420,20 @@ Object.assign(WORD_CARD_PROMPTS, {
   b1_079: { uk:["Це тимчасове рішення.","тимчасовий"], is:["Þetta er tímabundin lausn.","tímabundinn"], de:["Das ist eine vorübergehende Lösung.","vorübergehend"], fr:["C’est une solution temporaire.","temporaire"] },
   b1_080: { uk:["Імовірно, ціни скоро зростуть.","імовірно"], is:["Líklegt er að verð hækki fljótlega.","líklegur"], de:["Die Preise werden wahrscheinlich bald steigen.","wahrscheinlich"], fr:["Les prix devraient probablement augmenter bientôt.","probablement"] },
 });
-const ROWS = {
-  is: [
-    ["a1_001","A1","epli","Ég borða {word} á hverjum degi."],["a1_002","A1","banani","Það er {word} á borðinu."],["a1_003","A1","brauð","Ég þarf nýtt {word}."],["a1_004","A1","vatni","Má ég fá glas af {word}?"],["a1_005","A1","kaffi","Ég drekk {word} á morgnana."],
-    ["a2_001","A2","tíma","Ég þarf að panta {word} hjá lækninum."],["a2_002","A2","veskið","Ég skildi {word} mitt eftir heima."],["a2_003","A2","lestarstöðinni","Við hittumst nálægt {word}."],["a2_004","A2","hægar","Gætirðu talað aðeins {word}?"],["a2_005","A2","skilaboð","Ég fékk {word} frá vini mínum."],
-    ["b1_001","B1","stundatöflunni","Ég þarf að venjast nýju {word}."],["b1_002","B1","stöðuna","Hún sótti um {word}."],["b1_003","B1","lausn","Við þurfum að finna {word} á þessu vandamáli."],["b1_004","B1","niðurstöðu","Ég bjóst ekki við þessari {word}."],["b1_005","B1","misskilningnum","Hann baðst afsökunar á {word}."],
-    ["b2_001","B2","langtímaafleiðingarnar","Við þurfum að íhuga {word}."],["b2_002","B2","sannfærandi","Skýring hans hljómaði {word}."],["b2_003","B2","treglega","Hún samþykkti {word} að breyta áætluninni."],["b2_004","B2","málamiðlun","Við þurfum að ná {word}."],["b2_005","B2","styðja","Þessar niðurstöður {word} tilgátuna okkar."],
-    ["c1_001","C1","undirliggjandi","Við þurfum að takast á við {word} orsök vandans."],["c1_002","C1","forsendum","Niðurstöður hans byggjast á röngum {word}."],["c1_003","C1","rýni","Þessi fullyrðing stenst ekki {word}."],["c1_004","C1","skýrleika","Hún setti sjónarmið sitt fram með miklum {word}."],["c1_005","C1","grafið","Þessi ákvörðun gæti {word} undan trausti almennings."]
-  ],
-  de: [
-    ["a1_001","A1","Apfel","Ich esse jeden Tag einen {word}."],["a1_002","A1","Banane","Auf dem Tisch liegt eine {word}."],["a1_003","A1","Brot","Ich brauche frisches {word}."],["a1_004","A1","Wasser","Kann ich ein Glas {word} haben?"],["a1_005","A1","Kaffee","Ich trinke morgens {word}."],
-    ["a2_001","A2","Termin","Ich muss einen {word} beim Arzt vereinbaren."],["a2_002","A2","Geldbörse","Ich habe meine {word} zu Hause vergessen."],["a2_003","A2","Bahnhof","Wir haben uns in der Nähe des {word} getroffen."],["a2_004","A2","langsamer","Kannst du etwas {word} sprechen?"],["a2_005","A2","Nachricht","Ich habe eine {word} von meinem Freund bekommen."],
-    ["b1_001","B1","Zeitplan","Ich muss mich an den neuen {word} gewöhnen."],["b1_002","B1","Stelle","Sie hat sich auf die {word} beworben."],["b1_003","B1","Lösung","Wir müssen eine {word} für dieses Problem finden."],["b1_004","B1","Ergebnis","Ich habe dieses {word} nicht erwartet."],["b1_005","B1","Missverständnis","Er entschuldigte sich für das {word}."],
-    ["b2_001","B2","Auswirkungen","Wir müssen die langfristigen {word} berücksichtigen."],["b2_002","B2","überzeugend","Seine Erklärung klang {word}."],["b2_003","B2","widerwillig","Sie stimmte {word} zu, den Plan zu ändern."],["b2_004","B2","Kompromiss","Wir müssen einen {word} finden."],["b2_005","B2","stützen","Diese Ergebnisse {word} unsere Hypothese."],
-    ["c1_001","C1","grundlegende","Wir müssen die {word} Ursache des Problems angehen."],["c1_002","C1","Annahmen","Seine Schlussfolgerungen beruhen auf falschen {word}."],["c1_003","C1","Prüfung","Diese Behauptung hält einer {word} nicht stand."],["c1_004","C1","Klarheit","Sie brachte ihre Position mit großer {word} zum Ausdruck."],["c1_005","C1","untergraben","Diese Entscheidung könnte das Vertrauen der Öffentlichkeit {word}."]
-  ],
-  fr: [
-    ["a1_001","A1","pomme","Je mange une {word} tous les jours."],["a1_002","A1","banane","Il y a une {word} sur la table."],["a1_003","A1","pain","J’ai besoin de {word} frais."],["a1_004","A1","eau","Puis-je avoir un verre d’{word} ?"],["a1_005","A1","café","Je bois du {word} le matin."],
-    ["a2_001","A2","consultation","Je dois prendre une {word} médicale."],["a2_002","A2","portefeuille","J’ai oublié mon {word} à la maison."],["a2_003","A2","gare","Nous nous sommes retrouvés près de la {word}."],["a2_004","A2","lentement","Peux-tu parler un peu plus {word} ?"],["a2_005","A2","message","J’ai reçu un {word} de mon ami."],
-    ["b1_001","B1","emploi","Je dois m’habituer au nouvel {word} du temps."],["b1_002","B1","poste","Elle a postulé à ce {word}."],["b1_003","B1","solution","Nous devons trouver une {word} à ce problème."],["b1_004","B1","résultat","Je ne m’attendais pas à ce {word}."],["b1_005","B1","malentendu","Il s’est excusé pour le {word}."],
-    ["b2_001","B2","conséquences","Nous devons prendre en compte les {word} à long terme."],["b2_002","B2","convaincante","Son explication semblait {word}."],["b2_003","B2","réticente","Elle s’est montrée {word} à changer les plans."],["b2_004","B2","compromis","Nous devons trouver un {word}."],["b2_005","B2","soutiennent","Ces résultats {word} notre hypothèse."],
-    ["c1_001","C1","profonde","Nous devons traiter la cause {word} du problème."],["c1_002","C1","hypothèses","Ses conclusions reposent sur des {word} erronées."],["c1_003","C1","examen","Cette affirmation ne résiste pas à un {word} approfondi."],["c1_004","C1","clarté","Elle a exposé sa position avec beaucoup de {word}."],["c1_005","C1","fragiliser","Cette décision pourrait {word} la confiance du public."]
-  ],
-};
+// Build every translated course from the canonical 405 English source cards.
+// WORD_CARD_PROMPTS contains the localized sentence and target word for each ID.
+const ROWS = Object.fromEntries(
+  ["is", "de", "fr"].map((language) => [
+    language,
+    SENTENCES.map((source) => {
+      const prompt = WORD_CARD_PROMPTS[source.id];
+      if (!prompt?.[language]) {
+        throw new Error(`Missing ${language} translation for vocabulary card ${source.id}`);
+      }
+      return [source.id, source.level, prompt[language][1], prompt[language][0]];
+    }),
+  ])
+);
 
 const IMAGE_QUERIES = {
   a1_001:"red fruit",a1_002:"yellow fruit",a1_003:"fresh loaf",a1_004:"pouring water glass",a1_005:"beans cup",
