@@ -84,7 +84,16 @@ function loadSentenceState(language = "en") {
       const mergedBuiltIn = courseSentences
         .filter((sentence) => !deletedIds.has(sentence.id))
         .map((sentence) => {
-          const merged = { ...sentence, ...(overrides[sentence.id] || {}) };
+          const savedOverrides = overrides[sentence.id] || {};
+          const merged = {
+            ...sentence,
+            ...savedOverrides,
+            // Preserve canonical locale entries when an older localStorage
+            // override contains only a partial translations object.
+            translations: savedOverrides.translations
+              ? { ...(sentence.translations || {}), ...savedOverrides.translations }
+              : sentence.translations,
+          };
           return isValidSentence(merged) ? merged : sentence;
         });
       const validUserCreated = userCreated.filter((sentence) =>
@@ -686,6 +695,7 @@ function StudyPage({
   const { t, interfaceLanguage, studyLanguage } = useLanguage();
   const [answer, setAnswer] = useState(() => createInitialAnswer(sentence));
   const [checked, setChecked] = useState(false);
+  const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
   const [audioFinished, setAudioFinished] = useState(false);
   const [markedKnown, setMarkedKnown] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -750,6 +760,7 @@ function StudyPage({
     stopMicrophoneMeter();
     setAnswer(createInitialAnswer(sentence));
     setChecked(false);
+    setShowCorrectAnswer(false);
     setAudioFinished(false);
     setMarkedKnown(false);
     setVoiceListening(false);
@@ -1087,9 +1098,10 @@ function StudyPage({
       const isRight = targetLetters.every((letter, position) =>
         (nextAnswer[position] || "").toLowerCase() === letter.toLowerCase()
       );
-      setChecked(true);
       recordAnswerOnce(sentence.word, isRight);
       if (isRight) {
+        setChecked(true);
+        setShowCorrectAnswer(false);
         // Экран результата показывается сразу; озвучка завершится отдельно.
         if (audioEnabled) {
           const started = speakEnglish(sentence.word, () => setAudioFinished(true), studyLanguage);
@@ -1097,9 +1109,11 @@ function StudyPage({
         } else {
           setAudioFinished(true);
         }
-      } else if (audioEnabled) {
-        // При ошибке произносим правильное английское слово.
-        speakEnglish(sentence.word, undefined, studyLanguage);
+      } else {
+        // Reveal the answer, clear the gap, and require the learner to type it.
+        setAnswer(createInitialAnswer(sentence));
+        setShowCorrectAnswer(true);
+        if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
       }
     }
   }
@@ -1197,6 +1211,11 @@ function StudyPage({
                   <span>{parts.slice(1).join("{word}")}</span>
                 </div>
                 <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
+                {showCorrectAnswer && (
+                  <p className="study-instruction" role="status" aria-live="polite">
+                    {t("card.correct")}: <strong>{sentence.word}</strong>. {t("card.writeWord")}
+                  </p>
+                )}
               </div>
             </div>
           )}
