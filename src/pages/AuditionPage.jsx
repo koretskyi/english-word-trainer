@@ -123,14 +123,75 @@ function normalizeSentence(value) {
     .trim();
 }
 
+let auditionPiperAudio = null;
+let auditionPiperAudioUrl = null;
+let auditionSpeechRequestId = 0;
+
+function stopAuditionPiperAudio() {
+  if (auditionPiperAudio) {
+    auditionPiperAudio.onended = null;
+    auditionPiperAudio.onerror = null;
+    auditionPiperAudio.pause();
+    auditionPiperAudio.src = "";
+    auditionPiperAudio = null;
+  }
+  if (auditionPiperAudioUrl) {
+    URL.revokeObjectURL(auditionPiperAudioUrl);
+    auditionPiperAudioUrl = null;
+  }
+}
+
 function speakAuditionSentence(text, language, onStarted, onFinished, onError) {
-  if (!text || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-    return false;
+  if (!text) return false;
+
+  const requestId = ++auditionSpeechRequestId;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stopAuditionPiperAudio();
+
+  if (language === "is") {
+    const speakWithPiper = async () => {
+      try {
+        const response = await fetch("/api/tts/is", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (!response.ok) throw new Error(`Icelandic TTS error: ${response.status}`);
+        const blob = await response.blob();
+        if (requestId !== auditionSpeechRequestId) return;
+
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        auditionPiperAudio = audio;
+        auditionPiperAudioUrl = audioUrl;
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          if (requestId === auditionSpeechRequestId) {
+            stopAuditionPiperAudio();
+            onFinished?.();
+          }
+        };
+        audio.onended = finish;
+        audio.onerror = (event) => {
+          if (requestId !== auditionSpeechRequestId) return;
+          stopAuditionPiperAudio();
+          onError?.(event);
+        };
+        await audio.play();
+        if (requestId === auditionSpeechRequestId) onStarted?.();
+      } catch (error) {
+        if (requestId === auditionSpeechRequestId) onError?.(error);
+      }
+    };
+    speakWithPiper();
+    return true;
   }
 
-  window.speechSynthesis.cancel();
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
   const utterance = new SpeechSynthesisUtterance(text);
-  const locale = ({ en: "en-US", is: "is-IS", de: "de-DE", fr: "fr-FR" })[language] || "en-US";
+  const locale = ({ en: "en-US", de: "de-DE", fr: "fr-FR" })[language] || "en-US";
   const voices = window.speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(language));
   const preferredVoice = voices.find((voice) => /microsoft|natural|google/i.test(voice.name)) || voices[0];
   if (preferredVoice) utterance.voice = preferredVoice;
@@ -139,8 +200,6 @@ function speakAuditionSentence(text, language, onStarted, onFinished, onError) {
   if (onFinished) {
     utterance.onend = onFinished;
     utterance.onerror = (event) => {
-      // React StrictMode and card cleanup can cancel an utterance after playback has started.
-      // These expected cancellations must not be shown as a playback failure.
       if (event?.error === "canceled" || event?.error === "interrupted") return;
       onError?.(event);
     };
@@ -233,9 +292,9 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
       confettiTimerRef.current = null;
       autoVoiceRef.current?.stop();
       autoVoiceRef.current = null;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      auditionSpeechRequestId += 1;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopAuditionPiperAudio();
     };
   }, []);
 
@@ -286,7 +345,9 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     speakAuditionSentence(targetText, studyLanguage);
 
     return () => {
-      window.speechSynthesis.cancel();
+      auditionSpeechRequestId += 1;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopAuditionPiperAudio();
     };
   }, [sentence?.id, targetText, studyLanguage, audioEnabled]);
 
@@ -398,7 +459,9 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     countdownTimerRef.current = null;
     autoVoiceRef.current?.stop();
     autoVoiceRef.current = null;
+    auditionSpeechRequestId += 1;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopAuditionPiperAudio();
     setAutoVoiceStatus("idle");
     setMicLevel(0);
   }
