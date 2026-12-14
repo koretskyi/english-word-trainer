@@ -283,14 +283,10 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
   useEffect(() => {
     if (!audioEnabled || !targetText || !("speechSynthesis" in window)) return undefined;
 
-    let active = true;
     speakAuditionSentence(targetText, studyLanguage);
 
     return () => {
-      active = false;
-      if (active === false && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      window.speechSynthesis.cancel();
     };
   }, [sentence?.id, targetText, studyLanguage, audioEnabled]);
 
