@@ -67,8 +67,16 @@ function shuffleQuestions(items) {
   return result;
 }
 
+function getAssessmentContent(language) {
+  const content = ASSESSMENT_CONTENT[language];
+  if (!content) {
+    throw new Error(`Assessment content is unavailable for study language "${language}".`);
+  }
+  return content;
+}
+
 function createVocabularyQuestions(language = "en") {
-  const content = ASSESSMENT_CONTENT[language] || ASSESSMENT_CONTENT.en;
+  const content = getAssessmentContent(language);
   const rows = content.vocabulary;
   const prompts = {
     en: "Choose the correct meaning:",
@@ -376,18 +384,66 @@ const ENGLISH_TENSE_QUESTIONS = QUESTIONS.filter((question) => !question.type);
 
 const ASSESSMENT_STORAGE_KEY = "english-word-trainer-assessment-v1";
 
+function matchesExpectedQuestions(savedQuestions, expectedQuestions, type) {
+  if (!Array.isArray(savedQuestions) || savedQuestions.length !== expectedQuestions.length) return false;
+  const expectedById = new Map(expectedQuestions.map((item) => [item.id, item]));
+  const fieldsByType = {
+    vocabulary: ["word", "meaning", "level"],
+    grammar: ["topic", "russian", "options", "correct", "note"],
+    reading: ["passage", "prompt", "options", "correct", "note"],
+    listening: ["audioText", "prompt", "options", "correct", "note"]
+  };
+  const fields = fieldsByType[type];
+  if (!fields) return false;
+  return savedQuestions.every((saved) => {
+    if (saved?.type !== type || !saved.id || !expectedById.has(saved.id)) return false;
+    const expected = expectedById.get(saved.id);
+    return fields.every((field) => JSON.stringify(saved[field]) === JSON.stringify(expected[field]));
+  });
+}
+
+function isValidAssessmentAttempt(attempt, language) {
+  if (!attempt
+    || attempt.schemaVersion !== 3
+    || attempt.studyLanguage !== language
+    || !Array.isArray(attempt.questions)
+    || attempt.questions.length !== 40
+    || !Number.isInteger(attempt.index)
+    || attempt.index < 0
+    || attempt.index >= 40
+    || !Array.isArray(attempt.answers)
+    || !attempt.answers.every((answer) =>
+      Number.isInteger(answer.questionIndex)
+      && answer.questionIndex >= 0
+      && answer.questionIndex < 40
+      && typeof answer.correct === "boolean"
+    )) return false;
+
+  const content = ASSESSMENT_CONTENT[language];
+  const grammarRows = GRAMMAR_QUESTIONS[language];
+  if (!content || !grammarRows) return false;
+  const grammar = grammarRows.map((item, index) => ({
+    ...item,
+    type: "grammar",
+    id: `grammar-${index}`
+  }));
+  const [vocabulary, savedGrammar, savedReading, savedListening] = [
+    attempt.questions.slice(0, 20),
+    attempt.questions.slice(20, 30),
+    attempt.questions.slice(30, 35),
+    attempt.questions.slice(35, 40)
+  ];
+  return matchesExpectedQuestions(vocabulary, content.vocabulary, "vocabulary")
+    && matchesExpectedQuestions(savedGrammar, grammar, "grammar")
+    && matchesExpectedQuestions(savedReading, content.reading, "reading")
+    && matchesExpectedQuestions(savedListening, content.listening, "listening");
+}
+
 function readAssessmentStorage(language = "en") {
   try {
     const saved = JSON.parse(localStorage.getItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, language)) || "{}");
-    const expectedWords = new Set((ASSESSMENT_CONTENT[language] || ASSESSMENT_CONTENT.en).vocabulary.map((item) => item.word));
-    const activeAttempt = saved.activeAttempt;
-    const hasCurrentAssessment = activeAttempt
-      && activeAttempt.schemaVersion === 2
-      && Array.isArray(activeAttempt.questions)
-      && activeAttempt.questions.length === 40
-      && activeAttempt.questions.slice(0, 20).every((item) => item.type === "vocabulary" && expectedWords.has(item.word));
     return {
-      activeAttempt: hasCurrentAssessment ? activeAttempt : null,
+      activeAttempt: isValidAssessmentAttempt(saved.activeAttempt, language) ? saved.activeAttempt : null,
       history: Array.isArray(saved.history) ? saved.history : []
     };
   } catch {
@@ -396,9 +452,17 @@ function readAssessmentStorage(language = "en") {
 }
 
 function createFullTestQuestions(language = "en") {
-  const content = ASSESSMENT_CONTENT[language] || ASSESSMENT_CONTENT.en;
+  const content = getAssessmentContent(language);
+  const grammarRows = GRAMMAR_QUESTIONS[language];
+  if (!grammarRows) {
+    throw new Error(`Grammar questions are unavailable for study language "${language}".`);
+  }
   const vocabulary = createVocabularyQuestions(language);
-  const grammar = shuffleQuestions((GRAMMAR_QUESTIONS[language] || GRAMMAR_QUESTIONS.en).map((item) => ({ ...item, type: "grammar" })));
+  const grammar = shuffleQuestions(grammarRows.map((item, index) => ({
+    ...item,
+    type: "grammar",
+    id: `grammar-${index}`
+  })));
   const reading = shuffleQuestions(content.reading);
   const listening = shuffleQuestions(content.listening);
   return [...vocabulary, ...grammar, ...reading, ...listening];
@@ -407,7 +471,7 @@ function createFullTestQuestions(language = "en") {
 export default function GrammarTestPage({ includeAllSections = false, onStartLearning, practiceQuestions }) {
   const { studyLanguage, interfaceLanguage, t } = useLanguage();
   const sectionName = (key) => t("ui.test.section." + key);
-  const tenseQuestions = practiceQuestions || GRAMMAR_QUESTIONS[studyLanguage] || ENGLISH_TENSE_QUESTIONS;
+  const tenseQuestions = practiceQuestions || GRAMMAR_QUESTIONS[studyLanguage] || [];
   const [storedAssessment] = useState(() => readAssessmentStorage(studyLanguage));
   const [questions, setQuestions] = useState(() => includeAllSections
     ? storedAssessment.activeAttempt?.questions || createFullTestQuestions(studyLanguage)
@@ -496,7 +560,8 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     try {
       localStorage.setItem(courseStorageKey(ASSESSMENT_STORAGE_KEY, studyLanguage), JSON.stringify({
         activeAttempt: {
-          schemaVersion: 2,
+          schemaVersion: 3,
+          studyLanguage,
           questions,
           index,
           answers,
@@ -598,12 +663,14 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
       if (passed) {
         setFinished(true);
       } else {
-        const missedQuestions = nextAnswers
-          .filter((answer) => !answer.correct)
-          .map((answer) => questions[answer.questionIndex]);
-        setQuestions(missedQuestions);
+        // Keep the complete 40-question structure: section boundaries and scoring
+        // depend on fixed positions (0–19, 20–29, 30–34, 35–39).
+        setQuestions(createFullTestQuestions(studyLanguage));
         setAnswers([]);
         setIndex(0);
+        setVocabularyFinished(false);
+        setSectionCheckpoint(null);
+        setRemainingSeconds(10 * 60);
       }
     } else {
       preloadQuestionImage(questions[index + 1]);
