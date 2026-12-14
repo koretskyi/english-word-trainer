@@ -73,7 +73,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
 
     // В открытой ячейке принимается только показанная буква.
     if (character && opened.has(index) &&
-      character.toLocaleLowerCase() !== letter.toLocaleLowerCase()) {
+      character.toLocaleLowerCase() !== letters[index].toLocaleLowerCase()) {
       focusAt(index);
       return;
     }
