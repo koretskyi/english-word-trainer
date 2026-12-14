@@ -182,7 +182,10 @@ function speakAuditionSentence(text, language, onStarted, onFinished, onError) {
         await audio.play();
         if (requestId === auditionSpeechRequestId) onStarted?.();
       } catch (error) {
-        if (requestId === auditionSpeechRequestId) onError?.(error);
+        if (requestId === auditionSpeechRequestId) {
+          stopAuditionPiperAudio();
+          onError?.(error);
+        }
       }
     };
     speakWithPiper();
