@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import wave
 import re
 import subprocess
 import sys
@@ -115,9 +116,10 @@ def synthesize_icelandic(payload: IcelandicTTSRequest):
     voice = get_icelandic_voice()
     audio_buffer = io.BytesIO()
     try:
-        # Piper writes a WAV file to the supplied binary file-like object.
+        # Piper expects a wave.Wave_write object, not a raw BytesIO buffer.
         with _icelandic_voice_lock:
-            voice.synthesize_wav(text, audio_buffer)
+            with wave.open(audio_buffer, "wb") as wav_file:
+                voice.synthesize_wav(text, wav_file)
         audio_buffer.seek(0)
         return StreamingResponse(audio_buffer, media_type="audio/wav", headers={"Cache-Control": "no-store"})
     except HTTPException:
