@@ -1209,11 +1209,6 @@ function StudyPage({
         <div className="study-card-image-slot">
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
-        {hasCardTranslation ? (
-          <h2 className="russian-sentence">{renderRussianSentence(interfaceSentence, interfaceWord)}</h2>
-        ) : (
-          <p className="study-instruction translation-unavailable" role="status">{t("card.translationMissing")}</p>
-        )}
         <div className={`study-card-english${checked ? " is-result" : ""}`}>
           {checked ? (
             <p className="study-result-english">
@@ -1223,9 +1218,11 @@ function StudyPage({
             <div className="english-section">
               <div className="answer-area">
                 <div className="english-sentence">
+                  <span>{parts[0]}</span>
                   <WordGap key={`${sentence.id}-${sentence.word}`} sentence={sentence} value={answer}
                     onChange={handleAnswerChange} disabled={false} autoFocus
                     showMistakes={false} />
+                  <span>{parts.slice(1).join("{word}")}</span>
                 </div>
                 <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
                 {showCorrectAnswer && (
