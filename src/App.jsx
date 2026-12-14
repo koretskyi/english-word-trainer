@@ -1291,8 +1291,15 @@ function StudyPage({
                 </div>
                 <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
                 {showCorrectAnswer && (
-                  <div className="study-instruction" role="status" aria-live="polite">
-                    <p>{t("card.correct")}: <strong>{sentence.word}</strong>.</p>
+                  <div className="word-answer-comparison" role="status" aria-live="polite">
+                    <div className="word-answer-comparison-row is-wrong">
+                      <span>{t("card.yourAnswer")}</span>
+                      <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
+                    </div>
+                    <div className="word-answer-comparison-row is-correct">
+                      <span>{t("card.correct")}</span>
+                      <strong>{sentence.word}</strong>
+                    </div>
                   </div>
                 )}
               </div>
