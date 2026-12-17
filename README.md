@@ -54,3 +54,7 @@ PIXABAY_API_KEY=твой_ключ_pixabay
 npm install
 npm run build
 ```
+
+## Техническая документация
+
+Архитектура приложения, потоки данных, sequence diagrams, описание API и стратегия тестирования находятся в папке [docs/](./docs/README.md).
