@@ -1,6 +1,8 @@
 # System Architecture
 
 > **Scope:** Current implementation on `feature/audition-mode`. This document describes what exists in the code today. Proposed services are explicitly marked as future work.
+>
+> **Open the editable diagrams:** [System Architecture — Draw.io](./diagrams/system-architecture.drawio). This file contains separate pages for runtime architecture and C4 system context. Open it in [diagrams.net](https://app.diagrams.net/).
 
 ## 1. System at a glance
 
