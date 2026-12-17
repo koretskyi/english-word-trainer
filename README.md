@@ -55,6 +55,7 @@ npm install
 npm run build
 ```
 
-## Техническая документация
+## Technical architecture
 
-Архитектура приложения, потоки данных, sequence diagrams, описание API и стратегия тестирования находятся в папке [docs/](./docs/README.md).
+The editable system overview is available in [Draw.io](./docs/diagrams/system-architecture.drawio). Open it with [diagrams.net](https://app.diagrams.net/).
+
