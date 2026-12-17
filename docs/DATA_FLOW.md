@@ -2,6 +2,8 @@
 
 This document shows where application data originates, how it is processed and where it is stored in the current implementation.
 
+> **Open the editable diagrams:** [Data Flows — Draw.io](./diagrams/data-flows.drawio). This file contains separate pages for learning progress, speech recognition, Icelandic TTS and word-image lookup. Open it in [diagrams.net](https://app.diagrams.net/).
+
 ## 1. Learning content and progress
 
 ```mermaid
