@@ -59,3 +59,15 @@ npm run build
 
 The editable system overview is available in [Draw.io](./docs/diagrams/system-architecture.drawio). Open it with [diagrams.net](https://app.diagrams.net/).
 
+## Technical documentation
+
+The full technical documentation and test plan are available in [docs/README.md](./docs/README.md).
+
+Start here:
+- [System architecture](./docs/ARCHITECTURE.md)
+- [Frontend and Backend](./docs/FRONTEND_BACKEND.md)
+- [API reference](./docs/API.md)
+- [Test Plan](./docs/TEST_PLAN.md)
+- [Editable system diagram](./docs/diagrams/system-architecture.drawio)
+
+Open Draw.io diagrams with [diagrams.net](https://app.diagrams.net/).
