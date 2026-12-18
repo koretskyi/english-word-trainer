@@ -21,3 +21,13 @@ backend/test.wav
 
 # Local QA audit cache
 qa-audit/
+
+# Local model files
+backend/models/
+
+# Local image cache
+public/images/
+
+# Local untracked utility files
+src/utils/auditionCards.js
+src/utils/speechLocale.js
