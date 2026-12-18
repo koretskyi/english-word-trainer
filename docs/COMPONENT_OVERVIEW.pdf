@@ -1,0 +1,75 @@
+%PDF-1.4
+%ASCII-PDF
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3761 >>
+stream
+BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
+0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
+BT /F2 23 Tf 0.090 0.196 0.302 rg 48.0 760.0 Td (APPLICATION COMPONENTS) Tj ET
+BT /F1 9 Tf 0.322 0.380 0.420 rg 48.0 739.0 Td (Frontend / backend responsibility map  |  18 Dec 2026) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 700.0 Td (01  Runtime components) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 681.0 Td (BROWSER - React single-page app: screens, navigation, selectors, cards and interactions.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 677 m 545 677 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 666.0 Td (BROWSER - localStorage: learning progress, course state, audition position and preferences.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 662 m 545 662 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 651.0 Td (LOCAL MACHINE - Vite / Node.js: frontend development server and /api proxy.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 647 m 545 647 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 636.0 Td (LOCAL MACHINE - FastAPI / Python: transcription, TTS, subtitles and image endpoint orchestration.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 632 m 545 632 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 621.0 Td (LOCAL RUNTIME - FFmpeg, faster-whisper, Piper and yt-dlp: audio and subtitle processing.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 617 m 545 617 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 606.0 Td (EXTERNAL - Pixabay, YouTube and Hugging Face: image search, video/subtitle source and model downloads.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 602 m 545 602 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 581.0 Td (02  Feature map) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 562.0 Td (WORDS - course data + browser progress storage.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 558 m 545 558 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 547.0 Td (AUDITION - sentence content, audio playback and local audition progress.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 543 m 545 543 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 532.0 Td (MICROPHONE - browser capture -> POST /api/transcribe -> faster-whisper.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 528 m 545 528 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 517.0 Td (ICELANDIC TTS - POST /api/tts/is -> Piper -> WAV playback.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 513 m 545 513 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 502.0 Td (VIDEO - YouTube player + POST /api/youtube-subtitles -> yt-dlp.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 498 m 545 498 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 487.0 Td (IMAGES - POST /api/word-image -> Pixabay -> local files/manifest.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 483 m 545 483 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 472.0 Td (GRAMMAR / TESTS - local content, questions, feedback and browser state.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 468 m 545 468 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 447.0 Td (03  Architecture boundaries) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 428.0 Td (Current state is primarily local to the browser and machine. Authentication, cloud database, Supabase,) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 416.0 Td (PostgreSQL and RabbitMQ are not part of the inspected runtime; treat them as future architecture only.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 389.0 Td (04  Quality boundaries) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 370.0 Td (Test browser rendering separately from backend health. Test API contracts separately from third-party) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 358.0 Td (availability. Test persistence with a controlled browser profile. Test model-dependent behavior only) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 346.0 Td (after validating model files and runtime dependencies.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000020 00000 n 
+0000000069 00000 n 
+0000000126 00000 n 
+0000000196 00000 n 
+0000000271 00000 n 
+0000004084 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4220
+%%EOF
