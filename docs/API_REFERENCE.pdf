@@ -1,66 +1,74 @@
 %PDF-1.4
-%ASCII-PDF
+%“Œ‹ž ReportLab Generated PDF document (opensource)
 1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
+<<
+/F1 2 0 R /F2 3 0 R
+>>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
 endobj
 3 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
 endobj
 4 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
 endobj
 5 0 obj
-<< /Length 3107 >>
-stream
-BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
-0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
-BT /F2 23 Tf 0.090 0.196 0.302 rg 48.0 760.0 Td (API REFERENCE) Tj ET
-BT /F1 9 Tf 0.322 0.380 0.420 rg 48.0 739.0 Td (Local FastAPI service  |  Endpoint inventory  |  18 Dec 2026) Tj ET
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 700.0 Td (01  Service topology) Tj ET
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 681.0 Td (Backend: http://127.0.0.1:8001) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 677 m 545 677 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 666.0 Td (Frontend: http://localhost:5173) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 662 m 545 662 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 651.0 Td (Vite forwards frontend /api/* requests to the local FastAPI service.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 647 m 545 647 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 636.0 Td (Health check: GET /health) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 632 m 545 632 l S
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 611.0 Td (02  Endpoint inventory) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 592.0 Td (GET /health - no request body; returns service health status.) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 575.0 Td (POST /api/transcribe - raw audio body; headers: X-Whisper-Model, X-Transcription-Mode, X-Transcription-) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 563.0 Td (Language, X-Expected-Word.) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 546.0 Td (POST /api/tts/is - JSON text; successful response is WAV audio.) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 529.0 Td (POST /api/youtube-subtitles - JSON fields: url, startTime, endTime.) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 512.0 Td (POST /api/word-image - JSON fields: word, context, imageKey, force.) Tj ET
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 485.0 Td (03  Runtime dependencies) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 466.0 Td (Transcription depends on faster-whisper and FFmpeg audio conversion. Icelandic TTS depends on Piper) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 454.0 Td (model files. Subtitle retrieval uses yt-dlp. Image lookup depends on Pixabay configuration and local) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 442.0 Td (image cache. Distinguish dependency failures from routing and request-validation failures.) Tj ET
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 415.0 Td (04  Contract verification notes) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 396.0 Td (This reference records endpoint paths, methods and input fields identified in the backend source. Exact) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 384.0 Td (response JSON schemas and all status-code branches are intentionally not fabricated; confirm them from) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 372.0 Td (the live implementation or OpenAPI schema before strict API assertions.) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 355.0 Td (No PUT, PATCH or DELETE endpoint was found in the inspected backend main.py. Do not assume CRUD support) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 343.0 Td (exists.) Tj ET
-endstream
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
 endobj
 6 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+<<
+/Author (\(anonymous\)) /CreationDate (D:20261218010024+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261218010024+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (\(anonymous\)) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1690
+>>
+stream
+Gau0D>Bed\&:Vs/Qq+T_(s@-OVmIaeG$EArgUum2Ym"0D>HT51jdc;>4-FG7#nTkc%4B!#jI,hX\LI_ur"/HY.0*[-@!#+n33ZKcnLP1d+(2CapjPN_S\Aa!-lPSe#,1.j^5)19Z:-lB_>l,WJ,/k&`Wm*3o``J`>;[h55SXcjYu]hn>/=T%IJ;]4rZ:KFB5_35]=OD*B(.I$^4Ni'DuT_qR4bWX2n.7#@.=sI0=4$;nT2c"TCe+``t%W,YWUe^gC@?"kM,%;7_+iBQpi.GQRbE'g3*)Q#%j(ba_W_\1H@h7iuOl4on+Z3;*/bba+'o@l*MZaUfD>X+4p_Y<;^,1"iW!`oC_6[,D+"C``j\]2>NQs+4V3U%:J43gO-pX#-[(J)_KN30WMK[m?U&8<-:2>&LXr%r/f+C[Rn)H.nCU<\/)_V-\^VDM=Z[!Fm5+:4Xaj';>A!BKp;S03Nicn.Zh^V'sQ]W4r1,F/:S@8D"Q_\^]=`;]r"\!A.fSK2?ps>/<tCaChU9&TJs*%o_o%:4"r,4MDGCUarcG%MrS.;U=KaF3.3U&(tQ,#pdkGCG@M,O;<mm<#J>%e7:S/skVu*;XBn#OZ_e5b]4BQp!WbIn)Vn][*!I=jG\r*-,?5UW@0BT3ZD0D,@`q4@cdadd]F>1eTnjAYp!oerP!2^QQ+Mgrp<M)Y*b]s\6/"(4kN<t7VN*+o65c(Oh,lA+WYVGt65UX>(e^5@7B@=ZO%4<mOn1+S52FKrW_PFI\!2_WbD4;*L)cf77?/je`V0qq.=6mK4cNAi,d7uhL93?\YO=4n/$'9c:MC;YR6kOpV7A;+?U5a"lT/?N]qMcZ5^ufk;)B<MF-/dT<Lh&YL*GJ>S4a>b$F6h7SC-sCV7uo/PU\\&njtm7WTVV'm1^95WQS"9.gtK^P#*T/FcQCBMO0Kp]SRLqe_ScBLAOo*S`gk%Dg8DL,ot-SWL1ime)3<QLGUmJHhqp1c%'.UR]!ICS(__3>3+GXd62jPGah[;:^^=NF#IME4LioeY$fo90QgUPNE\)T9dI3a:/c8!_W6aK;a*1E:*+V1NqjhK0INIQ5564ufBU\U;[4Y4FO!nhjtF;+B.n:s*:hJ^cG)rL.mT^4]#+BdcsJMp$=OVgo#[O!qt7f5a+57#?q%5ZSJAmaa7W`*]u.\9L\kq(/p>KBhrZUO96Pg$hKs)52YOR!&O`/f-"eS6-]-[ehK92lcsOT#DSbr@$[C8T3.!o\:-ES!'/\Erm^b4Bo<BI^Mk])jA0L7rp4u$GP80r?/JE<%b3TQ,ULV1unZBT[Hojsd&_,PGq8H\'q8[JA=Q.%e`ULV/;S#(u?PaG_?hQriY8LKH9[DI3?]Fjon8_mcX&]]aN)tj)6^JB`\[VMHEsH>jH#b+]+a:uIOLn9is2<9Y",Lh-MOc\;M5bSa`J8+f9sQr6?2DeB+Bk+GOr-s^]=49l^1,_Dc@P!-c\Jf'__eP,@$u4->;UIB:D:g]K][u0bd,?o0`3_5ia?5I8tW(.*ic7&Tp>,aeF\tQEcfA3\o?U7Lk!=bet]qmW_Z#"/1\03Kpa'Q3GNnU15-7%36BH+0tEE^Kj1(&)jIrrIlICRBMYRZ]8U2i#[T13f,<b/Q0Xcu18upA-F6uED_ND<?=StLQ/G*_5DSG?Q8UFq&0(pENCIDGZ!,BF]n^"Ri]l8'7fN~>endstream
 endobj
 xref
-0 7
+0 9
 0000000000 65535 f 
-0000000020 00000 n 
-0000000069 00000 n 
-0000000126 00000 n 
-0000000196 00000 n 
-0000000271 00000 n 
-0000003430 00000 n 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000872 00000 n 
+0000000931 00000 n 
 trailer
-<< /Size 7 /Root 1 0 R >>
+<<
+/ID 
+[<1cc51cbf3c266a5e7bbddeb36014b763><1cc51cbf3c266a5e7bbddeb36014b763>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
 startxref
-3566
+2712
 %%EOF
