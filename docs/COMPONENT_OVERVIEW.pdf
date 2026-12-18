@@ -1,75 +1,86 @@
 %PDF-1.4
-%ASCII-PDF
+%“Œ‹ž ReportLab Generated PDF document (opensource)
 1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
+>>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
 endobj
 3 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
 endobj
 4 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
 endobj
 5 0 obj
-<< /Length 3761 >>
-stream
-BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
-0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
-BT /F2 23 Tf 0.090 0.196 0.302 rg 48.0 760.0 Td (APPLICATION COMPONENTS) Tj ET
-BT /F1 9 Tf 0.322 0.380 0.420 rg 48.0 739.0 Td (Frontend / backend responsibility map  |  18 Dec 2026) Tj ET
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 700.0 Td (01  Runtime components) Tj ET
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 681.0 Td (BROWSER - React single-page app: screens, navigation, selectors, cards and interactions.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 677 m 545 677 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 666.0 Td (BROWSER - localStorage: learning progress, course state, audition position and preferences.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 662 m 545 662 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 651.0 Td (LOCAL MACHINE - Vite / Node.js: frontend development server and /api proxy.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 647 m 545 647 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 636.0 Td (LOCAL MACHINE - FastAPI / Python: transcription, TTS, subtitles and image endpoint orchestration.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 632 m 545 632 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 621.0 Td (LOCAL RUNTIME - FFmpeg, faster-whisper, Piper and yt-dlp: audio and subtitle processing.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 617 m 545 617 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 606.0 Td (EXTERNAL - Pixabay, YouTube and Hugging Face: image search, video/subtitle source and model downloads.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 602 m 545 602 l S
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 581.0 Td (02  Feature map) Tj ET
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 562.0 Td (WORDS - course data + browser progress storage.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 558 m 545 558 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 547.0 Td (AUDITION - sentence content, audio playback and local audition progress.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 543 m 545 543 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 532.0 Td (MICROPHONE - browser capture -> POST /api/transcribe -> faster-whisper.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 528 m 545 528 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 517.0 Td (ICELANDIC TTS - POST /api/tts/is -> Piper -> WAV playback.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 513 m 545 513 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 502.0 Td (VIDEO - YouTube player + POST /api/youtube-subtitles -> yt-dlp.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 498 m 545 498 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 487.0 Td (IMAGES - POST /api/word-image -> Pixabay -> local files/manifest.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 483 m 545 483 l S
-BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 472.0 Td (GRAMMAR / TESTS - local content, questions, feedback and browser state.) Tj ET
-0.835 0.871 0.902 RG 0.7 w 50 468 m 545 468 l S
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 447.0 Td (03  Architecture boundaries) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 428.0 Td (Current state is primarily local to the browser and machine. Authentication, cloud database, Supabase,) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 416.0 Td (PostgreSQL and RabbitMQ are not part of the inspected runtime; treat them as future architecture only.) Tj ET
-BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 389.0 Td (04  Quality boundaries) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 370.0 Td (Test browser rendering separately from backend health. Test API contracts separately from third-party) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 358.0 Td (availability. Test persistence with a controlled browser profile. Test model-dependent behavior only) Tj ET
-BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 346.0 Td (after validating model files and runtime dependencies.) Tj ET
-endstream
+<<
+/BaseFont /Symbol /Name /F4 /Subtype /Type1 /Type /Font
+>>
 endobj
 6 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+<<
+/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/PageMode /UseNone /Pages 9 0 R /Type /Catalog
+>>
+endobj
+8 0 obj
+<<
+/Author (\(anonymous\)) /CreationDate (D:20261218011242+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261218011242+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (\(anonymous\)) /Trapped /False
+>>
+endobj
+9 0 obj
+<<
+/Count 1 /Kids [ 6 0 R ] /Type /Pages
+>>
+endobj
+10 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1316
+>>
+stream
+Gatn&gN)%,&;KZP'RQgd(*t"j[T?45\"7SUe`J.+);d^?8jZ/_$iioIgNUJtAP5c8Q_PE-73$L@iQ%"E%9*,UeT\;"GTXiaap-UOGR:fkGnAlKAUO4Eb\h_2NYOrWAA]t&XY:#s)Fr''1n*,q!#BuWB-CB[q.YIdS^EsN(PX9l:^@<maFnM;'-N16cjAKhg>`l:(\@IIonSJ#qX,+_gjPXKh-SsX&+:Y?#NB)ur4Fs7pD86Q-0TW0$+c7/q_PH=hi"?A=MEroU[TZtfCJ5AD$\DHZ@[&uUW\%MEOCNS6Db;e`cIC6kVtBNXdKB(aVkL525C:RS*Y@)Z\)3O4N!6Lq+g!Ji1oX"I!31j<GM!!fI<$/kap5LO7.N;4p[dsZ"k2B1F5]t`sDi\jr]:93Oa)SWtn:7K;4K4'cGaVct`bb'Yf2k,\!q%+_P#n@[`5Q*-MNm_IQ:-0?TO2Dc`*=2G=1q;p_JMZJ\N)c;6f@f#@6Te5\#o0qqt0a@':;jBnt.HKf,lgmL]8p7R+M/*ml$F5K7:I1>fNgCfe\RETrjJjP?[6q''K;+cP81t-[Z$8Y@4VUPX5-o"M2PTe[WLI.s9J`kR\/SYmj@Hj:Eq/9a<RHm$FVh_m.$<0a_!8$P0@<>l=[8<2fj;NkI>"V.<`@Y\rfO/%/D(4PkL_Zp(-Wb1Iqe3hRhRr2AN^2UUdc_LSW0rf.C&/lErGXe7djq<f`Vc1k@(t6.On\AJs1+X!?^8p5f^]_<3rmEY/>5<SQdh2[j:8i$:VXnfHE>)qDEWci72_F";KB=p>\B%6NH:'SL5oM/\IV_")@YpZSk)]i:P<(`8W6N,GAHb4PW]Y!VF)iCFaT%&0`#V,)Gl:oVeVt`1-DPk8\5-64;+pl@VoX,q%fgpJf&@RQ9f)7ftPKZGYpHQ0$JSohVKe%P4p%h[lkV0K'NOq_T\4(Gt"0lA5d!cCFREVqDIbG9t34b4as\EGe-Hml;HbTj'OE&f9,pfp1K$:hWo0M'g6$;iK4%YO'6Q\2]^X.T!:_-kQbYA^cJ)A7O't\5A.UbJ5t6lIq&kp-Zc4]#1R7M:gM`6L3'-CT`3^,U<94O3$G>cWQ@<R?l",(]0$`X-&"3>Qo$[ROS#D1i0C?6Ue31l`P-Ke*cTr^n()Tl6f8I;c;]n72ZkTeZ0ROECVT!DD5#^QK_%!sgmi9N`L]1QIaBo30:JQIZJR@C(>D<SR)&pHJPbM$JeHc-"Q(tEZ]:A!<L)?p2RRF;FJB+:Fd-,d$<Z+M<2?Be7;>hdrdK)K]<P>M;Iuk%0/LsK6iR?a@;p>%_qBP$DRO]~>endstream
 endobj
 xref
-0 7
+0 11
 0000000000 65535 f 
-0000000020 00000 n 
-0000000069 00000 n 
-0000000126 00000 n 
-0000000196 00000 n 
-0000000271 00000 n 
-0000004084 00000 n 
+0000000061 00000 n 
+0000000122 00000 n 
+0000000229 00000 n 
+0000000341 00000 n 
+0000000446 00000 n 
+0000000523 00000 n 
+0000000727 00000 n 
+0000000795 00000 n 
+0000001075 00000 n 
+0000001134 00000 n 
 trailer
-<< /Size 7 /Root 1 0 R >>
+<<
+/ID 
+[<018ed89afe37580743f72fd458c7196c><018ed89afe37580743f72fd458c7196c>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 8 0 R
+/Root 7 0 R
+/Size 11
+>>
 startxref
-4220
+2542
 %%EOF
