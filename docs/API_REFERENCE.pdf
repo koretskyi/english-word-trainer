@@ -1,125 +1,56 @@
 %PDF-1.4
-%“Œ‹ž ReportLab Generated PDF document (opensource)
+%ASCII PDF
 1 0 obj
-<<
-/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
->>
+<< /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
->>
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
 endobj
 3 0 obj
-<<
-/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
->>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
 endobj
 4 0 obj
-<<
-/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<<
-/BaseFont /ZapfDingbats /Name /F4 /Subtype /Type1 /Type /Font
->>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://pixabay.com/api/docs/)
->> /Border [ 0 0 0 ] /Rect [ 71.19685 312.8661 174.3569 323.8661 ] /Subtype /Link /Type /Annot
->>
-endobj
-7 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/yt-dlp/yt-dlp)
->> /Border [ 0 0 0 ] /Rect [ 71.19685 255.8661 177.9089 266.8661 ] /Subtype /Link /Type /Annot
->>
-endobj
-8 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/SYSTRAN/faster-whisper)
->> /Border [ 0 0 0 ] /Rect [ 71.19685 198.8661 226.8049 209.8661 ] /Subtype /Link /Type /Annot
->>
-endobj
-9 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://ffmpeg.org/)
->> /Border [ 0 0 0 ] /Rect [ 71.19685 141.8661 135.6769 152.8661 ] /Subtype /Link /Type /Annot
->>
-endobj
-10 0 obj
-<<
-/A <<
-/S /URI /Type /Action /URI (https://github.com/rhasspy/piper)
->> /Border [ 0 0 0 ] /Rect [ 71.19685 84.86614 184.5809 95.86614 ] /Subtype /Link /Type /Annot
->>
-endobj
-11 0 obj
-<<
-/Annots [ 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R ] /Contents 15 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 14 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 
-  /Trans <<
-
->> /Type /Page
->>
-endobj
-12 0 obj
-<<
-/PageMode /UseNone /Pages 14 0 R /Type /Catalog
->>
-endobj
-13 0 obj
-<<
-/Author (\(anonymous\)) /CreationDate (D:20261218010734+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20261218010734+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (API Reference) /Trapped /False
->>
-endobj
-14 0 obj
-<<
-/Count 1 /Kids [ 11 0 R ] /Type /Pages
->>
-endobj
-15 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1912
->>
+<< /Length 1441 >>
 stream
-Gau`TD0+Dj&H88.Yod\X(sDC/51(/"gngeMY*mT-Mm3Ga23r%"8X[+2Ik)BM9R1V+2[;^%=@rDVZb+Yg$(1K7qJW_DGWgW'J,li^1'?MQ%SUc65IpW17Fj8C@Z[`/\D[7M&U5A5FXT07Y!lS;%**M%V?M_?\7R[MI"$crP)UA!-;1J8X#4!oImU`$8Lt+cP8IL%iOdj6nU%d\)ngsIW-:&aO5M,Te:Y5SDuTa_+&7-GS%IVeR!aP.95)qD,M5feh?V]A[fDn$]F3%7iE8EnL!Lq]TBdFk&9QP!H67'5e0"<QrSa7F'8kM>,:J@t1"pH]Zd"B9>98J)`:SU-4Bp65!_q^6ZW%8;dhqX"Q#'$37YUu57Z<3V%_)0nN#k4<kfp8e^Om/fIK5,)L?&nlA<iC!V;SgV!b7Z`Y_[nl),L$T<T,q>^tT(_X7(kHp/\a];jE]CofA&GUYXO*`J2JM/>ULm3uqf+L5Bhh*LJ0fJA^p&__K5X.ZXR$PT(EDaD7.;ForkQhZsM@"Ys4Wprk"cKoA9Pcl?X[IgkpN^`'#^#2';=ep4fa4JtCN.PT'l#Dp'-'4;@YWDZ0L4uO=H@Znn<QNd>1p]F/2co.IS#VSllD$XG,HOaY#f-0nus5V2m'SI1P=fB8YD9Q/;L:61f&MSQ74'D2aC-L`qr?qg^fSrY$1@)=q>9BeKn/+3JKlV1[,3%70l.K]`(mY)R#U;2;,H5c"H,^"N9HYC>_6XlilQ\b))CA/eBs^+(m6BZ3Cr2FW.g&7?(3qC0R"S?r"pbG216d`q8&>saI6Nu>n&B%98fOQ]'iE8RLKWEbCAPsbg#bJ.8)Y\G7EfplIS[kKjoQBkq3'!'3^rKR9OsOS9-2PM>n7[I<Wt9XChWVdOG)l2#j51E,P5V<,>$qh,L9k%;AmKJ$t1$V+A;on-i7)AaKgKHp_]u]ofJ[9d:)#[T8dsBg&,o=2Zu^%Wm`1CU]KL"MPq)m,!gZH``#0GJqOQml+Zo&jSkOCmSTmRY]Rhl=\NO6'N<+a6;JQf3.%e2<Rr/#'=?:G7[$qZn"0JHT'RHpYBHfL)<Psk7E2<`GlR0!VXlTVGTC4IY3dcgJEa&MFq\!D#cBD'7q+*+ajIcgrW_mBb1g`hd=7=!n$7Tsc)6@s&VpR\R\oWT79?DL+j\Q>?Ff1q]7;(-oKl;c)#ap8:q6%M4p\NQI9u[^5MrUPIsm4[[VL"+r#]%LCW#Al("U+g\@GG&:KOP7-8=!pF'E&'IQ"Y^DG<-q&b5g:OW&+*DG@e_DF@U.DMrI9M6JVbP2N8OfYOur8#:agSrOS?YkhZ,r,f.qn\!&17`bFg?Jn@o<3(9TgeEO8aX?cS.APPAE#LV`_.j-jo-:k'E,$hl<j-g3YGG7[+'A-i<G1MT$eF0'%8(E*R/>l5QaJF_SpL3f]?WZWe'2i)odKq]Q)o)+&b2\]-t=<Tc=nP)cojUL<jE_n=T]taq>\L^Ze"K8r.Pq#FmC,MFDa?GY'oPbQnu9$VE,bj5BRmVbI5]WM&H#T1iGUE'l=%aV"%rf3ii)X9<uEt"7)I&_;_56ZS%n`qIY]]4Cs,@F$M!->3KuEDeSL9V>Bk9X.D]'b@;M"<P7h,_"l\6QaA&WWuo'iB])8Uq]GZRr+.u.onK%#nk4B)HtNonbDa^c-ui$i7=1TXdiD?N'VRRX6D,R$AQMk"I57,9KV_D7>S+MoBhurbM@"puo*0t"+i3X&b`2PS/PU=>O>eZ+<MZhIKVigd\b$"O`13\]%jf1GinnHR2HI##H'B!mDr;t:fTF0)>3B#j#6i[:pe.MW^'KG6<h6<0P9)`Janl7i+`gs`YlS*KY"k6`&2U#o'ML'L$G$tr6C&<fX2?LObNbK\)d=U(lR*]<o:5"*ZXNNs%_'ud<4-V1<OhlAUCH7r~>endstream
+0.10 0.16 0.25 rg
+BT /F2 19 Tf 56 774 Td (03  Runtime dependencies) Tj ET
+0.86 0.89 0.93 RG 0.8 w 56 756 m 539 756 l S
+BT /F2 11.5 Tf 56 718 Td (Pixabay) Tj ET
+0.24 0.29 0.36 rg BT /F1 9.5 Tf 56 699 Td (Retrieves images for application flashcards.) Tj ET
+0.12 0.34 0.75 rg BT /F1 8.5 Tf 56 683 Td (https://pixabay.com/api/docs/) Tj ET
+BT /F2 11.5 Tf 56 636 Td (yt-dlp) Tj ET
+0.24 0.29 0.36 rg BT /F1 9.5 Tf 56 617 Td (Retrieves available subtitles from YouTube videos.) Tj ET
+0.12 0.34 0.75 rg BT /F1 8.5 Tf 56 601 Td (https://github.com/yt-dlp/yt-dlp) Tj ET
+BT /F2 11.5 Tf 56 554 Td (faster-whisper) Tj ET
+0.24 0.29 0.36 rg BT /F1 9.5 Tf 56 535 Td (Locally installed AI model that converts recorded speech into text.) Tj ET
+0.12 0.34 0.75 rg BT /F1 8.5 Tf 56 519 Td (https://github.com/SYSTRAN/faster-whisper) Tj ET
+BT /F2 11.5 Tf 56 472 Td (FFmpeg) Tj ET
+0.24 0.29 0.36 rg BT /F1 9.5 Tf 56 453 Td (Converts audio files into formats used by speech recognition.) Tj ET
+0.12 0.34 0.75 rg BT /F1 8.5 Tf 56 437 Td (https://ffmpeg.org/) Tj ET
+BT /F2 11.5 Tf 56 390 Td (Piper) Tj ET
+0.24 0.29 0.36 rg BT /F1 9.5 Tf 56 371 Td (Locally installed text-to-speech engine used to generate spoken audio, including Icelandic speech.) Tj ET
+0.12 0.34 0.75 rg BT /F1 8.5 Tf 56 355 Td (https://github.com/rhasspy/piper) Tj ET
+0.88 0.90 0.93 RG 0.7 w 56 42 m 539 42 l S
+0.45 0.49 0.55 rg BT /F1 7.5 Tf 56 27 Td (ENGLISH WORD TRAINER  /  API REFERENCE) Tj ET
+endstream
 endobj
 xref
-0 16
+0 7
 0000000000 65535 f 
-0000000061 00000 n 
-0000000122 00000 n 
-0000000229 00000 n 
-0000000341 000000 n 
-0000000446 00000 n 
-0000000529 00000 n 
-0000000710 00000 n 
-0000000894 00000 n 
-0000001087 00000 n 
-0000001258 00000 n 
-0000001443 00000 n 
-0000001692 00000 n 
-0000001762 00000 n 
-0000002043 00000 n 
-0000002104 00000 n 
+0000000020 00000 n 
+0000000069 00000 n 
+0000000126 00000 n 
+0000000262 00000 n 
+0000000332 00000 n 
+0000000407 00000 n 
 trailer
-<<
-/ID [<8679a2a8d4099d84e29bf9532b592131><8679a2a8d4099d84e29bf9532b592131>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 13 0 R
-/Root 12 0 R
-/Size 16
->>
+<< /Size 7 /Root 1 0 R >>
 startxref
-4108
+1899
 %%EOF
