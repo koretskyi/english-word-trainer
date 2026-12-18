@@ -1,0 +1,86 @@
+%PDF-1.4
+%ASCII-PDF
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 5382 >>
+stream
+BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
+0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
+BT /F2 23 Tf 0.090 0.196 0.302 rg 48.0 760.0 Td (TEST STRATEGY) Tj ET
+BT /F1 9 Tf 0.322 0.380 0.420 rg 48.0 739.0 Td (QA approach and automation roadmap  |  Draft baseline  |  18 Dec 2026) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 700.0 Td (01  Quality objectives) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 681.0 Td (Verify that study language drives learning content; answers and progress remain consistent; browser) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 669.0 Td (audio and local speech services fail safely; external integrations do not crash the app; and API) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 657.0 Td (behavior is predictable.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 630.0 Td (02  Test levels) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 611.0 Td (UNIT - Pure functions, content validation, language/storage helpers and progression rules.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 607 m 545 607 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 596.0 Td (COMPONENT - React rendering, card states, answer feedback, selectors and error states.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 592 m 545 592 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 581.0 Td (INTEGRATION - Vite proxy, transcription, TTS, subtitles, image lookup and local cache.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 577 m 545 577 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 566.0 Td (SYSTEM / E2E - Complete user workflows across screens and persistence.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 562 m 545 562 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 551.0 Td (REGRESSION - Previously working behavior after each relevant change.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 547 m 545 547 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 526.0 Td (03  Test types) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 507.0 Td (- Functional: expected behavior for each user action.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 490.0 Td (- Negative: invalid input, denied permissions, silence, missing services and provider outages.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 473.0 Td (- Compatibility: desktop browsers, microphone permissions and audio playback.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 456.0 Td (- Persistence: localStorage across reloads and language changes.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 439.0 Td (- API: methods, payloads, headers, status codes, media types and validation.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 422.0 Td (- Exploratory: repeated clicks, refresh mid-flow and stale local data.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 395.0 Td (04  Automation approach) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 376.0 Td (The repository currently has a Node built-in test runner script and a production build check. Cypress is) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 364.0 Td (not configured. Study Cypress on the course project first; apply it to this app after the relevant) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 352.0 Td (course topics are complete.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 335.0 Td (Recommended layers: fast unit/content tests; API checks for FastAPI; Cypress E2E for stable browser) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 323.0 Td (workflows; CI execution after the local suite is reliable. Keep tests independent and isolate browser) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 311.0 Td (data.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 284.0 Td (05  Test data and isolation) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 265.0 Td (Use a dedicated browser profile or clear only test data. Do not use personal learning progress as) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 253.0 Td (disposable test data. Prefer deterministic words and sentences. Mock external services for repeatable) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 241.0 Td (E2E tests and keep separate provider integration checks.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 214.0 Td (06  Risks and mitigations) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 195.0 Td (Provider availability - mock in E2E; keep a small integration smoke suite.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 191 m 545 191 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 180.0 Td (Browser permissions - explicitly grant/deny microphone permission in separate tests.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 176 m 545 176 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 165.0 Td (localStorage coupling - isolated profiles and deterministic setup/teardown.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 161 m 545 161 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 150.0 Td (Local models/runtime - document versions and validate /health before integration tests.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 146 m 545 146 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 125.0 Td (07  Quality gates) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 106.0 Td (Before merge: unit/content tests pass; production build succeeds; affected API checks pass; critical E2E) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 94.0 Td (workflows pass once introduced; no open blocker defect. Record tests not run and external dependencies) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 82.0 Td (unavailable. A successful build alone does not verify a feature.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000020 00000 n 
+0000000069 00000 n 
+0000000126 00000 n 
+0000000196 00000 n 
+0000000271 00000 n 
+0000005705 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+5841
+%%EOF
