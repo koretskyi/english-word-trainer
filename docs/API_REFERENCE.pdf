@@ -1,0 +1,66 @@
+%PDF-1.4
+%ASCII-PDF
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3107 >>
+stream
+BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
+0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
+BT /F2 23 Tf 0.090 0.196 0.302 rg 48.0 760.0 Td (API REFERENCE) Tj ET
+BT /F1 9 Tf 0.322 0.380 0.420 rg 48.0 739.0 Td (Local FastAPI service  |  Endpoint inventory  |  18 Dec 2026) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 700.0 Td (01  Service topology) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 681.0 Td (Backend: http://127.0.0.1:8001) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 677 m 545 677 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 666.0 Td (Frontend: http://localhost:5173) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 662 m 545 662 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 651.0 Td (Vite forwards frontend /api/* requests to the local FastAPI service.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 647 m 545 647 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 636.0 Td (Health check: GET /health) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 632 m 545 632 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 611.0 Td (02  Endpoint inventory) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 592.0 Td (GET /health - no request body; returns service health status.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 575.0 Td (POST /api/transcribe - raw audio body; headers: X-Whisper-Model, X-Transcription-Mode, X-Transcription-) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 563.0 Td (Language, X-Expected-Word.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 546.0 Td (POST /api/tts/is - JSON text; successful response is WAV audio.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 529.0 Td (POST /api/youtube-subtitles - JSON fields: url, startTime, endTime.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 512.0 Td (POST /api/word-image - JSON fields: word, context, imageKey, force.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 485.0 Td (03  Runtime dependencies) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 466.0 Td (Transcription depends on faster-whisper and FFmpeg audio conversion. Icelandic TTS depends on Piper) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 454.0 Td (model files. Subtitle retrieval uses yt-dlp. Image lookup depends on Pixabay configuration and local) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 442.0 Td (image cache. Distinguish dependency failures from routing and request-validation failures.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 415.0 Td (04  Contract verification notes) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 396.0 Td (This reference records endpoint paths, methods and input fields identified in the backend source. Exact) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 384.0 Td (response JSON schemas and all status-code branches are intentionally not fabricated; confirm them from) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 372.0 Td (the live implementation or OpenAPI schema before strict API assertions.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 355.0 Td (No PUT, PATCH or DELETE endpoint was found in the inspected backend main.py. Do not assume CRUD support) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 343.0 Td (exists.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000020 00000 n 
+0000000069 00000 n 
+0000000126 00000 n 
+0000000196 00000 n 
+0000000271 00000 n 
+0000003430 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3566
+%%EOF
