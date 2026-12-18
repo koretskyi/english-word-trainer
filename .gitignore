@@ -12,3 +12,12 @@ backend/__pycache__/
 
 .cache/
 /public/images/a2/
+
+# Local Python virtual environment
+backend/venv/
+
+# Local audio test file
+backend/test.wav
+
+# Local QA audit cache
+qa-audit/
