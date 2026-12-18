@@ -1,0 +1,139 @@
+%PDF-1.4
+%ASCII-PDF
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 6311 >>
+stream
+BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
+0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
+BT /F2 23 Tf 0.090 0.196 0.302 rg 48.0 760.0 Td (TEST PLAN) Tj ET
+BT /F1 9 Tf 0.322 0.380 0.420 rg 48.0 739.0 Td (Functional, integration and regression coverage  |  Draft baseline  |  18 Dec 2026) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 700.0 Td (01  Purpose and scope) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 681.0 Td (Defines the checks required to assess the current locally running English Word Trainer application. This) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 669.0 Td (is a planned test baseline, not a test execution report. The product uses a React/Vite frontend, a local) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 657.0 Td (FastAPI service and browser localStorage.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 640.0 Td (In scope: navigation, language selection, learning cards, Audition, microphone transcription, Icelandic) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 628.0 Td (TTS, YouTube subtitles and playback, image lookup/cache, grammar, assessments and the documented API.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 616.0 Td (Out of scope: authentication, cloud database, Supabase, PostgreSQL, RabbitMQ, production deployment and) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 604.0 Td (load testing.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 577.0 Td (02  Environment) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 558.0 Td (- Frontend: http://localhost:5173 \(Vite\).) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 541.0 Td (- Backend: http://127.0.0.1:8001 \(FastAPI\).) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 524.0 Td (- Runtime: Node.js, npm, Python 3.12 and FFmpeg on PATH.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 507.0 Td (- Dependencies: Pixabay, YouTube and local speech models; record outages separately.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 490.0 Td (- Use a clean browser profile for first-run checks and a disposable profile for reset/persistence) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 478.0 Td (tests.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 451.0 Td (03  Priority model) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 432.0 Td (P0 - Core workflow unavailable, data corruption or major blocker.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 428 m 545 428 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 417.0 Td (P1 - Important feature broken or major regression.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 413 m 545 413 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 402.0 Td (P2 - Minor issue, edge case or cosmetic defect.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 398 m 545 398 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 377.0 Td (04  Functional scenarios) Tj ET
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 358.0 Td (APP-001 | P0 | Application loads - Main screen renders without fatal error.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 354 m 545 354 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 343.0 Td (APP-002 | P1 | Backend unavailable - Recoverable error; UI remains usable.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 339 m 545 339 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 328.0 Td (APP-003 | P1 | Navigation - All primary sections open and return.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 324 m 545 324 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 313.0 Td (LANG-001 | P1 | Interface language - RU / UK / EN / IS / DE / FR labels update.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 309 m 545 309 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 298.0 Td (LANG-002 | P1 | Study language - EN / IS / DE / FR content updates.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 294 m 545 294 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 283.0 Td (LANG-003 | P1 | Language separation - Prompt and target languages are not mixed.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 279 m 545 279 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 268.0 Td (STUDY-001 | P0 | Open word card - Word, translation and controls render.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 264 m 545 264 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 253.0 Td (STUDY-002 | P1 | Correct answer - Correct state and progress update.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 249 m 545 249 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 238.0 Td (STUDY-003 | P1 | Incorrect answer - Correction and retry flow are clear.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 234 m 545 234 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 223.0 Td (STUDY-004 | P1 | Refresh persistence - Progress remains after reload.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 219 m 545 219 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 208.0 Td (AUD-001 | P1 | Audition sentence - Sentence uses selected study language.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 204 m 545 204 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 193.0 Td (AUD-002 | P1 | Audition audio - Audio matches displayed sentence.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 189 m 545 189 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 178.0 Td (MIC-001 | P1 | Microphone granted - Transcription is returned and evaluated.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 174 m 545 174 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 163.0 Td (MIC-002 | P1 | Microphone denied - Clear recoverable permission error.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 159 m 545 159 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 148.0 Td (MIC-003 | P1 | Silence/noise - No false success; useful feedback.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 144 m 545 144 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 133.0 Td (TTS-001 | P1 | Icelandic TTS - Valid request returns playable WAV.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 129 m 545 129 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 118.0 Td (VIDEO-001 | P1 | Subtitle retrieval - Text or controlled unavailable result.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 114 m 545 114 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 103.0 Td (IMG-001 | P1 | Image lookup - Image or controlled error is shown.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 99 m 545 99 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 88.0 Td (IMG-002 | P1 | Image cache - Matching cached asset is reused.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 84 m 545 84 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 73.0 Td (GRAM-001 | P1 | Grammar content - Lesson matches selected language/level.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 69 m 545 69 l S
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 2708 >>
+stream
+BT /F2 8 Tf 0.322 0.380 0.420 rg 48.0 812.0 Td (ENGLISH WORD TRAINER  |  QA DOCUMENTATION) Tj ET
+0.835 0.871 0.902 RG 0.7 w 48 802 m 547 802 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 790.0 Td (TEST-001 | P1 | Vocabulary assessment - Questions, score and completion work.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 786 m 545 786 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 775.0 Td (API-001 | P0 | GET /health - Service returns health status.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 771 m 545 771 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 760.0 Td (API-002 | P1 | POST /api/transcribe - Audio and headers follow implemented contract.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 756 m 545 756 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 745.0 Td (API-003 | P1 | POST /api/tts/is - Valid JSON returns WAV.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 741 m 545 741 l S
+BT /F1 7.8 Tf 0.161 0.220 0.271 rg 52.0 730.0 Td (API-004 | P1 | Invalid API input - Controlled validation/error response.) Tj ET
+0.835 0.871 0.902 RG 0.7 w 50 726 m 545 726 l S
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 705.0 Td (05  Regression checklist) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 686.0 Td (After a change, recheck startup, language switching, one complete learning-card flow, progress after) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 674.0 Td (refresh, Audition sentence/audio, microphone if audio code changed, API health and the feature directly) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 662.0 Td (affected.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 635.0 Td (06  Execution and defect reporting) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 616.0 Td (Record build/commit, date, browser, environment, test data, actual result, status \(Pass / Fail / Blocked) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 604.0 Td (/ Not Run\), evidence and linked defect. Defects need reproduction steps, expected vs actual result,) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 592.0 Td (severity and frequency.) Tj ET
+BT /F2 13 Tf 0.157 0.471 0.659 rg 48.0 565.0 Td (07  Entry and exit criteria) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 546.0 Td (Entry: correct branch/build, dependencies installed, services start, test profile prepared. Exit: all) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 534.0 Td (P0/P1 scenarios executed or explicitly blocked; no open P0 defects; P1 failures triaged; regression) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 522.0 Td (results and known limitations recorded.) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 505.0 Td (Important: this document defines planned coverage. It does not claim that scenarios have been executed) Tj ET
+BT /F1 8.4 Tf 0.114 0.161 0.208 rg 52.0 493.0 Td (or passed.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000020 00000 n 
+0000000069 00000 n 
+0000000132 00000 n 
+0000000202 00000 n 
+0000000277 00000 n 
+0000006640 00000 n 
+0000006776 00000 n 
+0000009536 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+9672
+%%EOF
