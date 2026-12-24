@@ -81,7 +81,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
             method: "POST",
             headers: {
               "Content-Type": blob.type || "application/octet-stream",
-              "X-Expected-Word": expectedWord,
+              ...(transcriptionMode === "sentence" ? {} : { "X-Expected-Word": expectedWord }),
               "X-Whisper-Model": whisperModel,
               "X-Transcription-Mode": transcriptionMode,
               "X-Transcription-Language": language,
