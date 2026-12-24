@@ -419,6 +419,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
     setVoiceError("");
     const capture = startAutoVoiceCapture({
       expectedWord: sentence.text,
+      t,
       transcriptionMode: "sentence",
       silenceMs: 1300,
       noSpeechTimeoutMs: 5000,
