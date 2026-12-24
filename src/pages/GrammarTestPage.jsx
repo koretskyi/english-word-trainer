@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext.jsx";
 import { courseStorageKey } from "../utils/courseStorage.js";
 import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
 import { ASSESSMENT_CONTENT } from "../data/grammar/assessmentContent.js";
@@ -107,7 +107,7 @@ function loadContextImage(imageKey, word, context) {
   if (!contextImageCache.has(key)) {
     const request = fetch("/api/word-image", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
       body: JSON.stringify({ word, context, imageKey })
     }).then(async (response) => {
       const data = await response.json();
