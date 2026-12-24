@@ -21,7 +21,7 @@ function TheoryView({ topics, t, interfaceLanguage }) {
           <section className="grammar-theory-block">
             <div className="grammar-theory-label">{t("ui.grammar.formula")}</div>
             <div className="grammar-formula">
-              {topic.formula.split("\n").map((line) => {
+              {formula.split("\n").map((line) => {
                 const separator = line.indexOf(":");
                 return (
                   <div className="grammar-formula-line" key={line}>
