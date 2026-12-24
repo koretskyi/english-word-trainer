@@ -1,3 +1,4 @@
+import asyncio
 import gc
 import hashlib
 import html
@@ -30,6 +31,7 @@ logger = logging.getLogger("uvicorn.error")
 # Keep only the currently selected model in memory to avoid loading Medium and Small together.
 _whisper_model = None
 _whisper_model_size = None
+_whisper_model_lock = threading.Lock()
 
 
 def get_whisper_model(model_size: str = "medium"):
@@ -56,6 +58,26 @@ def get_whisper_model(model_size: str = "medium"):
                 detail=f"Не удалось загрузить локальную модель Whisper {model_size}: {error}",
             ) from error
     return _whisper_model
+
+
+def transcribe_audio_samples(audio_samples, model_size: str, whisper_language: str, expected_word: str, is_sentence_mode: bool):
+    """Serialize model loading/inference and consume the lazy segments in the worker thread."""
+    with _whisper_model_lock:
+        model = get_whisper_model(model_size)
+        hotwords = expected_word if not is_sentence_mode and expected_word and len(expected_word) <= 80 else None
+        segments, _ = model.transcribe(
+            audio_samples,
+            language=whisper_language,
+            hotwords=hotwords,
+            beam_size=1,
+            max_new_tokens=128 if is_sentence_mode else 8,
+            vad_filter=True,
+            condition_on_previous_text=False,
+        )
+        raw_transcript = " ".join(segment.text.strip() for segment in segments).strip()
+        recognized_words = re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", raw_transcript, flags=re.UNICODE)
+        transcript = " ".join(recognized_words if is_sentence_mode else recognized_words[:2])
+        return transcript, raw_transcript
 
 
 def normalize_spoken_word(value: str) -> str:
@@ -271,9 +293,9 @@ async def transcribe_audio(request: Request):
     logger.info("Whisper audio received: %d bytes; content-type=%s", len(audio), request.headers.get("content-type", "unknown"))
 
     try:
-        # MediaRecorder sends WebM/Opus (or the browser's supported audio format).
-        # FFmpeg decodes it to mono 16 kHz float audio for faster-whisper.
-        decoded = subprocess.run(
+        # FFmpeg runs outside the event loop so other API requests remain responsive.
+        decoded = await asyncio.to_thread(
+            subprocess.run,
             [
                 "ffmpeg", "-hide_banner", "-loglevel", "error",
                 "-i", "pipe:0",
@@ -305,25 +327,19 @@ async def transcribe_audio(request: Request):
     requested_language = request.headers.get("x-transcription-language", "en").strip().lower()
     whisper_language = requested_language if requested_language in {"en", "is", "de", "fr"} else "en"
     logger.info("Whisper decoded audio: %.2f seconds; model=%s; mode=%s; language=%s", audio_samples.size / 16000, model_size, transcription_mode, whisper_language)
-    model = get_whisper_model(model_size)
+    expected_word = request.headers.get("x-expected-word", "").strip()
     try:
-        expected_word = request.headers.get("x-expected-word", "").strip()
-        # Single-word cards use a hotword hint and short output; audition mode
-        # transcribes the complete spoken sentence without forcing its wording.
-        hotwords = expected_word if not is_sentence_mode and expected_word and len(expected_word) <= 80 else None
-        segments, _ = model.transcribe(
+        transcript, raw_transcript = await asyncio.to_thread(
+            transcribe_audio_samples,
             audio_samples,
-            language=whisper_language,
-            hotwords=hotwords,
-            beam_size=1,
-            max_new_tokens=128 if is_sentence_mode else 8,
-            vad_filter=True,
-            condition_on_previous_text=False,
+            model_size,
+            whisper_language,
+            expected_word,
+            is_sentence_mode,
         )
-        raw_transcript = " ".join(segment.text.strip() for segment in segments).strip()
-        recognized_words = re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", raw_transcript, flags=re.UNICODE)
-        transcript = " ".join(recognized_words if is_sentence_mode else recognized_words[:2])
         logger.info("Whisper result (%s): raw=%r final=%r", "full sentence" if is_sentence_mode else "limited to 2 words", raw_transcript, transcript)
+    except HTTPException:
+        raise
     except Exception as error:
         raise HTTPException(status_code=500, detail=f"Ошибка локального распознавания Whisper: {error}") from error
 
@@ -399,7 +415,7 @@ async def youtube_subtitles(payload: SubtitleRequest):
             url,
         ]
         try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=120)
+            result = await asyncio.to_thread(subprocess.run, command, capture_output=True, text=True, timeout=120)
         except subprocess.TimeoutExpired as error:
             raise HTTPException(status_code=504, detail="YouTube слишком долго отвечает. Попробуй ещё раз.") from error
 
