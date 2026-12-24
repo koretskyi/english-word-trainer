@@ -481,6 +481,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     setAutoVoiceStatus("listening");
     const capture = startAutoVoiceCapture({
       expectedWord: targetText,
+      t,
       transcriptionMode: "sentence",
       language: studyLanguage,
       whisperModel: "medium",
