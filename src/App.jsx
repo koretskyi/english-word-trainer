@@ -7,6 +7,7 @@ import GrammarPage from "./pages/GrammarPage.jsx";
 import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import LanguageSettings from "./components/LanguageSettings.jsx";
 import { useLanguage } from "./i18n/LanguageContext.jsx";
+import { formatWordCount, getCountCategory } from "./i18n/plurals.js";
 import { getEnglishCardTranslations, toEnglishCourseCard } from "./data/courses/english.js";
 import { WORD_COURSES } from "./data/courses/wordCourses.js";
 import { STUDY_LANGUAGES } from "./i18n/languages.js";
@@ -890,7 +891,7 @@ function StudyPage({
       <div className="level-selector">
         <div className="level-label-group">
           <label htmlFor="study-level">{t("card.level")}</label>
-          <span className="level-word-count">{levelWordCount} {t("card.words")}</span>
+          <span className="level-word-count">{formatWordCount(interfaceLanguage, levelWordCount)}</span>
         </div>
         <select id="study-level" value={selectedLevel}
           onChange={(event) => setSelectedLevel(event.target.value)}>
@@ -962,7 +963,7 @@ function StudyPage({
 
       <div className="stats-review-title-row">
         <h4>{t("stats.wordsOnReview").replace("{level}", statsLevel)}</h4>
-        <span className="stats-review-total">{t("stats.reviewTotal").replace("{count}", String(statsLevelWords.length))}</span>
+        <span className="stats-review-total">{formatWordCount(interfaceLanguage, statsLevelWords.length)}</span>
       </div>
       <div className="stats-level-tabs" role="tablist" aria-label={t("stats.levelAria")}>
         {levels.map((level) => {
@@ -996,11 +997,7 @@ function StudyPage({
                 <ReviewLadder stage={item.stage} compact />
                 <span className="review-word-due">
                   {t("stats.due")} <strong>{Math.max(1, item.remaining)}</strong>{" "}
-                  {Math.max(1, item.remaining) === 1
-                    ? t("stats.card")
-                    : Math.max(1, item.remaining) >= 2 && Math.max(1, item.remaining) <= 4
-                      ? t("stats.cards")
-                      : t("stats.cardsMany")}
+                  {t(`stats.${getCountCategory(interfaceLanguage, Math.max(1, item.remaining)) === "one" ? "card" : getCountCategory(interfaceLanguage, Math.max(1, item.remaining)) === "few" ? "cards" : "cardsMany"}`)}
                 </span>
               </li>
             ))}
