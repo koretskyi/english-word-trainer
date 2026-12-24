@@ -19,21 +19,23 @@ This document maps the current React implementation by responsibility. It distin
 
 | Page | Current responsibility | Important behavior / test points |
 |---|---|---|
-| StudyPage.jsx | Vocabulary card flow, answer entry, feedback and previous/next navigation. | Displays current card/level; validates entered answer; retry resets answer; navigation is bounded by first/last card. |
+| Study view (defined in App.jsx) | Vocabulary card flow, letter entry, voice answer and feedback. | Answer is checked on the last letter; an incorrect answer is revealed and typed again; no previous/next navigation. |
 | AuditionPage.jsx | Sentence listening and speaking practice; masked sentence entry; audio and microphone workflows; progress/review state. | Uses study-language sentence/target translations; microphone permissions and ASR are external/runtime-sensitive. |
 | GrammarPage.jsx | Localized grammar learning with Practice and Theory tabs. | Loads SIMPLE_TENSES and SIMPLE_TENSE_QUESTIONS for selected study language. |
-| GrammarTestPage.jsx | Grammar practice and full assessment implementation. | App mounts the full assessment with all sections; assessment composition is data-driven. |
+| GrammarTestPage.jsx | Grammar practice and full assessment implementation. | Mounted by GrammarPage for practice and by App for the full assessment. |
 | VideoPage.jsx | YouTube-based listening/video learning, subtitle cues, sentence exercises and completion tracking. | URL validation, YouTube iframe loading, subtitle API, time-range handling, completion persistence. |
-| AdminPage.jsx | Create/edit/delete sentence content. | Required fields; one-word target; exactly one {word} placeholder; reveal-letter index validation; confirmation before delete. |
+| Admin view (defined in App.jsx) | Create/edit/delete cards and manage the video library. | Required fields; one-word target; exactly one {word} placeholder; confirmation before delete. |
 
 ## Other source components
 
 | Component / file | Role | Notes |
 |---|---|---|
 | LanguageSettings.jsx | Language selection UI. | Interface and study-language controls are separate concepts. |
-| LetterGap.jsx / WordGap.jsx | Masked answer-entry controls. | Shared by vocabulary and sentence practice; verify revealed letters and disabled/retry states. |
+| LetterGap.jsx | Masked answer-entry control (imported as WordGap). | Shared by vocabulary, audition and video practice; verify revealed letters and disabled states. |
 | CorrectFeedback.jsx | Reusable correct-answer feedback. | Used in learning flows where pronunciation/answer feedback is shown. |
 | VocabularyTestPage.jsx | Separate vocabulary test component exists in source. | Not selected by the inspected main navigation branch in App.jsx; do not document it as a currently reachable main-nav page. |
+
+**Unused files:** pages/StudyPage.jsx, pages/AdminPage.jsx and components/WordGap.jsx are not used by the running application. Do not edit them expecting a visible change.
 
 ## Data modules and utilities
 
@@ -44,7 +46,7 @@ This document maps the current React implementation by responsibility. It distin
 | src/utils/courseProgress.js | Reads/writes course progress with a versioned multi-course record and English legacy migration. | Do not leak English progress into other study languages; preserve other course entries on writes. |
 | src/utils/courseStorage.js | Builds language-specific localStorage keys; English retains historical key names. | Switching study language should isolate language-scoped records. |
 | src/utils/autoVoice.js | Shared automatic voice capture helper. | Microphone permission, device availability, recording lifecycle and browser support. |
-| src/utils/storage.js | Legacy sentence storage helper. | Check parse failure fallback and localStorage availability where used. |
+| src/utils/storage.js | Unused legacy helper; imports a file that does not exist. | Not part of the running application. |
 
 ## Application navigation and state model
 

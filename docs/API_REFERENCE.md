@@ -38,7 +38,7 @@ Purpose: transcribe recorded audio for word pronunciation or full-sentence Audit
 | x-whisper-model | small or medium; unsupported values fall back to medium. Default: medium. |
 | x-transcription-mode | sentence selects full-sentence transcription; otherwise word mode is used. Default: word. |
 | x-transcription-language | en, is, de, fr; unsupported values fall back to en. Default: en. |
-| x-expected-word | Optional target-word hint used in word mode; can be passed as a hotword hint. |
+| x-expected-word | Optional. In word mode it is used as a hotword hint. In sentence mode the frontend sends the whole sentence; the backend does not use it as a hint. **Known issue:** characters outside ISO-8859-1 (for example ’ in French) make the browser request fail. |
 
 200 response fields: text (recognized text), expected (target hint), is_correct (boolean for word mode; null for sentence mode), edit_distance (integer for word mode; null for sentence mode), engine (model/runtime description). Word mode limits recognized output to at most two words. Sentence mode returns the full recognized sentence.
 

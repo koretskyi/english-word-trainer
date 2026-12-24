@@ -9,7 +9,7 @@ This plan defines functional, integration and regression testing for the current
 ### In scope
 
 - Application startup and visible navigation; interface-language and study-language settings.
-- Vocabulary cards, CEFR level selection, answer validation, retry/next/previous navigation, progress and review scheduling.
+- Vocabulary cards, CEFR level selection, answer validation, automatic answer checking, progress and review scheduling.
 - Audition sentence listening/speaking, masking, audio playback, microphone recording and sentence progress.
 - Grammar theory/practice and the full assessment.
 - Video library, YouTube player, subtitle retrieval, time-range selection and completion tracking.
@@ -36,7 +36,7 @@ This plan defines functional, integration and regression testing for the current
 | Languages | Interface: ru, uk, en, is, de, fr. Study: en, is, de, fr. |
 | Levels | A1, A2, B1, B2, C1. |
 | Vocabulary | One known card, one unknown card, one review-stage card per test language. |
-| Admin sentence | Valid one-word target; exactly one {word} placeholder; optional reveal positions. |
+| Admin sentence | Valid one-word target; exactly one {word} placeholder; no reveal-position field. |
 | Video | Valid public YouTube URL with English captions; invalid host; valid URL with no captions; short and long time ranges. |
 | API payloads | Empty audio, valid recorded audio, unsupported language header, blank/overlong TTS text, invalid YouTube host, missing Pixabay key. |
 
@@ -56,15 +56,15 @@ This plan defines functional, integration and regression testing for the current
 
 ### EWT-003 — Correct and incorrect answer | P0
 
-**Steps:** Submit a correct answer; repeat with an incorrect answer; inspect feedback and correct answer display; retry.
+**Steps:** Fill all letters correctly; on another card fill them incorrectly, then type the revealed word.
 
-**Expected:** Correctness is accurate; incorrect answer shows expected word; retry clears input and restores editable state.
+**Expected:** The answer is checked on the last letter; an incorrect answer reveals the word, clears the input and is recorded once.
 
-### EWT-004 — Previous/next card boundaries | P1
+### EWT-004 — "I don't know" action | P1
 
-**Steps:** Use Next through cards; attempt Next on final card; use Previous; attempt Previous on first card.
+**Steps:** Select "I don't know" on an unanswered card; type the revealed word.
 
-**Expected:** Navigation changes card within bounds; boundary controls are disabled or otherwise prevent invalid movement.
+**Expected:** The word is recorded as incorrect once and the card can be completed. The word cards have no Previous/Next navigation.
 
 ### EWT-005 — Progress persistence | P0
 
@@ -134,7 +134,7 @@ This plan defines functional, integration and regression testing for the current
 
 ### EWT-016 — Admin sentence validation | P1
 
-**Steps:** Submit blank fields, multiword target, missing/duplicate {word}, malformed reveal positions and valid record.
+**Steps:** Submit blank fields, multiword target, missing/duplicate {word} and a valid record.
 
 **Expected:** Invalid records are rejected with feedback; valid record is saved.
 

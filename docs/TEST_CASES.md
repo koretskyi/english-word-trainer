@@ -51,43 +51,39 @@ These cases are written for manual execution now and can later be automated. All
 
 **Expected result:** Workspace uses Icelandic course data; interface language remains the previously selected language.
 
-### TC-004 — Submit correct vocabulary answer | P0
+### TC-004 — Correct vocabulary answer | P0
 
 **Preconditions:** Study page open with a known card.
 
 **Steps:**
 
-1. Enter the exact target word.
-2. Submit/check the answer.
-3. Inspect feedback.
+1. Fill every letter of the target word.
+2. Do not press anything: the answer is checked when the last letter is entered.
 
-**Expected result:** Correct feedback appears; card state/progress updates according to current implementation.
+**Expected result:** Correct feedback appears, progress is recorded once, and the next card opens automatically.
 
-### TC-005 — Submit incorrect vocabulary answer and retry | P0
+### TC-005 — Incorrect vocabulary answer | P0
 
 **Preconditions:** Study page open with a known card.
 
 **Steps:**
 
-1. Enter an incorrect word.
-2. Submit.
-3. Verify expected answer.
-4. Select retry.
+1. Fill every letter so that the word is wrong.
+2. Check the revealed answer and the cleared input.
+3. Type the correct word.
 
-**Expected result:** Incorrect feedback and correct target are shown; retry clears the input and permits another attempt.
+**Expected result:** The correct word is shown and the input is cleared; typing the correct word completes the card. Only the first (incorrect) attempt is recorded.
 
-### TC-006 — Navigate card boundaries | P1
+### TC-006 — "I don't know" action | P1
 
-**Preconditions:** Study page has more than one card.
+**Preconditions:** Study page open with an unanswered card.
 
 **Steps:**
 
-1. Navigate to first card.
-2. Try Previous.
-3. Navigate to last card.
-4. Try Next.
+1. Select "I don't know".
+2. Type the revealed word.
 
-**Expected result:** No index underflow/overflow; boundary navigation is disabled or safely blocked.
+**Expected result:** The word is revealed and recorded as incorrect once; typing it completes the card. The word cards have no Previous/Next navigation.
 
 ### TC-007 — Persist course progress after reload | P0
 
@@ -231,13 +227,13 @@ These cases are written for manual execution now and can later be automated. All
 
 **Steps:**
 
-1. Submit empty form.
-2. Enter multiword target.
-3. Enter template with no {word}.
-4. Enter template with two placeholders.
-5. Submit valid one-word sentence.
+1. Submit the empty form.
+2. Enter a multiword target.
+3. Enter a template with no {word}.
+4. Enter a template with two placeholders.
+5. Submit a valid one-word card.
 
-**Expected result:** Invalid inputs are rejected; valid sentence saves with selected CEFR level and reveal positions.
+**Expected result:** Invalid inputs are rejected; the valid card is saved with the selected CEFR level. The form has no field for revealed-letter positions.
 
 ### TC-019 — Persist Admin edits and custom sentences | P1
 
@@ -251,6 +247,8 @@ These cases are written for manual execution now and can later be automated. All
 4. Reload and inspect list.
 
 **Expected result:** Built-in override and custom sentence remain present after reload.
+
+**Known issue:** edits to the Russian sentence and Russian word of a built-in card are lost after reload. Edits and deletions in non-English courses are also not persisted.
 
 ### TC-020 — Delete Admin sentence with confirmation | P2
 
