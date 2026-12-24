@@ -1,4 +1,5 @@
-export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "medium", transcriptionMode = "word", language = "en", onStatus, onText, onError, onNoSpeech, onLevel, silenceMs = 700, maxRecordingMs = 20000, speechConfirmMs = 350, calibrationMs = 500, noSpeechTimeoutMs = 3000 }) {
+export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "medium", transcriptionMode = "word", language = "en", onStatus, onText, onError, onNoSpeech, onLevel, silenceMs = 700, maxRecordingMs = 20000, speechConfirmMs = 350, calibrationMs = 500, noSpeechTimeoutMs = 3000, t }) {
+  const message = (key, fallback) => typeof t === "function" ? t(key) : fallback;
   let recorder = null;
   let stream = null;
   let audioContext = null;
@@ -33,7 +34,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
   const start = async () => {
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        throw new Error("Запись аудио не поддерживается этим браузером. Попробуй Chrome или Edge.");
+        throw new Error(message("ui.voice.unsupported", "Audio recording is not supported by this browser. Try Chrome or Edge."));
       }
 
       stream = await navigator.mediaDevices.getUserMedia({
@@ -60,7 +61,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
         stopped = true;
         stream?.getTracks().forEach((track) => track.stop());
         onStatus?.("idle");
-        onError?.("Не удалось записать звук. Попробуй ещё раз.");
+        onError?.(message("ui.voice.recordingFailed", "Could not record audio. Please try again."));
       };
       recorder.onstop = async () => {
         stream?.getTracks().forEach((track) => track.stop());
@@ -70,7 +71,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
         chunks = [];
         if (!blob.size) {
           onStatus?.("idle");
-          onError?.("Не удалось записать звук. Попробуй ещё раз.");
+          onError?.(message("ui.voice.recordingFailed", "Could not record audio. Please try again."));
           return;
         }
         onStatus?.("transcribing");
@@ -91,7 +92,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
           });
           const data = await response.json().catch(() => ({}));
           if (cancelled) return;
-          if (!response.ok) throw new Error(data.detail || data.error || `Ошибка сервера (${response.status}).`);
+          if (!response.ok) throw new Error(data.detail || data.error || message("ui.voice.serverError", `Server error (${response.status}).`));
           console.info("[voice] Whisper response", {
             status: response.status,
             engine: data.engine,
@@ -100,11 +101,11 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
             isCorrect: data.is_correct,
             editDistance: data.edit_distance,
           });
-          if (!data.text?.trim()) throw new Error("Whisper не распознал слово. Попробуй произнести его ещё раз.");
+          if (!data.text?.trim()) throw new Error(message("ui.voice.notRecognized", "Speech was not recognized. Please try saying it again."));
           if (!cancelled) onText?.(data.text.trim(), data);
         } catch (error) {
           if (!cancelled && error.name !== "AbortError") {
-            onError?.(error.message || "Ошибка отправки аудио на локальный Whisper.");
+            onError?.(error.message || message("ui.voice.sendFailed", "Could not send audio to local speech recognition."));
           }
         } finally {
           transcriptionController = null;
@@ -179,8 +180,8 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
       stream?.getTracks().forEach((track) => track.stop());
       onStatus?.("idle");
       onError?.(error.name === "NotAllowedError"
-        ? "Разреши доступ к микрофону в браузере."
-        : error.message || "Не удалось включить микрофон. Проверь подключение.");
+        ? message("ui.voice.permission", "Allow microphone access in your browser.")
+        : error.message || message("ui.voice.microphone", "Could not start the microphone. Check the connection."));
     }
   };
 
