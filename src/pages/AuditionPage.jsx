@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import WordGap, { createWordGapOpenedPositions } from "../components/LetterGap.jsx";
 import CorrectFeedback from "../components/CorrectFeedback.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
-import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext.jsx";
 import { getEnglishCardTranslations } from "../data/courses/english.js";
 import { courseStorageKey } from "../utils/courseStorage.js";
 
@@ -27,7 +27,7 @@ function AuditionWordImage({ sentence, t }) {
       try {
         const response = await fetch("/api/word-image", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
           body: JSON.stringify({
             word,
             context: sentence?.pixabayQuery ?? String(sentence?.englishTemplate || "").replace("{word}", word),
