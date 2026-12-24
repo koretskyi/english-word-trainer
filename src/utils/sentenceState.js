@@ -18,10 +18,11 @@ function isValidSentence(sentence) {
   );
 }
 
-export function loadSentenceState(language = "en", courseSentences = [], storage = globalThis.localStorage) {
+export function loadSentenceState(language = "en", courseSentences = [], storage = null) {
   const storageKey = courseStorageKey("english-word-trainer-v1", language);
   try {
-    const saved = storage.getItem(storageKey);
+    const storageApi = storage || globalThis.localStorage;
+    const saved = storageApi.getItem(storageKey);
     if (saved !== null) {
       const parsed = JSON.parse(saved);
       const deletedBuiltInIds = Array.isArray(parsed?.deletedBuiltInIds)
