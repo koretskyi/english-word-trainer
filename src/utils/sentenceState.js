@@ -18,9 +18,8 @@ function isValidSentence(sentence) {
   );
 }
 
-function loadSentenceState(language = "en", courseSentences = [], storage = globalThis.localStorage) {
-  const courseSentences = language === "en" ? SENTENCES : (WORD_COURSES[language] || []);
-  const storageKey = courseStorageKey(STORAGE_KEY, language);
+export function loadSentenceState(language = "en", courseSentences = [], storage = globalThis.localStorage) {
+  const storageKey = courseStorageKey("english-word-trainer-v1", language);
   try {
     const saved = storage.getItem(storageKey);
     if (saved !== null) {
