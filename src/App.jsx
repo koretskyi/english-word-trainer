@@ -88,10 +88,6 @@ function loadSentenceState(language = "en") {
           const merged = {
             ...sentence,
             ...savedOverrides,
-            // Russian card text is canonical source data. Older localStorage
-            // overrides may contain a translated sentence in these fields.
-            russian: sentence.russian,
-            russianWord: sentence.russianWord,
             // Preserve canonical locale entries when an older localStorage
             // override contains only a partial translations object.
             translations: savedOverrides.translations
@@ -2201,7 +2197,8 @@ function AppContent({ studyLanguage }) {
   }
 
   function saveSentence(sentence) {
-    const base = SENTENCES.find((item) => item.id === sentence.id);
+    const builtInSentences = studyLanguage === "en" ? SENTENCES : (WORD_COURSES[studyLanguage] || []);
+    const base = builtInSentences.find((item) => item.id === sentence.id);
     const savedSentence = base ? { ...base, ...sentence } : sentence;
     setSentenceState((current) => {
       const exists = current.sentences.some((item) => item.id === sentence.id);
@@ -2236,7 +2233,8 @@ function AppContent({ studyLanguage }) {
   }
 
   function deleteSentence(id) {
-    const isBuiltIn = SENTENCES.some((item) => item.id === id);
+    const builtInSentences = studyLanguage === "en" ? SENTENCES : (WORD_COURSES[studyLanguage] || []);
+    const isBuiltIn = builtInSentences.some((item) => item.id === id);
     setSentenceState((current) => {
       const overrides = { ...current.overrides };
       delete overrides[id];
