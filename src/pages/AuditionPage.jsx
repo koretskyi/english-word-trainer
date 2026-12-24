@@ -368,17 +368,6 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     return () => window.clearTimeout(timer);
   }, [dontKnowCountdown]);
 
-  // Фиксируем слово в прогрессе аудирования после правильного ответа.
-  useEffect(() => {
-    if (result !== "correct" || !sentence?.word) return;
-    const completedWord = getTargetWord(sentence, studyLanguage).toLowerCase();
-    setAuditionCompletedWords((current) => {
-      const levelWords = Array.isArray(current[selectedLevel]) ? current[selectedLevel] : [];
-      if (levelWords.includes(completedWord)) return current;
-      return { ...current, [selectedLevel]: [...levelWords, completedWord] };
-    });
-  }, [result, sentence?.id, sentence?.word, studyLanguage]);
-
   useEffect(() => {
     try {
       localStorage.setItem(courseStorageKey(AUDITION_PROGRESS_KEY, studyLanguage), JSON.stringify(auditionCompletedWords));
@@ -469,6 +458,16 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     setMicLevel(0);
   }
 
+  function markCurrentWordCompleted() {
+    if (!sentence?.word) return;
+    const completedWord = getTargetWord(sentence, studyLanguage).toLowerCase();
+    setAuditionCompletedWords((current) => {
+      const levelWords = Array.isArray(current[selectedLevel]) ? current[selectedLevel] : [];
+      if (!completedWord || levelWords.includes(completedWord)) return current;
+      return { ...current, [selectedLevel]: [...levelWords, completedWord] };
+    });
+  }
+
   function startVoiceInput() {
     if (!targetText || !voiceModeActiveRef.current || result === "correct") return;
     window.clearTimeout(retryTimerRef.current);
@@ -523,6 +522,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
           confettiTimerRef.current = window.setTimeout(() => setVoiceConfetti(false), 1400);
           setWordAnswers(Object.fromEntries(wordTokens.map((token) => [token.id, [...token.value]])));
           setSpeechError("");
+          markCurrentWordCompleted();
           setResult("correct");
           voiceModeActiveRef.current = false;
           setVoiceModeActive(false);
