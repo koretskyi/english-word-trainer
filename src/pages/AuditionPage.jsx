@@ -60,7 +60,7 @@ function AuditionWordImage({ sentence, t }) {
 
   if (status === "loading") return <div className="word-image-placeholder" aria-live="polite">{t("card.imageLoading")}</div>;
   if (status !== "ready" || !image?.src) return <div className="word-image-placeholder is-empty">{t("card.imageMissing")}</div>;
-  return <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}><img src={image.src} alt={`Иллюстрация к предложению: ${word}`} loading="eager"
+  return <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}><img src={image.src} alt={t("card.imageAlt").replace("{word}", word)} loading="eager"
     onLoad={() => setImageLoaded(true)}
     onError={() => { setImage(null); setImageLoaded(false); setStatus("error"); }} /></figure>;
 }
