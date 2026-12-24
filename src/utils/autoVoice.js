@@ -1,3 +1,4 @@
+import { getStoredInterfaceLanguage } from "../i18n/LanguageContext.jsx";
 export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "medium", transcriptionMode = "word", language = "en", onStatus, onText, onError, onNoSpeech, onLevel, silenceMs = 700, maxRecordingMs = 20000, speechConfirmMs = 350, calibrationMs = 500, noSpeechTimeoutMs = 3000, t }) {
   const message = (key, fallback) => typeof t === "function" ? t(key) : fallback;
   let recorder = null;
@@ -86,6 +87,7 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
               "X-Whisper-Model": whisperModel,
               "X-Transcription-Mode": transcriptionMode,
               "X-Transcription-Language": language,
+              "X-Interface-Language": getStoredInterfaceLanguage(),
             },
             body: blob,
             signal: transcriptionController.signal,
