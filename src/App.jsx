@@ -14,6 +14,7 @@ import { readCourseProgress, writeCourseProgress } from "./utils/courseProgress.
 import { courseStorageKey } from "./utils/courseStorage.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
+import { REVIEW_INTERVALS, normalizeWord, selectNextSentence } from "./utils/learningScheduler.js";
 
 
 
@@ -118,12 +119,7 @@ function loadSentenceState(language = "en") {
 }
 
 
-const REVIEW_INTERVALS = [5, 10, 20, 40, 80, 160];
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
-
-function normalizeWord(word) {
-  return String(word || "").trim().toLowerCase();
-}
 
 function renderRussianSentence(sentence, targetWord) {
   sentence = String(sentence || "").replace(/\.+\s*$/, "");
@@ -174,44 +170,6 @@ function loadLearningData(language = "en") {
     console.error("Ошибка загрузки прогресса:", error);
   }
   return { version: 1, completedCount: 0, words: {}, stats: emptyStats };
-}
-
-function selectNextSentence(sentences, learningData) {
-  const unique = new Map();
-  sentences.forEach((sentence) => {
-    const key = normalizeWord(sentence.word);
-    if (key && !unique.has(key)) unique.set(key, sentence);
-  });
-
-  const entries = Array.from(unique.entries());
-  const due = entries
-    .filter(([key]) => {
-      const state = learningData.words[key];
-      return state && state.status === "REVIEW" &&
-        state.dueAt <= learningData.completedCount;
-    })
-    .sort((a, b) => {
-      const left = learningData.words[a[0]];
-      const right = learningData.words[b[0]];
-      return (left.dueAt - right.dueAt) || ((left.order || 0) - (right.order || 0));
-    });
-
-  if (due.length) return due[0][1];
-
-  const fresh = entries.find(([key]) => {
-    const state = learningData.words[key];
-    return !state || state.status === "NEW";
-  });
-  if (fresh) return fresh[1];
-
-  // No new words and no review item due yet: continue with the nearest review.
-  const soonest = entries
-    .filter(([key]) => learningData.words[key]?.status === "REVIEW")
-    .sort((a, b) =>
-      (learningData.words[a[0]].dueAt - learningData.words[b[0]].dueAt) ||
-      ((learningData.words[a[0]].order || 0) - (learningData.words[b[0]].order || 0))
-    )[0];
-  return soonest ? soonest[1] : null;
 }
 
 function recordWordAnswer(previous, word, isCorrect) {
