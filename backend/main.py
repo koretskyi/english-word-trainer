@@ -21,11 +21,76 @@ from urllib.parse import urlparse
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from faster_whisper import WhisperModel
 from pydantic import BaseModel
 
 app = FastAPI(title="English Word Trainer Local Whisper API")
+
+BACKEND_ERROR_MESSAGES = {
+    "ru": {
+        "transcribe": "Не удалось обработать аудиозапись. Проверь микрофон и попробуй ещё раз.",
+        "tts": "Не удалось создать аудио. Проверь текст и доступность голосовой модели.",
+        "subtitles": "Не удалось получить английские субтитры. Проверь ссылку и доступность субтитров на YouTube.",
+        "image": "Не удалось найти или загрузить изображение. Попробуй изменить слово или контекст.",
+        "generic": "Не удалось выполнить запрос. Попробуй ещё раз.",
+    },
+    "uk": {
+        "transcribe": "Не вдалося обробити аудіозапис. Перевір мікрофон і спробуй ще раз.",
+        "tts": "Не вдалося створити аудіо. Перевір текст і доступність голосової моделі.",
+        "subtitles": "Не вдалося отримати англійські субтитри. Перевір посилання та доступність субтитрів на YouTube.",
+        "image": "Не вдалося знайти або завантажити зображення. Спробуй змінити слово чи контекст.",
+        "generic": "Не вдалося виконати запит. Спробуй ще раз.",
+    },
+    "en": {
+        "transcribe": "Could not process the audio recording. Check your microphone and try again.",
+        "tts": "Could not generate audio. Check the text and voice model availability.",
+        "subtitles": "Could not retrieve English subtitles. Check the URL and subtitle availability on YouTube.",
+        "image": "Could not find or download an image. Try changing the word or context.",
+        "generic": "The request could not be completed. Please try again.",
+    },
+    "is": {
+        "transcribe": "Ekki tókst að vinna úr hljóðupptökunni. Athugaðu hljóðnemann og reyndu aftur.",
+        "tts": "Ekki tókst að búa til hljóð. Athugaðu textann og hvort talröddin sé tiltæk.",
+        "subtitles": "Ekki tókst að sækja enskan texta. Athugaðu slóðina og hvort texti sé tiltækur á YouTube.",
+        "image": "Ekki tókst að finna eða hlaða niður mynd. Prófaðu annað orð eða samhengi.",
+        "generic": "Ekki tókst að ljúka beiðninni. Reyndu aftur.",
+    },
+    "de": {
+        "transcribe": "Die Audioaufnahme konnte nicht verarbeitet werden. Prüfe das Mikrofon und versuche es erneut.",
+        "tts": "Audio konnte nicht erstellt werden. Prüfe den Text und die Verfügbarkeit der Sprachstimme.",
+        "subtitles": "Englische Untertitel konnten nicht abgerufen werden. Prüfe den Link und die Verfügbarkeit auf YouTube.",
+        "image": "Es konnte kein Bild gefunden oder heruntergeladen werden. Ändere das Wort oder den Kontext.",
+        "generic": "Die Anfrage konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+    },
+    "fr": {
+        "transcribe": "Impossible de traiter l’enregistrement audio. Vérifiez le microphone et réessayez.",
+        "tts": "Impossible de générer l’audio. Vérifiez le texte et la disponibilité de la voix.",
+        "subtitles": "Impossible de récupérer les sous-titres anglais. Vérifiez le lien et leur disponibilité sur YouTube.",
+        "image": "Impossible de trouver ou de télécharger une image. Essayez de modifier le mot ou le contexte.",
+        "generic": "La demande n’a pas pu aboutir. Veuillez réessayer.",
+    },
+}
+
+@app.exception_handler(HTTPException)
+async def localized_http_exception(request: Request, exc: HTTPException):
+    language = request.headers.get("X-Interface-Language", "en").lower()
+    if language not in BACKEND_ERROR_MESSAGES:
+        language = "en"
+    path = request.url.path
+    category = (
+        "transcribe" if path == "/api/transcribe"
+        else "tts" if path == "/api/tts/is"
+        else "subtitles" if path == "/api/youtube-subtitles"
+        else "image" if path == "/api/word-image"
+        else "generic"
+    )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": BACKEND_ERROR_MESSAGES[language][category]},
+        headers=exc.headers,
+    )
+
 logger = logging.getLogger("uvicorn.error")
 
 # Keep only the currently selected model in memory to avoid loading Medium and Small together.
