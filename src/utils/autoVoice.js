@@ -92,7 +92,10 @@ export function startAutoVoiceCapture({ expectedWord = "", whisperModel = "mediu
           });
           const data = await response.json().catch(() => ({}));
           if (cancelled) return;
-          if (!response.ok) throw new Error(data.detail || data.error || message("ui.voice.serverError", `Server error (${response.status}).`));
+          if (!response.ok) {
+            console.warn("[voice] Local transcription request failed", { status: response.status, detail: data.detail || data.error });
+            throw new Error(message("ui.voice.serverError", `Server error ({status}).`).replace("{status}", String(response.status)));
+          }
           console.info("[voice] Whisper response", {
             status: response.status,
             engine: data.engine,
