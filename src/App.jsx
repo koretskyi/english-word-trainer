@@ -781,6 +781,7 @@ function StudyPage({
     setVoiceListening(true);
     const capture = startAutoVoiceCapture({
       expectedWord: sentence.word,
+      t,
       // TEST MODE: use the smaller model on vocabulary cards; VideoPage stays on Medium.
       whisperModel: "small",
       // Whisper must use the selected study language (en/is/de/fr).
