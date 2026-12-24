@@ -8,6 +8,16 @@ import { translate } from "./messages.js";
 
 const PREFERENCES_KEY = "english-word-trainer-language-preferences-v1";
 const LanguageContext = createContext(null);
+export function getStoredInterfaceLanguage() {
+  try {
+    const saved = window.localStorage.getItem(PREFERENCES_KEY);
+    const parsed = saved ? JSON.parse(saved) : null;
+    return isInterfaceLanguage(parsed?.interfaceLanguage) ? parsed.interfaceLanguage : "en";
+  } catch {
+    return "en";
+  }
+}
+
 
 function readInitialPreferences() {
   const defaults = { interfaceLanguage: "ru", studyLanguage: "en" };
