@@ -6,7 +6,7 @@ import VideoPage from "./pages/VideoPage.jsx";
 import GrammarPage from "./pages/GrammarPage.jsx";
 import GrammarTestPage from "./pages/GrammarTestPage.jsx";
 import LanguageSettings from "./components/LanguageSettings.jsx";
-import { useLanguage } from "./i18n/LanguageContext.jsx";
+import { useLanguage, getStoredInterfaceLanguage } from "./i18n/LanguageContext.jsx";
 import { formatWordCount, getCountCategory } from "./i18n/plurals.js";
 import { getEnglishCardTranslations, toEnglishCourseCard } from "./data/courses/english.js";
 import { WORD_COURSES } from "./data/courses/wordCourses.js";
@@ -328,7 +328,7 @@ function speakEnglish(text, onFinished, language = "en") {
       try {
         const response = await fetch("/api/tts/is", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
           body: JSON.stringify({ text }),
         });
 
@@ -499,7 +499,7 @@ const WordImage = ({ sentence, onReady, t }) => {
         // Send the target vocabulary word and its prepared visual context to the backend.
         const response = await fetch("/api/word-image", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
           body: JSON.stringify({
             // All language versions of one vocabulary card use the original English
             // image query, so the backend finds the already downloaded local file.
@@ -1280,7 +1280,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
     try {
       const response = await fetch("/api/youtube-subtitles", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
         body: JSON.stringify(source),
       });
       const raw = await response.text();
