@@ -59,6 +59,28 @@ export function LanguageProvider({ children }) {
     }
   }, [preferences]);
 
+  useEffect(() => {
+    const pageLanguage = {
+      ru: "ru",
+      uk: "uk",
+      en: "en",
+      is: "is",
+      de: "de",
+      fr: "fr",
+    }[preferences.interfaceLanguage] || "en";
+    document.documentElement.lang = pageLanguage;
+    const descriptions = {
+      ru: "Изучай слова и грамматику на примерах, слушай и практикуйся.",
+      uk: "Вивчай слова й граматику на прикладах, слухай і практикуйся.",
+      en: "Learn vocabulary and grammar in context through listening and practice.",
+      is: "Lærðu orðaforða og málfræði í samhengi með hlustun og æfingum.",
+      de: "Lerne Wortschatz und Grammatik im Kontext mit Hörübungen und Praxis.",
+      fr: "Apprenez le vocabulaire et la grammaire en contexte grâce à l’écoute et à la pratique.",
+    };
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute("content", descriptions[preferences.interfaceLanguage] || descriptions.en);
+  }, [preferences.interfaceLanguage]);
+
   const setInterfaceLanguage = useCallback((language) => {
     if (!isInterfaceLanguage(language)) return;
     setPreferences((current) => (
