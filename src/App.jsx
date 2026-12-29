@@ -2221,7 +2221,7 @@ function AppContent({ studyLanguage }) {
         ) : page === "test" ? (
           <GrammarTestPage includeAllSections onStartLearning={(level) => { changeLevel(level); setShowStats(false); setPage("study"); }} />
         ) : page === "video" ? (
-          <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} />
+          <VideoPage videos={videos} completedVideoIds={completedVideoIds} onCompleteVideo={completeVideo} audioEnabled={audioEnabled} />
         ) : (
           <AdminPage sentences={sentences} onSave={saveSentence} onDelete={deleteSentence} videos={videos} onSaveVideo={saveVideo} onDeleteVideo={deleteVideo} />
         )}
