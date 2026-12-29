@@ -36,5 +36,12 @@ export function selectNextSentence(sentences, learningData) {
     const state = words[key];
     return !state || state.status === "NEW";
   });
-  return fresh ? fresh[1] : null;
+  if (fresh) return fresh[1];
+
+  // When no new or due words remain, allow an early practice repeat of the
+  // soonest upcoming review. The caller must keep this repeat out of SRS updates.
+  const upcoming = entries
+    .filter(([key]) => words[key]?.status === "REVIEW" && Number.isFinite(Number(words[key].dueAt)))
+    .sort((a, b) => (a[1] && words[a[0]].dueAt - words[b[0]].dueAt) || ((words[a[0]].order || 0) - (words[b[0]].order || 0)));
+  return upcoming.length ? upcoming[0][1] : null;
 }
