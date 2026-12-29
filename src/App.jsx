@@ -17,7 +17,7 @@ import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./uti
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 import { normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
-import { getWordImageKey } from "./utils/wordImage.js";
+import { getWordImageKey, getLegacyWordImageQueries } from "./utils/wordImage.js";
 
 
 
@@ -458,6 +458,7 @@ const WordImage = ({ sentence, onReady, t }) => {
             word: sentence?.imageWord || word,
             context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyContext: String(sentence?.englishTemplate || "").replace("{word}", word),
+            legacyQueries: getLegacyWordImageQueries(sentence),
             imageKey: getWordImageKey(sentence) || key,
           }),
           signal: controller.signal,
@@ -495,7 +496,7 @@ const WordImage = ({ sentence, onReady, t }) => {
 
     loadWordImage();
     return () => controller.abort();
-  }, [word, sentence?.imageWord, sentence?.pixabayQuery, sentence?.englishTemplate, onReady]);
+  }, [word, sentence?.imageWord, sentence?.pixabayQuery, sentence?.englishTemplate, sentence?.translations, onReady]);
 
   if (status === "loading") {
     return <div className="word-image-placeholder" aria-live="polite">{t ? t("card.imageLoading") : "Подбираю изображение…"}</div>;
