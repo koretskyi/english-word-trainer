@@ -42,6 +42,6 @@ export function selectNextSentence(sentences, learningData) {
   // soonest upcoming review. The caller must keep this repeat out of SRS updates.
   const upcoming = entries
     .filter(([key]) => words[key]?.status === "REVIEW" && Number.isFinite(Number(words[key].dueAt)))
-    .sort((a, b) => (a[1] && words[a[0]].dueAt - words[b[0]].dueAt) || ((words[a[0]].order || 0) - (words[b[0]].order || 0)));
+    .sort((a, b) => (Number(words[a[0]].dueAt) - Number(words[b[0]].dueAt)) || ((words[a[0]].order || 0) - (words[b[0]].order || 0)));
   return upcoming.length ? upcoming[0][1] : null;
 }
