@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import WordGap, { createWordGapOpenedPositions } from "../components/LetterGap.jsx";
 import CorrectFeedback from "../components/CorrectFeedback.jsx";
 import { startAutoVoiceCapture } from "../utils/autoVoice.js";
@@ -29,8 +29,9 @@ function AuditionWordImage({ sentence, t }) {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
           body: JSON.stringify({
-            word,
+            word: sentence?.imageWord || word,
             context: sentence?.pixabayQuery ?? String(sentence?.englishTemplate || "").replace("{word}", word),
+            imageKey: sentence?.sourceId || sentence?.id || word,
           }),
           signal: controller.signal,
         });
@@ -314,7 +315,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     }
   }, [cardIndex, selectedLevel, studyLanguage]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     manualInputRef.current = false;
     voiceModeActiveRef.current = false;
     voiceAttemptIdRef.current += 1;
