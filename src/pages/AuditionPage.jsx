@@ -31,7 +31,7 @@ function AuditionWordImage({ sentence, t }) {
           headers: { "Content-Type": "application/json", "X-Interface-Language": getStoredInterfaceLanguage() },
           body: JSON.stringify({
             word: sentence?.imageWord || word,
-            context: sentence?.pixabayQuery ?? String(sentence?.englishTemplate || "").replace("{word}", word),
+            context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyContext: String(sentence?.englishTemplate || "").replace("{word}", word),
             imageKey: getWordImageKey(sentence) || word,
           }),
