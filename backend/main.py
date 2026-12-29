@@ -24,6 +24,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 from faster_whisper import WhisperModel
 from pydantic import BaseModel
+from image_cache import build_image_cache_identity
 
 app = FastAPI(title="English Word Trainer Local Whisper API")
 
@@ -524,6 +525,7 @@ PIXABAY_IMAGE_DIR = PIXABAY_ROOT / "public" / "images" / "words"
 PIXABAY_MANIFEST = PIXABAY_IMAGE_DIR / "manifest.json"
 PIXABAY_QUERY_CACHE = PIXABAY_ROOT / ".cache" / "pixabay"
 PIXABAY_CACHE_TTL = 24 * 60 * 60
+_image_manifest_lock = threading.Lock()
 
 
 def get_pixabay_api_key() -> str:
@@ -570,6 +572,14 @@ def write_image_manifest(manifest: dict) -> None:
         if temp_manifest:
             temp_manifest.unlink(missing_ok=True)
         raise
+
+def update_image_manifest_entry(key: str, entry: dict) -> None:
+    """Merge one entry into the latest manifest without dropping concurrent updates."""
+    with _image_manifest_lock:
+        manifest = read_image_manifest()
+        manifest[key] = entry
+        write_image_manifest(manifest)
+
 
 
 def safe_image_word(value: str) -> str:
@@ -685,33 +695,37 @@ def get_or_download_word_image(payload: WordImageRequest):
     if not search_query:
         raise HTTPException(status_code=400, detail="Не переданы слово и контекст для поиска изображения.")
 
-    query_hash = hashlib.sha256((f"concept:{image_key}" if image_key else search_query.casefold()).encode("utf-8")).hexdigest()[:24]
-    manifest_key = f"concept:{image_key}" if image_key else f"query:{query_hash}"
-    filename = f"concept-{query_hash}.jpg" if image_key else f"query-{query_hash}.jpg"
+    query_hash, manifest_key, filename = build_image_cache_identity(image_key, search_query)
 
     PIXABAY_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     manifest = read_image_manifest()
     existing = manifest.get(manifest_key)
     if not existing and image_key:
+        # Migrate the previous ID-only concept entry only when its search query
+        # still matches. A changed word/query must never inherit the old image.
+        legacy_concept = manifest.get(f"concept:{image_key}")
+        if legacy_concept and legacy_concept.get("searchQuery") == search_query:
+            existing = legacy_concept
+
         legacy_context = re.sub(r"\s+", " ", payload.legacyContext.strip())
         legacy_queries = [search_query]
         if legacy_context:
             legacy_query = re.sub(r"\s+", " ", f"{word} {legacy_context}".strip())[:100]
             if legacy_query and legacy_query not in legacy_queries:
                 legacy_queries.append(legacy_query)
-        for legacy_query in legacy_queries:
-            legacy_hash = hashlib.sha256(legacy_query.casefold().encode("utf-8")).hexdigest()[:24]
-            existing = manifest.get(f"query:{legacy_hash}")
-            if existing:
-                break
+        if not existing:
+            for legacy_query in legacy_queries:
+                legacy_hash = hashlib.sha256(legacy_query.casefold().encode("utf-8")).hexdigest()[:24]
+                existing = manifest.get(f"query:{legacy_hash}")
+                if existing:
+                    break
     if not payload.force and existing and existing.get("searchVersion") == 13 and existing.get("searchQuery") == search_query and existing.get("src") and existing.get("provider") == "Pixabay":
         existing_file = PIXABAY_ROOT / "public" / existing["src"].lstrip("/")
         if existing_file.is_file():
             # Promote a legacy query-cache hit to the shared concept key so all
             # later language variants can reuse it without another Pixabay lookup.
             if image_key and manifest_key not in manifest:
-                manifest[manifest_key] = existing
-                write_image_manifest(manifest)
+                update_image_manifest_entry(manifest_key, existing)
             return existing
 
     api_key = get_pixabay_api_key()
@@ -769,7 +783,6 @@ def get_or_download_word_image(payload: WordImageRequest):
         "searchVersion": 13,
         "searchQuery": search_query,
     }
-    manifest[manifest_key] = entry
-    write_image_manifest(manifest)
+    update_image_manifest_entry(manifest_key, entry)
     logger.info("Saved Pixabay image for query %r to %s", search_query, image_path)
     return entry
