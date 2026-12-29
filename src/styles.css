@@ -7815,3 +7815,30 @@ button:disabled {
     animation: none;
   }
 }
+
+
+/* Subtle tactile feedback for the active letter cell. */
+.word-gap-letter {
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+  transform-origin: center bottom;
+}
+
+.word-gap-letter:focus {
+  transform: translateY(-2px) scale(1.07);
+  box-shadow: 0 3px 9px rgba(49, 87, 213, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-gap-letter {
+    transition: none;
+  }
+
+  .word-gap-letter:focus {
+    transform: none;
+    box-shadow: none;
+  }
+}
