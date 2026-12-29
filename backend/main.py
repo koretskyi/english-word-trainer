@@ -24,7 +24,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 from faster_whisper import WhisperModel
 from pydantic import BaseModel, Field
-from image_cache import build_image_cache_identity
+from image_cache import build_image_cache_identity, find_legacy_image_entry
 
 app = FastAPI(title="English Word Trainer Local Whisper API")
 
@@ -704,29 +704,21 @@ def get_or_download_word_image(payload: WordImageRequest):
     existing = manifest.get(manifest_key)
     legacy_cache_hit = False
     if not existing and image_key:
-        # Migrate the previous ID-only concept entry only when its search query
-        # still matches. A changed word/query must never inherit the old image.
-        legacy_concept = manifest.get(f"concept:{image_key}")
-        if legacy_concept and legacy_concept.get("searchQuery") == search_query:
-            existing = legacy_concept
-
-        legacy_context = re.sub(r"\s+", " ", payload.legacyContext.strip())
-        legacy_queries = [search_query]
+        # Search every language-specific legacy query, not only the course
+        # that happened to be opened first.
+        legacy_context = re.sub(r"\\s+", " ", payload.legacyContext.strip())
+        legacy_queries = []
         if legacy_context:
-            legacy_query = re.sub(r"\s+", " ", f"{word} {legacy_context}".strip())[:100]
-            if legacy_query and legacy_query not in legacy_queries:
+            legacy_query = re.sub(r"\\s+", " ", f"{word} {legacy_context}".strip())[:100]
+            if legacy_query:
                 legacy_queries.append(legacy_query)
         for candidate in payload.legacyQueries:
-            candidate_query = re.sub(r"\s+", " ", str(candidate or "").strip())[:100]
+            candidate_query = re.sub(r"\\s+", " ", str(candidate or "").strip())[:100]
             if candidate_query and candidate_query not in legacy_queries:
                 legacy_queries.append(candidate_query)
-        if not existing:
-            for legacy_query in legacy_queries:
-                legacy_hash = hashlib.sha256(legacy_query.casefold().encode("utf-8")).hexdigest()[:24]
-                existing = manifest.get(f"query:{legacy_hash}")
-                if existing:
-                    legacy_cache_hit = legacy_query != search_query
-                    break
+        existing, legacy_cache_hit = find_legacy_image_entry(
+            manifest, image_key, search_query, legacy_queries
+        )
     if (
         not payload.force
         and existing
