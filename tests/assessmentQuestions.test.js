@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shuffleQuestionOptions } from "../src/utils/assessmentQuestions.js";
+import { shuffleQuestionListOptions, shuffleQuestionOptions } from "../src/utils/assessmentQuestions.js";
 
 test("shuffles reading/listening options while preserving the correct answer", () => {
   const question = {
