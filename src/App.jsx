@@ -78,22 +78,22 @@ function loadLearningData(language = "en") {
   return { version: 1, completedCount: 0, words: {}, stats: emptyStats };
 }
 
-function recordWordAnswer(previous, word, isCorrect) {
+function recordWordAnswer(previous, word, isCorrect, updateSchedule = true) {
   const key = normalizeWord(word);
-  const completedCount = previous.completedCount + 1;
+  const completedCount = previous.completedCount + (updateSchedule ? 1 : 0);
   const old = previous.words[key] || { status: "NEW", stage: 0 };
   const words = { ...previous.words };
 
-  if (!isCorrect) {
+  if (updateSchedule && !isCorrect) {
     words[key] = {
       status: "REVIEW",
       stage: 1,
       dueAt: completedCount + REVIEW_INTERVALS[0],
       order: completedCount,
     };
-  } else if (old.status === "NEW") {
+  } else if (updateSchedule && old.status === "NEW") {
     words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
-  } else if (old.status === "REVIEW") {
+  } else if (updateSchedule && old.status === "REVIEW") {
     if (old.stage >= REVIEW_INTERVALS.length) {
       words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
     } else {
@@ -596,6 +596,7 @@ function StudyPage({
   statsLevel,
   setStatsLevel,
   isReview,
+  isEarlyRepeat,
   reviewStage,
   onKnow,
   cardSession,
@@ -1020,7 +1021,7 @@ function StudyPage({
   function recordAnswerOnce(word, isCorrect) {
     if (answerRecordedRef.current) return;
     answerRecordedRef.current = true;
-    onComplete(word, isCorrect);
+    onComplete(word, isCorrect, isEarlyRepeat);
   }
 
   function handleAnswerChange(nextAnswer) {
@@ -2023,10 +2024,10 @@ function AppContent({ studyLanguage }) {
     }
   }, [learningData, studyLanguage, t]);
 
-  function completeWord(word, isCorrect) {
+  function completeWord(word, isCorrect, isEarlyRepeat = false) {
     const key = normalizeWord(word);
     setActiveWordKey(key);
-    setLearningData((previous) => recordWordAnswer(previous, word, isCorrect));
+    setLearningData((previous) => recordWordAnswer(previous, word, isCorrect, !isEarlyRepeat));
   }
 
   function markWordKnown(word) {
@@ -2212,6 +2213,7 @@ function AppContent({ studyLanguage }) {
             onComplete={completeWord}
             onKnow={() => markWordKnown(sentence?.word)}
             isReview={Boolean(sentence && learningData.words[normalizeWord(sentence.word)]?.status === "REVIEW")}
+            isEarlyRepeat={Boolean(sentence && learningData.words[normalizeWord(sentence.word)]?.status === "REVIEW" && Number(learningData.words[normalizeWord(sentence.word)]?.dueAt) > learningData.completedCount)}
             reviewStage={learningData.words[normalizeWord(sentence?.word)]?.stage || 1}
             cardSession={cardSession}
             onAdvance={advanceCard}
