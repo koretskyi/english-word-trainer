@@ -3,7 +3,7 @@ import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext
 import { courseStorageKey } from "../utils/courseStorage.js";
 import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
 import { ASSESSMENT_CONTENT } from "../data/grammar/assessmentContent.js";
-import { shuffleQuestionListOptions } from "../utils/assessmentQuestions.js";
+import { buildFullAssessmentQuestionList } from "../utils/assessmentQuestions.js";
 
 
 function normalizeWord(part) {
@@ -465,14 +465,17 @@ function createFullTestQuestions(language = "en") {
     throw new Error(`Grammar questions are unavailable for study language "${language}".`);
   }
   const vocabulary = createVocabularyQuestions(language);
-  const grammar = shuffleQuestions(grammarRows.map((item, index) => ({
+  const grammar = grammarRows.map((item, index) => ({
     ...item,
     type: "grammar",
     id: `grammar-${index}`
-  })));
-  const reading = shuffleQuestionListOptions(shuffleQuestions(content.reading));
-  const listening = shuffleQuestionListOptions(shuffleQuestions(content.listening));
-  return [...vocabulary, ...grammar, ...reading, ...listening];
+  }));
+  return buildFullAssessmentQuestionList({
+    vocabulary,
+    grammar,
+    reading: content.reading,
+    listening: content.listening,
+  }, shuffleQuestions);
 }
 
 export default function GrammarTestPage({ includeAllSections = false, onStartLearning, practiceQuestions }) {
