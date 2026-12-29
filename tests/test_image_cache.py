@@ -62,6 +62,25 @@ class ImageCacheIdentityTests(unittest.TestCase):
         self.assertIsNone(entry)
         self.assertFalse(is_legacy)
 
+    def test_changed_pixabay_query_does_not_migrate_the_old_word_sentence_image(self):
+        import hashlib
+
+        old_query = "apple I eat an apple every day."
+        old_hash = hashlib.sha256(old_query.casefold().encode("utf-8")).hexdigest()[:24]
+        old_entry = {"src": "/images/words/old-apple.jpg", "searchQuery": old_query}
+        manifest = {f"query:{old_hash}": old_entry}
+
+        entry, is_legacy = find_legacy_image_entry(
+            manifest,
+            "a1_001",
+            "pear green fruit",
+            [old_query],
+            allow_legacy=False,
+        )
+
+        self.assertIsNone(entry)
+        self.assertFalse(is_legacy)
+
 
 if __name__ == "__main__":
     unittest.main()
