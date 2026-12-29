@@ -32,8 +32,14 @@ export function getEnglishCardTranslations(sentence) {
         ? answer
         : promptWord;
     const translation = saved[locale] || {};
-    const sentenceText = String(translation.sentence || fallbackSentence || "").trim();
-    const wordText = String(translation.word || fallbackWord || "").trim();
+    // The admin's Russian fields are the editable source of truth. Older
+    // translations.ru values must not shadow a saved russian/russianWord edit.
+    const sentenceText = String(
+      locale === "ru" ? (fallbackSentence || translation.sentence) : (translation.sentence || fallbackSentence)
+    ).trim();
+    const wordText = String(
+      locale === "ru" ? (fallbackWord || translation.word) : (translation.word || fallbackWord)
+    ).trim();
 
     return sentenceText && wordText
       ? [[locale, { sentence: sentenceText, word: wordText }]]
@@ -95,6 +101,8 @@ export function toEnglishCourseCard(sentence, language = "en") {
           : {},
     }],
     translations: {
+      ...starterTranslations,
+      ...(sentence.translations || {}),
       ...(sentence.russian || sentence.russianWord
         ? {
             ru: {
@@ -103,8 +111,6 @@ export function toEnglishCourseCard(sentence, language = "en") {
             },
           }
         : {}),
-      ...starterTranslations,
-      ...(sentence.translations || {}),
     },
     media: {
       imageQuery: sentence.pixabayQuery || "",
