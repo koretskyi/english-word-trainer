@@ -680,6 +680,7 @@ class WordImageRequest(BaseModel):
     word: str = ""
     context: str
     legacyContext: str = ""
+    legacyQueries: list[str] = []
     imageKey: str = ""
     force: bool = False
 
@@ -700,6 +701,7 @@ def get_or_download_word_image(payload: WordImageRequest):
     PIXABAY_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     manifest = read_image_manifest()
     existing = manifest.get(manifest_key)
+    legacy_cache_hit = False
     if not existing and image_key:
         # Migrate the previous ID-only concept entry only when its search query
         # still matches. A changed word/query must never inherit the old image.
@@ -713,20 +715,33 @@ def get_or_download_word_image(payload: WordImageRequest):
             legacy_query = re.sub(r"\s+", " ", f"{word} {legacy_context}".strip())[:100]
             if legacy_query and legacy_query not in legacy_queries:
                 legacy_queries.append(legacy_query)
+        for candidate in payload.legacyQueries:
+            candidate_query = re.sub(r"\s+", " ", str(candidate or "").strip())[:100]
+            if candidate_query and candidate_query not in legacy_queries:
+                legacy_queries.append(candidate_query)
         if not existing:
             for legacy_query in legacy_queries:
                 legacy_hash = hashlib.sha256(legacy_query.casefold().encode("utf-8")).hexdigest()[:24]
                 existing = manifest.get(f"query:{legacy_hash}")
                 if existing:
+                    legacy_cache_hit = legacy_query != search_query
                     break
-    if not payload.force and existing and existing.get("searchVersion") == 13 and existing.get("searchQuery") == search_query and existing.get("src") and existing.get("provider") == "Pixabay":
+    if (
+        not payload.force
+        and existing
+        and existing.get("searchVersion") == 13
+        and (existing.get("searchQuery") == search_query or legacy_cache_hit)
+        and existing.get("src")
+        and existing.get("provider") == "Pixabay"
+    ):
         existing_file = PIXABAY_ROOT / "public" / existing["src"].lstrip("/")
         if existing_file.is_file():
-            # Promote a legacy query-cache hit to the shared concept key so all
-            # later language variants can reuse it without another Pixabay lookup.
+            # Promote legacy query entries using the new canonical query so all
+            # translated cards share one identity from this point onward.
+            promoted_entry = {**existing, "searchQuery": search_query} if legacy_cache_hit else existing
             if image_key and manifest_key not in manifest:
-                update_image_manifest_entry(manifest_key, existing)
-            return existing
+                update_image_manifest_entry(manifest_key, promoted_entry)
+            return promoted_entry
 
     api_key = get_pixabay_api_key()
     if not api_key:
