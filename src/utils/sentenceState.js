@@ -2,7 +2,7 @@ import { courseStorageKey } from "./courseStorage.js";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 
-function isValidSentence(sentence) {
+function isValidSentence(sentence, language = "en") {
   return Boolean(
     sentence &&
     typeof sentence === "object" &&
@@ -14,6 +14,7 @@ function isValidSentence(sentence) {
     typeof sentence.russian === "string" &&
     typeof sentence.englishTemplate === "string" &&
     sentence.englishTemplate.trim() &&
+    (language !== "en" || sentence.englishTemplate.includes("{word}")) &&
     (sentence.revealIndices == null || Array.isArray(sentence.revealIndices))
   );
 }
@@ -35,14 +36,14 @@ export function loadSentenceState(language = "en", courseSentences = [], storage
 
       if (!Array.isArray(parsed) && parsed?.version === 2 && parsed.overrides && typeof parsed.overrides === "object") {
         overrides = parsed.overrides;
-        userCreated = Array.isArray(parsed.userCreated) ? parsed.userCreated.filter(isValidSentence) : [];
+        userCreated = Array.isArray(parsed.userCreated) ? parsed.userCreated.filter((sentence) => isValidSentence(sentence, language)) : [];
       } else {
         // Migrate the previous full-card array into field-level overrides.
         const savedSentences = Array.isArray(parsed)
           ? parsed
           : Array.isArray(parsed?.sentences) ? parsed.sentences : [];
         const validParsed = savedSentences.filter((sentence) =>
-          isValidSentence(sentence) &&
+          isValidSentence(sentence, language) &&
           !/^(?:a1|a2|b1|b2|c1)_(?:0*(?:5[1-9]|[6-7]\d|80))$/i.test(String(sentence.id))
         );
         for (const savedSentence of validParsed) {
@@ -74,10 +75,10 @@ export function loadSentenceState(language = "en", courseSentences = [], storage
               ? { ...(sentence.translations || {}), ...savedOverrides.translations }
               : sentence.translations,
           };
-          return isValidSentence(merged) ? merged : sentence;
+          return isValidSentence(merged, language) ? merged : sentence;
         });
       const validUserCreated = userCreated.filter((sentence) =>
-        isValidSentence(sentence) && !builtInIds.has(sentence.id)
+        isValidSentence(sentence, language) && !builtInIds.has(sentence.id)
       );
       return {
         sentences: [...mergedBuiltIn, ...validUserCreated],
@@ -90,7 +91,7 @@ export function loadSentenceState(language = "en", courseSentences = [], storage
     console.error("Ошибка загрузки предложений:", error);
   }
   return {
-    sentences: courseSentences.filter(isValidSentence),
+    sentences: courseSentences.filter((sentence) => isValidSentence(sentence, language)),
     overrides: {},
     userCreated: [],
     deletedBuiltInIds: [],
