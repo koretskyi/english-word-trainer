@@ -5,6 +5,7 @@ import { startAutoVoiceCapture } from "../utils/autoVoice.js";
 import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext.jsx";
 import { getEnglishCardTranslations } from "../data/courses/english.js";
 import { courseStorageKey } from "../utils/courseStorage.js";
+import { getWordImageKey } from "../utils/wordImage.js";
 
 // Та же загрузка иллюстрации через backend /api/word-image, что и на вкладке «Слова».
 function AuditionWordImage({ sentence, t }) {
@@ -31,7 +32,7 @@ function AuditionWordImage({ sentence, t }) {
           body: JSON.stringify({
             word: sentence?.imageWord || word,
             context: sentence?.pixabayQuery ?? String(sentence?.englishTemplate || "").replace("{word}", word),
-            imageKey: sentence?.sourceId || sentence?.id || word,
+            imageKey: getWordImageKey(sentence) || word,
           }),
           signal: controller.signal,
         });
