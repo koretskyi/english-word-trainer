@@ -83,8 +83,7 @@ test("early repeats advance the global count without changing the word's SRS sta
   assert.equal(next.stats.daily.count, 3);
 });
 
-test("an early repeat can make a scheduled review due", async () => {
-  const { recordWordAnswer } = await import("../src/utils/learningScheduler.js");
+test("an early repeat can make a scheduled review due", () => {
   const previous = {
     completedCount: 9,
     words: { banana: { status: "REVIEW", stage: 2, dueAt: 10, order: 1 } },
