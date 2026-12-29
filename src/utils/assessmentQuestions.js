@@ -19,3 +19,7 @@ export function shuffleQuestionOptions(question, random = Math.random) {
     correct: options.findIndex((item) => item.correct),
   };
 }
+
+export function shuffleQuestionListOptions(questions) {
+  return questions.map((question) => shuffleQuestionOptions(question));
+}
