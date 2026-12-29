@@ -8,7 +8,7 @@ export function normalizeWord(word) {
  * Select a due review first, otherwise a new word. If all remaining reviews
  * are scheduled for the future, return null instead of reviewing early.
  */
-export function selectNextSentence(sentences, learningData) {
+export function selectNextSentence(sentences, learningData, earlyRepeatSeen = []) {
   const unique = new Map();
   for (const sentence of sentences || []) {
     const key = normalizeWord(sentence?.word);
@@ -41,7 +41,7 @@ export function selectNextSentence(sentences, learningData) {
   // When no new or due words remain, allow an early practice repeat of the
   // soonest upcoming review. The caller must keep this repeat out of SRS updates.
   const upcoming = entries
-    .filter(([key]) => words[key]?.status === "REVIEW" && Number.isFinite(Number(words[key].dueAt)))
+    .filter(([key]) => words[key]?.status === "REVIEW" && Number.isFinite(Number(words[key].dueAt)) && !earlyRepeatSeen.includes(key))
     .sort((a, b) => (Number(words[a[0]].dueAt) - Number(words[b[0]].dueAt)) || ((words[a[0]].order || 0) - (words[b[0]].order || 0)));
   return upcoming.length ? upcoming[0][1] : null;
 }
