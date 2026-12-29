@@ -27,8 +27,12 @@ def find_legacy_image_entry(
     image_key: str,
     search_query: str,
     legacy_queries: list[str],
+    allow_legacy: bool = True,
 ) -> tuple[dict | None, bool]:
     """Find a matching ID-only or old query-keyed image for migration."""
+    if not allow_legacy:
+        return None, False
+
     legacy_concept = manifest.get(f"concept:{image_key}") if image_key else None
     if legacy_concept and legacy_concept.get("searchQuery") == search_query:
         return legacy_concept, False
