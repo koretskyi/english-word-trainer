@@ -23,3 +23,15 @@ export function shuffleQuestionOptions(question, random = Math.random) {
 export function shuffleQuestionListOptions(questions) {
   return questions.map((question) => shuffleQuestionOptions(question));
 }
+
+export function buildFullAssessmentQuestionList(
+  { vocabulary = [], grammar = [], reading = [], listening = [] },
+  shuffleQuestions = (items) => [...items]
+) {
+  return [
+    ...vocabulary,
+    ...shuffleQuestions(grammar),
+    ...shuffleQuestionListOptions(shuffleQuestions(reading)),
+    ...shuffleQuestionListOptions(shuffleQuestions(listening)),
+  ];
+}
