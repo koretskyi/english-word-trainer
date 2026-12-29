@@ -1387,7 +1387,7 @@ function AdminPage({ sentences, onSave, onDelete, videos, onSaveVideo, onDeleteV
 
 
 
-    if (placeholderCount !== 1) {
+    if (studyLanguage === "en" && placeholderCount !== 1) {
 
       setError(
 
