@@ -1,4 +1,8 @@
 export function shuffleQuestionOptions(question, random = Math.random) {
+  // Array.map passes its index as the second argument. Fall back safely if
+  // this helper is ever used directly as a map callback.
+  if (typeof random !== "function") random = Math.random;
+
   if (!question || !Array.isArray(question.options) || !Number.isInteger(question.correct)
     || question.correct < 0 || question.correct >= question.options.length) {
     return question;
