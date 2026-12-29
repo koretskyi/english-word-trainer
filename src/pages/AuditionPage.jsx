@@ -5,7 +5,8 @@ import { startAutoVoiceCapture } from "../utils/autoVoice.js";
 import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext.jsx";
 import { getEnglishCardTranslations } from "../data/courses/english.js";
 import { courseStorageKey } from "../utils/courseStorage.js";
-import { getWordImageKey, getLegacyWordImageQueries } from "../utils/wordImage.js";
+import { getWordImageKey, getLegacyWordImageQueries, shouldAllowLegacyImageMigration } from "../utils/wordImage.js";
+import { SENTENCES } from "../sentences.js";
 
 // Та же загрузка иллюстрации через backend /api/word-image, что и на вкладке «Слова».
 function AuditionWordImage({ sentence, t }) {
@@ -34,6 +35,7 @@ function AuditionWordImage({ sentence, t }) {
             context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyContext: String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyQueries: getLegacyWordImageQueries(sentence),
+            allowLegacyMigration: shouldAllowLegacyImageMigration(sentence, SENTENCES),
             imageKey: getWordImageKey(sentence) || word,
           }),
           signal: controller.signal,
