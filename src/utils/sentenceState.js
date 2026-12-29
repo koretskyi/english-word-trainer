@@ -13,7 +13,7 @@ function isValidSentence(sentence) {
     sentence.word.trim() &&
     typeof sentence.russian === "string" &&
     typeof sentence.englishTemplate === "string" &&
-    sentence.englishTemplate.includes("{word}") &&
+    sentence.englishTemplate.trim() &&
     (sentence.revealIndices == null || Array.isArray(sentence.revealIndices))
   );
 }
