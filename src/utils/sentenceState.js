@@ -105,7 +105,11 @@ export function saveSentenceState(current, sentence, builtInSentences) {
 
   // Keep the legacy Russian translation in sync with the admin fields.
   // Audition reads translations.ru before russian/russianWord.
-  if (base && (typeof savedSentence.russian === "string" || typeof savedSentence.russianWord === "string")) {
+  if (
+    base &&
+    /^(?:a1|a2|b1|b2|c1)_00[1-5]$/.test(String(base.id)) &&
+    (typeof savedSentence.russian === "string" || typeof savedSentence.russianWord === "string")
+  ) {
     savedSentence = {
       ...savedSentence,
       translations: {
