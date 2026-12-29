@@ -696,7 +696,7 @@ def get_or_download_word_image(payload: WordImageRequest):
     if not search_query:
         raise HTTPException(status_code=400, detail="Не переданы слово и контекст для поиска изображения.")
 
-    query_hash, manifest_key, filename = build_image_cache_identity(image_key, search_query)
+    _, manifest_key, filename = build_image_cache_identity(image_key, search_query)
 
     PIXABAY_IMAGE_DIR.mkdir(parents=True, exist_ok=True)
     manifest = read_image_manifest()
