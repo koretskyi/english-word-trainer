@@ -94,6 +94,37 @@ test("saved Russian admin fields override stale Russian translation entries", ()
   assert.equal(courseCard.translations.ru.word, "здравствуйте");
 });
 
+test("syncs legacy Russian translations when saving an English starter card", () => {
+  const englishStarter = {
+    id: "a1_001",
+    level: "A1",
+    word: "apple",
+    russian: "Я ем яблоко каждый день.",
+    russianWord: "яблоко",
+    englishTemplate: "I eat {word} every day.",
+    translations: {
+      ru: { sentence: "Старый текст", word: "старое слово" },
+    },
+  };
+  const initial = {
+    sentences: [englishStarter],
+    overrides: {},
+    userCreated: [],
+    deletedBuiltInIds: [],
+  };
+
+  const edited = saveSentenceState(initial, {
+    ...englishStarter,
+    russian: "Я ем грушу каждый день.",
+    russianWord: "груша",
+  }, [englishStarter]);
+
+  assert.equal(edited.sentences[0].translations.ru.sentence, "Я ем грушу каждый день.");
+  assert.equal(edited.sentences[0].translations.ru.word, "груша");
+  assert.equal(edited.overrides[englishStarter.id].translations.ru.sentence, "Я ем грушу каждый день.");
+  assert.equal(edited.overrides[englishStarter.id].translations.ru.word, "груша");
+});
+
 test("keeps non-English course storage isolated from English storage", () => {
   assert.notEqual(
     courseStorageKey("english-word-trainer-v1", "en"),
