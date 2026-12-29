@@ -17,6 +17,7 @@ import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./uti
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 import { REVIEW_INTERVALS, normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
+import { getWordImageKey } from "./utils/wordImage.js";
 
 
 
@@ -456,7 +457,7 @@ const WordImage = ({ sentence, onReady, t }) => {
             // image query, so the backend finds the already downloaded local file.
             word: sentence?.imageWord || word,
             context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
-            imageKey: sentence?.sourceId || sentence?.id || key,
+            imageKey: getWordImageKey(sentence) || key,
           }),
           signal: controller.signal,
         });
