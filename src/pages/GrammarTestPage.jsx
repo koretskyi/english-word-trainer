@@ -3,7 +3,7 @@ import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext
 import { courseStorageKey } from "../utils/courseStorage.js";
 import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
 import { ASSESSMENT_CONTENT } from "../data/grammar/assessmentContent.js";
-import { shuffleQuestionOptions } from "../utils/assessmentQuestions.js";
+import { shuffleQuestionListOptions } from "../utils/assessmentQuestions.js";
 
 
 function normalizeWord(part) {
@@ -470,8 +470,8 @@ function createFullTestQuestions(language = "en") {
     type: "grammar",
     id: `grammar-${index}`
   })));
-  const reading = shuffleQuestions(content.reading).map(shuffleQuestionOptions);
-  const listening = shuffleQuestions(content.listening).map(shuffleQuestionOptions);
+  const reading = shuffleQuestionListOptions(shuffleQuestions(content.reading));
+  const listening = shuffleQuestionListOptions(shuffleQuestions(content.listening));
   return [...vocabulary, ...grammar, ...reading, ...listening];
 }
 
