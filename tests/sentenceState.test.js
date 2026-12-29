@@ -149,3 +149,17 @@ test("loads localized course cards whose sentence template has no {word} placeho
   assert.equal(restored.sentences.length, 1);
   assert.equal(restored.sentences[0].word, "Apfel");
 });
+
+
+test("requires the word placeholder for English cards but not localized cards", () => {
+  const withoutPlaceholder = {
+    ...frenchCard,
+    id: "en-a1-1",
+    englishTemplate: "I say hello.",
+  };
+  const english = loadSentenceState("en", [withoutPlaceholder], memoryStorage());
+  const french = loadSentenceState("fr", [frenchCard], memoryStorage());
+
+  assert.equal(english.sentences.length, 0);
+  assert.equal(french.sentences.length, 1);
+});
