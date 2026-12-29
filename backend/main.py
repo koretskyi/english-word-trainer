@@ -549,16 +549,27 @@ def read_image_manifest() -> dict:
 
 def write_image_manifest(manifest: dict) -> None:
     manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-    temp_manifest = PIXABAY_MANIFEST.with_suffix(".json.tmp")
+    temp_manifest = None
     try:
-        temp_manifest.write_text(manifest_text, encoding="utf-8")
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=PIXABAY_IMAGE_DIR,
+            prefix=".manifest-",
+            suffix=".tmp",
+            delete=False,
+        ) as temp_file:
+            temp_file.write(manifest_text)
+            temp_manifest = Path(temp_file.name)
         temp_manifest.replace(PIXABAY_MANIFEST)
     except PermissionError:
-        try:
+        if temp_manifest:
             temp_manifest.unlink(missing_ok=True)
-        except OSError:
-            pass
         PIXABAY_MANIFEST.write_text(manifest_text, encoding="utf-8")
+    except OSError:
+        if temp_manifest:
+            temp_manifest.unlink(missing_ok=True)
+        raise
 
 
 def safe_image_word(value: str) -> str:
@@ -693,7 +704,7 @@ def get_or_download_word_image(payload: WordImageRequest):
             existing = manifest.get(f"query:{legacy_hash}")
             if existing:
                 break
-    if not payload.force and existing and existing.get("searchVersion") == 13 and (image_key or existing.get("searchQuery") == search_query) and existing.get("src") and existing.get("provider") == "Pixabay":
+    if not payload.force and existing and existing.get("searchVersion") == 13 and existing.get("searchQuery") == search_query and existing.get("src") and existing.get("provider") == "Pixabay":
         existing_file = PIXABAY_ROOT / "public" / existing["src"].lstrip("/")
         if existing_file.is_file():
             # Promote a legacy query-cache hit to the shared concept key so all
