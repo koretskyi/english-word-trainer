@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { playLetterEffect } from "../utils/letterEffects.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 export function createWordGapOpenedPositions(word) {
@@ -14,7 +15,7 @@ export function createWordGapOpenedPositions(word) {
   return positions.slice(0, count);
 }
 
-function WordGap({ sentence, value, onChange, disabled, containerRef, showMistakes = false, autoFocus = true, firstInputRef, lastInputRef, nextInputRef, previousWordValue, previousWordOnChange, previousWordLastInputRef, openedPositions, revealAll = false }) {
+function WordGap({ sentence, value, onChange, disabled, containerRef, showMistakes = false, autoFocus = true, firstInputRef, lastInputRef, nextInputRef, previousWordValue, previousWordOnChange, previousWordLastInputRef, openedPositions, revealAll = false, soundEnabled = true }) {
   const { t } = useLanguage();
   const letters = [...sentence.word];
   // Открываем одну случайную букву на каждые полные 3 буквы слова.
@@ -77,6 +78,8 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
       focusAt(index);
       return;
     }
+
+    if (character) playLetterEffect(soundEnabled);
 
     const next = [...value];
     next[index] = character;
@@ -193,7 +196,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
                 lastInputRef.current = element;
               }
             }}
-            className={`word-gap${isMistake ? " word-gap-mistake" : ""}`}
+            className={`word-gap word-gap-letter${value[index] ? " is-typed" : ""}${isMistake ? " word-gap-mistake" : ""}`}
             type="text"
             inputMode="text"
             maxLength={1}
