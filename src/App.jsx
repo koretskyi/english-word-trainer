@@ -1859,6 +1859,7 @@ function AppContent({ studyLanguage }) {
   const [selectedLevel, setSelectedLevel] = useState("A1");
   const [statsLevel, setStatsLevel] = useState("A1");
   const [learningData, setLearningData] = useState(() => loadLearningData(studyLanguage));
+  const [earlyRepeatSeen, setEarlyRepeatSeen] = useState([]);
   const [activeWordKey, setActiveWordKey] = useState(null);
   const [cardSession, setCardSession] = useState(0);
   const [audioEnabled, setAudioEnabled] = useState(() => {
@@ -1901,8 +1902,8 @@ function AppContent({ studyLanguage }) {
 
   const filteredSentences = sentencesByLevel[selectedLevel] || [];
   const candidate = useMemo(
-    () => selectNextSentence(filteredSentences, learningData),
-    [filteredSentences, learningData]
+    () => selectNextSentence(filteredSentences, learningData, earlyRepeatSeen),
+    [filteredSentences, learningData, earlyRepeatSeen]
   );
   const sentence = useMemo(() => activeWordKey
     ? filteredSentences.find((item) => normalizeWord(item.word) === activeWordKey) || candidate
@@ -2027,6 +2028,9 @@ function AppContent({ studyLanguage }) {
   function completeWord(word, isCorrect, isEarlyRepeat = false) {
     const key = normalizeWord(word);
     setActiveWordKey(key);
+    if (isEarlyRepeat) {
+      setEarlyRepeatSeen((current) => current.includes(key) ? current : [...current, key]);
+    }
     setLearningData((previous) => recordWordAnswer(previous, word, isCorrect, !isEarlyRepeat));
   }
 
@@ -2054,6 +2058,7 @@ function AppContent({ studyLanguage }) {
   function changeLevel(level) {
     if (level === selectedLevel) return;
     setActiveWordKey(null);
+    setEarlyRepeatSeen([]);
     setCardSession((current) => current + 1);
     setSelectedLevel(level);
   }
