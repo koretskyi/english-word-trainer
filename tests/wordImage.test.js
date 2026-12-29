@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getWordImageKey, getLegacyWordImageQueries } from "../src/utils/wordImage.js";
+import { getWordImageKey, getLegacyWordImageQueries, shouldAllowLegacyImageMigration } from "../src/utils/wordImage.js";
 import { WORD_COURSES } from "../src/data/courses/wordCourses.js";
 
 test("uses the English source card ID for every translated vocabulary card", () => {
@@ -42,4 +42,13 @@ test("legacy image queries include word and sentence pairs from every language",
   assert.ok(queries.includes("apple I eat an apple every day."));
   assert.ok(queries.includes("epli Ég borða epli á hverjum degi."));
   assert.ok(queries.includes("pomme Je mange une pomme chaque jour."));
+  assert.ok(queries.includes("apple Ich esse jeden Tag einen Apfel."));
+});
+
+test("legacy image migration is disabled when the admin changes pixabayQuery", () => {
+  const source = { id: "a1_001", pixabayQuery: "red fruit" };
+  const edited = { ...source, pixabayQuery: "pear green fruit" };
+
+  assert.equal(shouldAllowLegacyImageMigration(source, [source]), true);
+  assert.equal(shouldAllowLegacyImageMigration(edited, [source]), false);
 });
