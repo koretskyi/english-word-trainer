@@ -41,6 +41,7 @@ test("legacy image queries include word and sentence pairs from every language",
 
   assert.ok(queries.includes("Apfel Ich esse jeden Tag einen Apfel."));
   assert.ok(queries.includes("apple I eat an apple every day."));
+  assert.ok(queries.includes("apple Ég borða epli á hverjum degi."));
   assert.ok(queries.includes("epli Ég borða epli á hverjum degi."));
   assert.ok(queries.includes("pomme Je mange une pomme chaque jour."));
   assert.ok(queries.includes("apple Ich esse jeden Tag einen Apfel."));
