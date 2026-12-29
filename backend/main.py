@@ -23,7 +23,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse, JSONResponse
 from faster_whisper import WhisperModel
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from image_cache import build_image_cache_identity
 
 app = FastAPI(title="English Word Trainer Local Whisper API")
@@ -573,6 +573,7 @@ def write_image_manifest(manifest: dict) -> None:
             temp_manifest.unlink(missing_ok=True)
         raise
 
+
 def update_image_manifest_entry(key: str, entry: dict) -> None:
     """Merge one entry into the latest manifest without dropping concurrent updates."""
     with _image_manifest_lock:
@@ -680,7 +681,7 @@ class WordImageRequest(BaseModel):
     word: str = ""
     context: str
     legacyContext: str = ""
-    legacyQueries: list[str] = []
+    legacyQueries: list[str] = Field(default_factory=list)
     imageKey: str = ""
     force: bool = False
 
