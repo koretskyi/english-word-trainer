@@ -442,7 +442,7 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
     });
     captureRef.current = capture;
     capture.start();
-  }, [selectedId, activeBlock?.id]);
+  }, [selectedId, activeBlock, recordingSentenceIndex, t]);
 
   useEffect(() => {
     if (replayingSentenceIndex === null || !activeBlock) return undefined;
