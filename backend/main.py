@@ -681,6 +681,7 @@ class WordImageRequest(BaseModel):
     context: str
     legacyContext: str = ""
     legacyQueries: list[str] = Field(default_factory=list)
+    allowLegacyMigration: bool = True
     imageKey: str = ""
     force: bool = False
 
@@ -716,7 +717,11 @@ def get_or_download_word_image(payload: WordImageRequest):
             if candidate_query and candidate_query not in legacy_queries:
                 legacy_queries.append(candidate_query)
         existing, legacy_cache_hit = find_legacy_image_entry(
-            manifest, image_key, search_query, legacy_queries
+            manifest,
+            image_key,
+            search_query,
+            legacy_queries,
+            allow_legacy=payload.allowLegacyMigration,
         )
     if (
         not payload.force
