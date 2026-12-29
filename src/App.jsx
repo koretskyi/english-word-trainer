@@ -17,7 +17,7 @@ import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./uti
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
 import { normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
-import { getWordImageKey, getLegacyWordImageQueries } from "./utils/wordImage.js";
+import { getWordImageKey, getLegacyWordImageQueries, shouldAllowLegacyImageMigration } from "./utils/wordImage.js";
 
 
 
@@ -459,6 +459,7 @@ const WordImage = ({ sentence, onReady, t }) => {
             context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyContext: String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyQueries: getLegacyWordImageQueries(sentence),
+            allowLegacyMigration: shouldAllowLegacyImageMigration(sentence, SENTENCES),
             imageKey: getWordImageKey(sentence) || key,
           }),
           signal: controller.signal,
@@ -1822,6 +1823,10 @@ function AppContent({ studyLanguage }) {
     () => sentenceState.sentences.map((sentence) => toEnglishCourseCard(sentence, studyLanguage)),
     [sentenceState.sentences, studyLanguage]
   );
+  const auditionSentences = useMemo(
+    () => studyLanguage === "en" ? sentences : SENTENCES.map((item) => toEnglishCourseCard(item, "en")),
+    [sentences, studyLanguage]
+  );
   const [videos, setVideos] = useState(() => loadVideos(studyLanguage));
   const [completedVideoIds, setCompletedVideoIds] = useState(() => loadCompletedVideoIds(studyLanguage));
   const [page, setPage] = useState("study");
@@ -2207,7 +2212,7 @@ function AppContent({ studyLanguage }) {
           </div>
         ) : page === "audition" ? (
           <AuditionPage
-            sentences={studyLanguage === "en" ? sentences : SENTENCES.map((item) => toEnglishCourseCard(item, "en"))}
+            sentences={auditionSentences}
             selectedLevel={selectedLevel}
             setSelectedLevel={changeLevel}
             levels={levels}
