@@ -23,7 +23,7 @@ test("selects a due review before a new word", () => {
   assert.equal(selected.id, "review-1");
 });
 
-test("does not select a review before its due count", () => {
+test("allows an early practice repeat of the nearest upcoming review", () => {
   const selected = selectNextSentence(cards.slice(1), {
     completedCount: 9,
     words: {
@@ -31,7 +31,7 @@ test("does not select a review before its due count", () => {
       cherry: { status: "REVIEW", dueAt: 14, order: 2 },
     },
   });
-  assert.equal(selected, null);
+  assert.equal(selected.id, "review-1");
 });
 
 test("selects a new word when no review is due", () => {
