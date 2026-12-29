@@ -48,3 +48,17 @@ test("builds all 40 questions for every supported assessment language", () => {
     }
   }
 });
+
+
+test("shuffleQuestionOptions is safe when passed directly to Array.map", () => {
+  const questions = [
+    { options: ["wrong", "right"], correct: 1 },
+    { options: ["right", "wrong"], correct: 0 },
+  ];
+
+  const shuffled = questions.map(shuffleQuestionOptions);
+
+  assert.equal(shuffled.length, 2);
+  assert.equal(shuffled[0].options[shuffled[0].correct], "right");
+  assert.equal(shuffled[1].options[shuffled[1].correct], "right");
+});
