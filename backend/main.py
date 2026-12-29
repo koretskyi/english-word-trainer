@@ -706,14 +706,14 @@ def get_or_download_word_image(payload: WordImageRequest):
     if not existing and image_key:
         # Search every language-specific legacy query, not only the course
         # that happened to be opened first.
-        legacy_context = re.sub(r"\\s+", " ", payload.legacyContext.strip())
+        legacy_context = re.sub(r"\s+", " ", payload.legacyContext.strip())
         legacy_queries = []
         if legacy_context:
-            legacy_query = re.sub(r"\\s+", " ", f"{word} {legacy_context}".strip())[:100]
+            legacy_query = re.sub(r"\s+", " ", f"{word} {legacy_context}".strip())[:100]
             if legacy_query:
                 legacy_queries.append(legacy_query)
         for candidate in payload.legacyQueries:
-            candidate_query = re.sub(r"\\s+", " ", str(candidate or "").strip())[:100]
+            candidate_query = re.sub(r"\s+", " ", str(candidate or "").strip())[:100]
             if candidate_query and candidate_query not in legacy_queries:
                 legacy_queries.append(candidate_query)
         existing, legacy_cache_hit = find_legacy_image_entry(
