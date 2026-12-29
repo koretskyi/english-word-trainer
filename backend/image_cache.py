@@ -35,7 +35,7 @@ def find_legacy_image_entry(
 
     candidates = [search_query, *legacy_queries]
     for candidate in candidates:
-        normalized = re.sub(r"\\s+", " ", str(candidate or "").strip())[:100]
+        normalized = re.sub(r"\s+", " ", str(candidate or "").strip())[:100]
         if not normalized:
             continue
         query_hash = hashlib.sha256(normalized.casefold().encode("utf-8")).hexdigest()[:24]
