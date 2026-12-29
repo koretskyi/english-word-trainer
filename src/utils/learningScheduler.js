@@ -4,9 +4,58 @@ export function normalizeWord(word) {
   return String(word || "").trim().toLowerCase();
 }
 
+export function recordWordAnswer(previous, word, isCorrect, updateSchedule = true, date = new Date()) {
+  const key = normalizeWord(word);
+  const completedCount = (Number(previous.completedCount) || 0) + 1;
+  const old = previous.words?.[key] || { status: "NEW", stage: 0 };
+  const words = { ...(previous.words || {}) };
+
+  if (updateSchedule && !isCorrect) {
+    words[key] = {
+      status: "REVIEW",
+      stage: 1,
+      dueAt: completedCount + REVIEW_INTERVALS[0],
+      order: completedCount,
+    };
+  } else if (updateSchedule && old.status === "NEW") {
+    words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
+  } else if (updateSchedule && old.status === "REVIEW") {
+    if (old.stage >= REVIEW_INTERVALS.length) {
+      words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
+    } else {
+      const nextStage = old.stage + 1;
+      words[key] = {
+        status: "REVIEW",
+        stage: nextStage,
+        dueAt: completedCount + REVIEW_INTERVALS[nextStage - 1],
+        order: completedCount,
+      };
+    }
+  }
+
+  const today = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+  const previousStats = previous.stats || {};
+  const dailyCount = previousStats.daily?.date === today
+    ? (Number(previousStats.daily.count) || 0) + 1
+    : 1;
+  const stats = {
+    totalAnswers: (Number(previousStats.totalAnswers) || 0) + 1,
+    correctAnswers: (Number(previousStats.correctAnswers) || 0) + (isCorrect ? 1 : 0),
+    streak: isCorrect ? (Number(previousStats.streak) || 0) + 1 : 0,
+    daily: { date: today, count: dailyCount },
+  };
+
+  return { version: 1, completedCount, words, stats };
+}
+
 /**
- * Select a due review first, otherwise a new word. If all remaining reviews
- * are scheduled for the future, return null instead of reviewing early.
+ * Select a due review first, otherwise a new word. When only future reviews
+ * remain, allow one early practice repeat per word and session. The answer
+ * advances the global completedCount but does not change that word's SRS stage.
  */
 export function selectNextSentence(sentences, learningData, earlyRepeatSeen = []) {
   const unique = new Map();
