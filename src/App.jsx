@@ -457,6 +457,7 @@ const WordImage = ({ sentence, onReady, t }) => {
             // image query, so the backend finds the already downloaded local file.
             word: sentence?.imageWord || word,
             context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
+            legacyContext: String(sentence?.englishTemplate || "").replace("{word}", word),
             imageKey: getWordImageKey(sentence) || key,
           }),
           signal: controller.signal,
