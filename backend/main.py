@@ -1,6 +1,5 @@
 import asyncio
 import gc
-import hashlib
 import html
 import io
 import threading
