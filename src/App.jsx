@@ -560,6 +560,7 @@ function StudyPage({
   const [checked, setChecked] = useState(false);
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
   const [lastWrongAnswer, setLastWrongAnswer] = useState("");
+  const [answerFocusRequest, setAnswerFocusRequest] = useState(0);
   const [audioFinished, setAudioFinished] = useState(false);
   const [markedKnown, setMarkedKnown] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -648,15 +649,15 @@ function StudyPage({
     setVoiceImageReady(false);
   }, [selectedLevel, sentence?.id, cardSession]);
 
-  // After an incorrect answer is revealed, put the caret back at the first
-  // letter so the learner can immediately type the next attempt.
+  // After every incorrect answer or hint, return focus to the first
+  // letter, including repeated identical mistakes while the comparison stays visible.
   useLayoutEffect(() => {
-    if (!showCorrectAnswer) return;
+    if (!showCorrectAnswer || checked) return;
     const input = firstAnswerInputRef.current;
     if (!input || input.disabled) return;
     input.focus({ preventScroll: true });
     input.setSelectionRange?.(0, 0);
-  }, [showCorrectAnswer, sentence?.id]);
+  }, [showCorrectAnswer, answerFocusRequest, sentence?.id, checked]);
 
   // Keep the lower edge of the active card (including its action buttons or result)
   // in view whenever a new card appears or the answer state changes.
@@ -780,6 +781,7 @@ function StudyPage({
         setLastWrongAnswer(transcript);
         setAnswer(createInitialAnswer(sentence, studyLanguage));
         setShowCorrectAnswer(true);
+        setAnswerFocusRequest((current) => current + 1);
         setVoiceRecognizedText(transcript);
         setVoiceError("");
         setVoiceListening(false);
@@ -1013,6 +1015,7 @@ function StudyPage({
         setLastWrongAnswer(nextAnswer.join(""));
         setAnswer(createInitialAnswer(sentence, studyLanguage));
         setShowCorrectAnswer(true);
+        setAnswerFocusRequest((current) => current + 1);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
       }
     }
@@ -1028,6 +1031,7 @@ function StudyPage({
     setAnswer(createInitialAnswer(sentence, studyLanguage));
     setLastWrongAnswer("");
     setShowCorrectAnswer(true);
+    setAnswerFocusRequest((current) => current + 1);
     recordAnswerOnce(sentence.word, false);
     if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
   }
