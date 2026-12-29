@@ -3,6 +3,7 @@ import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext
 import { courseStorageKey } from "../utils/courseStorage.js";
 import { GRAMMAR_QUESTIONS } from "../data/grammar/languageQuestions.js";
 import { ASSESSMENT_CONTENT } from "../data/grammar/assessmentContent.js";
+import { shuffleQuestionOptions } from "../utils/assessmentQuestions.js";
 
 
 function normalizeWord(part) {
@@ -386,15 +387,25 @@ function matchesExpectedQuestions(savedQuestions, expectedQuestions, type) {
   const fieldsByType = {
     vocabulary: ["word", "meaning", "level"],
     grammar: ["topic", "russian", "options", "correct", "note"],
-    reading: ["passage", "prompt", "options", "correct", "note"],
-    listening: ["audioText", "prompt", "options", "correct", "note"]
+    reading: ["passage", "prompt", "note"],
+    listening: ["audioText", "prompt", "note"]
   };
   const fields = fieldsByType[type];
   if (!fields) return false;
   return savedQuestions.every((saved) => {
     if (saved?.type !== type || !saved.id || !expectedById.has(saved.id)) return false;
     const expected = expectedById.get(saved.id);
-    return fields.every((field) => JSON.stringify(saved[field]) === JSON.stringify(expected[field]));
+    const matchesFields = fields.every((field) => JSON.stringify(saved[field]) === JSON.stringify(expected[field]));
+    if (!matchesFields) return false;
+    if (type !== "reading" && type !== "listening") return true;
+    const sameOptions = Array.isArray(saved.options)
+      && saved.options.length === expected.options.length
+      && JSON.stringify([...saved.options].sort()) === JSON.stringify([...expected.options].sort());
+    return sameOptions
+      && Number.isInteger(saved.correct)
+      && saved.correct >= 0
+      && saved.correct < saved.options.length
+      && saved.options[saved.correct] === expected.options[expected.correct];
   });
 }
 
@@ -459,8 +470,8 @@ function createFullTestQuestions(language = "en") {
     type: "grammar",
     id: `grammar-${index}`
   })));
-  const reading = shuffleQuestions(content.reading);
-  const listening = shuffleQuestions(content.listening);
+  const reading = shuffleQuestions(content.reading).map(shuffleQuestionOptions);
+  const listening = shuffleQuestions(content.listening).map(shuffleQuestionOptions);
   return [...vocabulary, ...grammar, ...reading, ...listening];
 }
 
@@ -654,20 +665,9 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
     } else if (includeAllSections && [29, 34].includes(index)) {
       setSectionCheckpoint(index === 29 ? "grammar" : "reading");
     } else if (index === questions.length - 1) {
-      const roundCorrect = nextAnswers.filter((answer) => answer.correct).length;
-      const passed = roundCorrect / questions.length >= 0.8;
-      if (passed) {
-        setFinished(true);
-      } else {
-        // Keep the complete 40-question structure: section boundaries and scoring
-        // depend on fixed positions (0–19, 20–29, 30–34, 35–39).
-        setQuestions(createFullTestQuestions(studyLanguage));
-        setAnswers([]);
-        setIndex(0);
-        setVocabularyFinished(false);
-        setSectionCheckpoint(null);
-        setRemainingSeconds(10 * 60);
-      }
+      // Practice and full assessment both end with a visible result.
+      // A low score must never silently replace a practice with the 40-question test.
+      setFinished(true);
     } else {
       preloadQuestionImage(questions[index + 1]);
       setIndex((value) => value + 1);
@@ -751,9 +751,13 @@ export default function GrammarTestPage({ includeAllSections = false, onStartLea
             <span>{includeAllSections ? t("ui.test.final") : t("ui.test.grammar")}</span>
             <span className="level-badge">{t("ui.test.completed")}</span>
           </div>
-          <div className="answer-result-card is-correct grammar-finished-feedback" role="status" aria-live="polite">
-            <strong className="known-result-message">✓ {includeAllSections ? t("ui.test.finished") : t("ui.test.allExercises")}</strong>
-            {includeAllSections && <span className="grammar-test-score">{t("ui.test.correct").replace("{correct}", String(correctCount)).replace("{total}", String(questions.length))}</span>}
+          <div className={`answer-result-card ${correctCount / questions.length >= 0.8 ? "is-correct" : "is-incorrect"} grammar-finished-feedback`} role="status" aria-live="polite">
+            <strong className="known-result-message">
+              {correctCount / questions.length >= 0.8
+                ? `✓ ${includeAllSections ? t("ui.test.finished") : t("ui.test.allExercises")}`
+                : t("ui.test.notPassed")}
+            </strong>
+            <span className="grammar-test-score">{t("ui.test.correct").replace("{correct}", String(correctCount)).replace("{total}", String(questions.length))}</span>
           </div>
           {includeAllSections && (
             <>
