@@ -6,6 +6,7 @@ import {
   deleteSentenceState,
 } from "../src/utils/sentenceState.js";
 import { courseStorageKey } from "../src/utils/courseStorage.js";
+import { toEnglishCourseCard } from "../src/data/courses/english.js";
 
 const frenchCard = {
   id: "fr-a1-1",
@@ -74,4 +75,28 @@ test("keeps Russian text overrides when reloading built-in cards", () => {
   const restored = loadSentenceState("fr", [frenchCard], storage);
   assert.equal(restored.sentences[0].russian, "Добрый день");
   assert.equal(restored.sentences[0].russianWord, "здравствуйте");
+});
+
+
+test("saved Russian admin fields override stale Russian translation entries", () => {
+  const edited = {
+    ...frenchCard,
+    russian: "Добрый день",
+    russianWord: "здравствуйте",
+    translations: {
+      ...frenchCard.translations,
+      ru: { sentence: "Старый перевод", word: "старое слово" },
+    },
+  };
+
+  const courseCard = toEnglishCourseCard(edited, "fr");
+  assert.equal(courseCard.translations.ru.sentence, "Добрый день");
+  assert.equal(courseCard.translations.ru.word, "здравствуйте");
+});
+
+test("keeps non-English course storage isolated from English storage", () => {
+  assert.notEqual(
+    courseStorageKey("english-word-trainer-v1", "en"),
+    courseStorageKey("english-word-trainer-v1", "fr")
+  );
 });
