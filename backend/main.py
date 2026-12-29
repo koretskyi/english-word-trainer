@@ -658,6 +658,7 @@ def score_pixabay_hit(hit: dict, context: str) -> int:
 class WordImageRequest(BaseModel):
     word: str = ""
     context: str
+    legacyContext: str = ""
     imageKey: str = ""
     force: bool = False
 
@@ -681,8 +682,17 @@ def get_or_download_word_image(payload: WordImageRequest):
     manifest = read_image_manifest()
     existing = manifest.get(manifest_key)
     if not existing and image_key:
-        legacy_hash = hashlib.sha256(search_query.casefold().encode("utf-8")).hexdigest()[:24]
-        existing = manifest.get(f"query:{legacy_hash}")
+        legacy_context = re.sub(r"\\s+", " ", payload.legacyContext.strip())
+        legacy_queries = [search_query]
+        if legacy_context:
+            legacy_query = re.sub(r"\\s+", " ", f"{word} {legacy_context}".strip())[:100]
+            if legacy_query and legacy_query not in legacy_queries:
+                legacy_queries.append(legacy_query)
+        for legacy_query in legacy_queries:
+            legacy_hash = hashlib.sha256(legacy_query.casefold().encode("utf-8")).hexdigest()[:24]
+            existing = manifest.get(f"query:{legacy_hash}")
+            if existing:
+                break
     if not payload.force and existing and existing.get("searchVersion") == 13 and (image_key or existing.get("searchQuery") == search_query) and existing.get("src") and existing.get("provider") == "Pixabay":
         existing_file = PIXABAY_ROOT / "public" / existing["src"].lstrip("/")
         if existing_file.is_file():
