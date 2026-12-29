@@ -16,7 +16,7 @@ import { courseStorageKey } from "./utils/courseStorage.js";
 import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./utils/sentenceState.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
-import { REVIEW_INTERVALS, normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
+import { normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
 import { getWordImageKey } from "./utils/wordImage.js";
 
 
