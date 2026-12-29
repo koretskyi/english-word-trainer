@@ -392,7 +392,7 @@ async def transcribe_audio(request: Request):
     requested_language = request.headers.get("x-transcription-language", "en").strip().lower()
     whisper_language = requested_language if requested_language in {"en", "is", "de", "fr"} else "en"
     logger.info("Whisper decoded audio: %.2f seconds; model=%s; mode=%s; language=%s", audio_samples.size / 16000, model_size, transcription_mode, whisper_language)
-    expected_word = request.headers.get("x-expected-word", "").strip()
+    expected_word = unquote(request.headers.get("x-expected-word", "").strip())
     try:
         transcript, raw_transcript = await asyncio.to_thread(
             transcribe_audio_samples,
@@ -408,7 +408,7 @@ async def transcribe_audio(request: Request):
     except Exception as error:
         raise HTTPException(status_code=500, detail=f"Ошибка локального распознавания Whisper: {error}") from error
 
-    expected_word = request.headers.get("x-expected-word", "").strip()
+    expected_word = unquote(request.headers.get("x-expected-word", "").strip())
     if is_sentence_mode:
         return {
             "text": transcript,
