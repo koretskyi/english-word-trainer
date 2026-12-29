@@ -608,7 +608,9 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
     });
 
     if (complete) {
-      setResult(normalizeSentence(assembled) === normalizeSentence(targetText) ? "correct" : "incorrect");
+      const isCorrect = normalizeSentence(assembled) === normalizeSentence(targetText);
+      if (isCorrect) markCurrentWordCompleted();
+      setResult(isCorrect ? "correct" : "incorrect");
     }
   }
 
