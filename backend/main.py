@@ -548,7 +548,7 @@ def read_image_manifest() -> dict:
 
 
 def write_image_manifest(manifest: dict) -> None:
-    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n"
+    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     temp_manifest = PIXABAY_MANIFEST.with_suffix(".json.tmp")
     try:
         temp_manifest.write_text(manifest_text, encoding="utf-8")
