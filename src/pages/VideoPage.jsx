@@ -160,7 +160,7 @@ function createVideoOpenedPositions(word) {
   return positions.slice(0, openedCount);
 }
 
-export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {} }) {
+export default function VideoPage({ videos = [], completedVideoIds = [], onCompleteVideo = () => {}, audioEnabled = true }) {
   const { t } = useLanguage();
   const [selectedId, setSelectedId] = useState("");
   const [showCompletion, setShowCompletion] = useState(false);
@@ -627,7 +627,8 @@ export default function VideoPage({ videos = [], completedVideoIds = [], onCompl
                           previousWordOnChange={wordIndex > 0 ? (nextValue) => updateVideoWordAnswer(exerciseWordTokens[wordIndex - 1], nextValue) : null}
                           previousWordLastInputRef={wordIndex > 0 ? wordLastInputRefs.current[wordIndex - 1] : null}
                           showMistakes={answerResult === "incorrect"}
-                          openedPositions={openedPositions[token.id]} />;
+                          openedPositions={openedPositions[token.id]}
+                          soundEnabled={audioEnabled} />;
                       })}
                     </div>
                   </div>
