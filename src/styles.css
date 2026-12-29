@@ -7791,3 +7791,27 @@ button:disabled {
   background: #eff9e6;
   color: #426f20;
 }
+
+
+/* Subtle tactile feedback when a letter is entered in the study card. */
+.word-gap-letter.is-typed {
+  animation: word-gap-letter-pop 180ms cubic-bezier(0.2, 1.35, 0.45, 1);
+}
+
+@keyframes word-gap-letter-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-4px) scale(1.08);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-gap-letter.is-typed {
+    animation: none;
+  }
+}
