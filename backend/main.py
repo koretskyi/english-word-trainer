@@ -547,6 +547,20 @@ def read_image_manifest() -> dict:
         return {}
 
 
+def write_image_manifest(manifest: dict) -> None:
+    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n"
+    temp_manifest = PIXABAY_MANIFEST.with_suffix(".json.tmp")
+    try:
+        temp_manifest.write_text(manifest_text, encoding="utf-8")
+        temp_manifest.replace(PIXABAY_MANIFEST)
+    except PermissionError:
+        try:
+            temp_manifest.unlink(missing_ok=True)
+        except OSError:
+            pass
+        PIXABAY_MANIFEST.write_text(manifest_text, encoding="utf-8")
+
+
 def safe_image_word(value: str) -> str:
     return re.sub(r"[^a-z0-9-]", "", value.lower().strip().replace(" ", "-"))[:60]
 
@@ -672,6 +686,11 @@ def get_or_download_word_image(payload: WordImageRequest):
     if not payload.force and existing and existing.get("searchVersion") == 13 and (image_key or existing.get("searchQuery") == search_query) and existing.get("src") and existing.get("provider") == "Pixabay":
         existing_file = PIXABAY_ROOT / "public" / existing["src"].lstrip("/")
         if existing_file.is_file():
+            # Promote a legacy query-cache hit to the shared concept key so all
+            # later language variants can reuse it without another Pixabay lookup.
+            if image_key and manifest_key not in manifest:
+                manifest[manifest_key] = existing
+                write_image_manifest(manifest)
             return existing
 
     api_key = get_pixabay_api_key()
@@ -730,16 +749,6 @@ def get_or_download_word_image(payload: WordImageRequest):
         "searchQuery": search_query,
     }
     manifest[manifest_key] = entry
-    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-    temp_manifest = PIXABAY_MANIFEST.with_suffix(".json.tmp")
-    try:
-        temp_manifest.write_text(manifest_text, encoding="utf-8")
-        temp_manifest.replace(PIXABAY_MANIFEST)
-    except PermissionError:
-        try:
-            temp_manifest.unlink(missing_ok=True)
-        except OSError:
-            pass
-        PIXABAY_MANIFEST.write_text(manifest_text, encoding="utf-8")
+    write_image_manifest(manifest)
     logger.info("Saved Pixabay image for query %r to %s", search_query, image_path)
     return entry
