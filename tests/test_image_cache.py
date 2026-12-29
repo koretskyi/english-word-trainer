@@ -5,7 +5,7 @@ import sys
 BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
-from image_cache import build_image_cache_identity
+from image_cache import build_image_cache_identity, find_legacy_image_entry
 
 
 class ImageCacheIdentityTests(unittest.TestCase):
@@ -28,6 +28,39 @@ class ImageCacheIdentityTests(unittest.TestCase):
 
         self.assertEqual(first, second)
         self.assertTrue(first[1].startswith("query:"))
+
+
+    def test_legacy_query_from_another_language_can_be_migrated(self):
+        import hashlib
+
+        legacy_query = "epli Ég borða epli á hverjum degi."
+        legacy_hash = hashlib.sha256(legacy_query.casefold().encode("utf-8")).hexdigest()[:24]
+        legacy_entry = {"src": "/images/words/old-image.jpg", "searchQuery": legacy_query}
+        manifest = {f"query:{legacy_hash}": legacy_entry}
+
+        entry, is_legacy = find_legacy_image_entry(
+            manifest,
+            "a1_001",
+            "apple fruit",
+            [legacy_query],
+        )
+
+        self.assertEqual(entry, legacy_entry)
+        self.assertTrue(is_legacy)
+
+    def test_stale_id_only_entry_is_not_migrated_after_query_changes(self):
+        stale_entry = {"src": "/images/words/old-apple.jpg", "searchQuery": "apple red fruit"}
+        manifest = {"concept:a1_001": stale_entry}
+
+        entry, is_legacy = find_legacy_image_entry(
+            manifest,
+            "a1_001",
+            "pear green fruit",
+            [],
+        )
+
+        self.assertIsNone(entry)
+        self.assertFalse(is_legacy)
 
 
 if __name__ == "__main__":
