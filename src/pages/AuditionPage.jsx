@@ -711,6 +711,7 @@ export default function AuditionPage({ sentences, selectedLevel, setSelectedLeve
                 showMistakes={result === "incorrect"}
                 openedPositions={openedPositionsByToken[token.id]}
                 revealAll={dontKnowCountdown !== null}
+                soundEnabled={audioEnabled}
               />
             );
           })}
