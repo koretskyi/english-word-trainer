@@ -579,6 +579,7 @@ function StudyPage({
   const voicePrepareTimerRef = useRef(null);
   const studyCardRef = useRef(null);
   const studyCardShellRef = useRef(null);
+  const firstAnswerInputRef = useRef(null);
   const voiceCaptureRef = useRef(null);
   const voiceAttemptIdRef = useRef(0);
   const answerRecordedRef = useRef(false);
@@ -646,6 +647,16 @@ function StudyPage({
     setVoiceWrongAttempt(false);
     setVoiceImageReady(false);
   }, [selectedLevel, sentence?.id, cardSession]);
+
+  // After an incorrect answer is revealed, put the caret back at the first
+  // letter so the learner can immediately type the next attempt.
+  useLayoutEffect(() => {
+    if (!showCorrectAnswer) return;
+    const input = firstAnswerInputRef.current;
+    if (!input || input.disabled) return;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange?.(0, 0);
+  }, [showCorrectAnswer, sentence?.id]);
 
   // Keep the lower edge of the active card (including its action buttons or result)
   // in view whenever a new card appears or the answer state changes.
@@ -1098,6 +1109,7 @@ function StudyPage({
                   <span>{parts[0]}</span>
                   <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
                     onChange={handleAnswerChange} disabled={false} autoFocus
+                    firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
                     showMistakes={false} />
                   <span>{parts.slice(1).join("{word}")}</span>
                 </div>
