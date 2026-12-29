@@ -45,3 +45,15 @@ test("selects a new word when no review is due", () => {
 test("keeps the configured spaced-repetition intervals", () => {
   assert.deepEqual([...REVIEW_INTERVALS], [5, 10, 20, 40, 80, 160]);
 });
+
+
+test("does not immediately repeat an early review already practiced this session", () => {
+  const selected = selectNextSentence(cards.slice(1), {
+    completedCount: 9,
+    words: {
+      banana: { status: "REVIEW", dueAt: 10, order: 1 },
+      cherry: { status: "REVIEW", dueAt: 14, order: 2 },
+    },
+  }, ["banana"]);
+  assert.equal(selected.id, "review-2");
+});
