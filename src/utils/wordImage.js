@@ -27,7 +27,22 @@ export function getLegacyWordImageQueries(sentence) {
   for (const translation of Object.values(sentence?.translations || {})) {
     if (!translation || typeof translation !== "object") continue;
     addQuery(translation.word || sentence?.word, translation.sentence);
+    // Older cache entries used the canonical image word with each course's
+    // own sentence, not necessarily that course's translated vocabulary word.
+    addQuery(sentence?.imageWord || sentence?.word, translation.sentence);
   }
 
   return [...queries];
+}
+
+/**
+ * A changed admin image query must not inherit an image found through the
+ * card's unchanged legacy word/sentence query candidates.
+ */
+export function shouldAllowLegacyImageMigration(sentence, sourceSentences = []) {
+  const sourceId = String(sentence?.sourceId || sentence?.id || "").trim();
+  const source = sourceSentences.find((item) => String(item?.id || "").trim() === sourceId);
+  if (!source) return true;
+
+  return String(sentence?.pixabayQuery || "").trim() === String(source?.pixabayQuery || "").trim();
 }
