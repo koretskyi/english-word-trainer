@@ -16,7 +16,7 @@ import { courseStorageKey } from "./utils/courseStorage.js";
 import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./utils/sentenceState.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
-import { REVIEW_INTERVALS, normalizeWord, selectNextSentence } from "./utils/learningScheduler.js";
+import { REVIEW_INTERVALS, normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
 
 
 
@@ -76,55 +76,6 @@ function loadLearningData(language = "en") {
     console.error("Ошибка загрузки прогресса:", error);
   }
   return { version: 1, completedCount: 0, words: {}, stats: emptyStats };
-}
-
-function recordWordAnswer(previous, word, isCorrect, updateSchedule = true) {
-  const key = normalizeWord(word);
-  const completedCount = previous.completedCount + (updateSchedule ? 1 : 0);
-  const old = previous.words[key] || { status: "NEW", stage: 0 };
-  const words = { ...previous.words };
-
-  if (updateSchedule && !isCorrect) {
-    words[key] = {
-      status: "REVIEW",
-      stage: 1,
-      dueAt: completedCount + REVIEW_INTERVALS[0],
-      order: completedCount,
-    };
-  } else if (updateSchedule && old.status === "NEW") {
-    words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
-  } else if (updateSchedule && old.status === "REVIEW") {
-    if (old.stage >= REVIEW_INTERVALS.length) {
-      words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
-    } else {
-      const nextStage = old.stage + 1;
-      words[key] = {
-        status: "REVIEW",
-        stage: nextStage,
-        dueAt: completedCount + REVIEW_INTERVALS[nextStage - 1],
-        order: completedCount,
-      };
-    }
-  }
-
-  const previousStats = previous.stats || {
-    totalAnswers: 0,
-    correctAnswers: 0,
-    streak: 0,
-    daily: { date: getLocalDateKey(), count: 0 },
-  };
-  const today = getLocalDateKey();
-  const dailyCount = previousStats.daily?.date === today
-    ? (Number(previousStats.daily.count) || 0) + 1
-    : 1;
-  const stats = {
-    totalAnswers: (Number(previousStats.totalAnswers) || 0) + 1,
-    correctAnswers: (Number(previousStats.correctAnswers) || 0) + (isCorrect ? 1 : 0),
-    streak: isCorrect ? (Number(previousStats.streak) || 0) + 1 : 0,
-    daily: { date: today, count: dailyCount },
-  };
-
-  return { version: 1, completedCount, words, stats };
 }
 
 const VIDEO_LIBRARY_KEY = "english-word-trainer-video-library-v1";
