@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeWord, selectNextSentence, REVIEW_INTERVALS } from "../src/utils/learningScheduler.js";
+import { normalizeWord, selectNextSentence, REVIEW_INTERVALS, recordWordAnswer } from "../src/utils/learningScheduler.js";
 
 const cards = [
   { id: "new-1", word: "apple" },
@@ -59,8 +59,7 @@ test("does not immediately repeat an early review already practiced this session
 });
 
 
-test("early repeats advance the global count without changing the word's SRS stage", async () => {
-  const { recordWordAnswer } = await import("../src/utils/learningScheduler.js");
+test("early repeats advance the global count without changing the word's SRS stage", () => {
   const previous = {
     version: 1,
     completedCount: 9,
