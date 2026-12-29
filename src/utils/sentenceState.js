@@ -101,7 +101,23 @@ export function loadSentenceState(language = "en", courseSentences = [], storage
 
 export function saveSentenceState(current, sentence, builtInSentences) {
   const base = builtInSentences.find((item) => item.id === sentence.id);
-  const savedSentence = base ? { ...base, ...sentence } : sentence;
+  let savedSentence = base ? { ...base, ...sentence } : sentence;
+
+  // Keep the legacy Russian translation in sync with the admin fields.
+  // Audition reads translations.ru before russian/russianWord.
+  if (base && (typeof savedSentence.russian === "string" || typeof savedSentence.russianWord === "string")) {
+    savedSentence = {
+      ...savedSentence,
+      translations: {
+        ...(savedSentence.translations || {}),
+        ru: {
+          ...(savedSentence.translations?.ru || {}),
+          ...(typeof savedSentence.russian === "string" ? { sentence: savedSentence.russian } : {}),
+          ...(typeof savedSentence.russianWord === "string" ? { word: savedSentence.russianWord } : {}),
+        },
+      },
+    };
+  }
   const exists = current.sentences.some((item) => item.id === sentence.id);
   const sentencesNext = exists
     ? current.sentences.map((item) => item.id === sentence.id ? savedSentence : item)
