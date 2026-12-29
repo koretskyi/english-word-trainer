@@ -5,7 +5,7 @@ import { startAutoVoiceCapture } from "../utils/autoVoice.js";
 import { useLanguage, getStoredInterfaceLanguage } from "../i18n/LanguageContext.jsx";
 import { getEnglishCardTranslations } from "../data/courses/english.js";
 import { courseStorageKey } from "../utils/courseStorage.js";
-import { getWordImageKey } from "../utils/wordImage.js";
+import { getWordImageKey, getLegacyWordImageQueries } from "../utils/wordImage.js";
 
 // Та же загрузка иллюстрации через backend /api/word-image, что и на вкладке «Слова».
 function AuditionWordImage({ sentence, t }) {
@@ -33,6 +33,7 @@ function AuditionWordImage({ sentence, t }) {
             word: sentence?.imageWord || word,
             context: sentence?.pixabayQuery || String(sentence?.englishTemplate || "").replace("{word}", word),
             legacyContext: String(sentence?.englishTemplate || "").replace("{word}", word),
+            legacyQueries: getLegacyWordImageQueries(sentence),
             imageKey: getWordImageKey(sentence) || word,
           }),
           signal: controller.signal,
@@ -59,7 +60,7 @@ function AuditionWordImage({ sentence, t }) {
     }
     loadImage();
     return () => controller.abort();
-  }, [word, sentence?.pixabayQuery, sentence?.englishTemplate]);
+  }, [word, sentence?.imageWord, sentence?.pixabayQuery, sentence?.englishTemplate, sentence?.translations]);
 
   if (status === "loading") return <div className="word-image-placeholder" aria-live="polite">{t("card.imageLoading")}</div>;
   if (status !== "ready" || !image?.src) return <div className="word-image-placeholder is-empty">{t("card.imageMissing")}</div>;
