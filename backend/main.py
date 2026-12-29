@@ -682,10 +682,10 @@ def get_or_download_word_image(payload: WordImageRequest):
     manifest = read_image_manifest()
     existing = manifest.get(manifest_key)
     if not existing and image_key:
-        legacy_context = re.sub(r"\\s+", " ", payload.legacyContext.strip())
+        legacy_context = re.sub(r"\s+", " ", payload.legacyContext.strip())
         legacy_queries = [search_query]
         if legacy_context:
-            legacy_query = re.sub(r"\\s+", " ", f"{word} {legacy_context}".strip())[:100]
+            legacy_query = re.sub(r"\s+", " ", f"{word} {legacy_context}".strip())[:100]
             if legacy_query and legacy_query not in legacy_queries:
                 legacy_queries.append(legacy_query)
         for legacy_query in legacy_queries:
