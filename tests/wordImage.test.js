@@ -30,6 +30,7 @@ test("localized courses share the same canonical English image search context", 
 test("legacy image queries include word and sentence pairs from every language", () => {
   const queries = getLegacyWordImageQueries({
     word: "Apfel",
+    imageWord: "apple",
     englishTemplate: "Ich esse jeden Tag einen Apfel.",
     translations: {
       en: { word: "apple", sentence: "I eat an apple every day." },
