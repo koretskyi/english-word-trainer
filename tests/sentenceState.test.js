@@ -131,3 +131,21 @@ test("keeps non-English course storage isolated from English storage", () => {
     courseStorageKey("english-word-trainer-v1", "fr")
   );
 });
+
+
+test("loads localized course cards whose sentence template has no {word} placeholder", () => {
+  const localizedCard = {
+    id: "de_a1_001",
+    sourceId: "a1_001",
+    language: "de",
+    level: "A1",
+    word: "Apfel",
+    russian: "Я ем яблоко каждый день.",
+    russianWord: "яблоко",
+    englishTemplate: "Ich esse jeden Tag einen Apfel.",
+    translations: { de: { sentence: "Ich esse jeden Tag einen Apfel.", word: "Apfel" } },
+  };
+  const restored = loadSentenceState("de", [localizedCard], memoryStorage());
+  assert.equal(restored.sentences.length, 1);
+  assert.equal(restored.sentences[0].word, "Apfel");
+});
