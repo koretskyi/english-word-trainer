@@ -226,6 +226,20 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 **Special cases / limitations:** Applies only to the Words card.
 
+## Incorrect answer comparison on the Words card
+
+**Purpose:** Show the learner's submitted answer alongside the correct target word after an incorrect attempt.
+
+**Inputs:** The last submitted or recognized answer, the target `sentence.word`, and the localized labels for “Your answer” and “Correct”.
+
+**Return value:** Two comparison groups are rendered: the submitted answer and the correct word.
+
+**Behavior / logic:** Each group keeps its existing incorrect/correct color treatment. The label and its word are displayed horizontally within each group, and the two groups sit side by side when space allows. Text is enlarged for easier reading; narrow screens may wrap naturally to avoid clipping.
+
+**Dependencies and side effects:** Uses the existing `word-answer-comparison` markup in `StudyPage` and its styles in `src/styles.css`. No answer validation, SRS scheduling, persistence, or Audition behavior changes.
+
+**Special cases / limitations:** The submitted answer falls back to an em dash when no answer text is available. On very narrow cards, the groups may wrap to preserve readability.
+
 ## Review label and correct-answer word
 
 **Purpose:** Make it immediately clear that a Words card is in SRS review and preserve the English target word after a correct answer.
