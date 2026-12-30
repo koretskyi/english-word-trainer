@@ -8958,7 +8958,7 @@ button:disabled {
 }
 
 
-/* Words card: place the voice retry control between the correct and submitted answers. */
+/* Words card: style the symmetrical correct-answer feedback box. */
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -9001,8 +9001,6 @@ button:disabled {
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
   transform: translateY(15px);
 }
-@media (max-width: 520px) {
-  }
 
 
 /* Words card: keep the retry microphone inside the visible incorrect-answer comparison. */
