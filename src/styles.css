@@ -8744,10 +8744,19 @@ button:disabled {
 
 
 
-/* Words card: soften feedback changes without moving the fixed image/answer area. */
+/* Words card: keep the answer controls close to the translation prompt. */
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-top: 8px;
   flex-shrink: 0;
   transition: min-height 260ms ease, flex-basis 260ms ease;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-dynamic > .study-card-footer {
+  margin-top: 0;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-actions {
+  margin-top: 0;
 }
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison,
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card,
