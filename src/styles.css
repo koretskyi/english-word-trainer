@@ -8148,3 +8148,10 @@ button:disabled {
   background: rgba(104, 174, 111, .92);
   box-shadow: 0 0 7px rgba(104, 174, 111, .2);
 }
+
+
+/* Long Words cards: move the action buttons directly below the answer row.
+   Keep the existing image slot dimensions and image layout unchanged. */
+.study-card-shell.is-long-word:not(.audition-card-shell) > .study-card-footer {
+  margin-top: 6px;
+}
