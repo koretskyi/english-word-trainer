@@ -508,13 +508,13 @@ const WordImage = ({ sentence, onReady, t }) => {
   }
 
   return (
-    <figure className={`word-image-card ${String(image.provider || image.origin || image.sourceType || "").toLowerCase().includes("local") || image.isLocal === true ? "is-local-source" : "is-pixabay-source"}${imageLoaded ? " is-loaded" : ""}`}>
+    <figure className={`word-image-card ${image.isLocal === true || String(image.provider || image.origin || image.sourceType || "").toLowerCase().includes("local") ? "is-local-source" : "is-pixabay-source"}${imageLoaded ? " is-loaded" : ""}`}>
       <img src={image.src} alt={t ? t("card.imageAlt").replace("{word}", word) : word} loading="eager" decoding="async"
         onLoad={() => { setImageLoaded(true); onReady?.(); }}
         onError={() => { setImage(null); setStatus("error"); onReady?.(); }} />
       <figcaption className="word-image-attribution">
         <span className="word-image-source-label">
-          {String(image.provider || "").toLowerCase().includes("local") || image.isLocal === true
+          {image.isLocal === true || String(image.provider || "").toLowerCase().includes("local")
             ? "Локальная коллекция"
             : "Источник: Pixabay"}
         </span>
@@ -1215,6 +1215,16 @@ function StudyPage({
                   onClick={knowWord}>{t("card.iKnow")}</button>
               </>}
             </div>
+          </div>
+        )}
+        {isReview && (
+          <div className="study-card-review-hint" role="note" aria-label="Слово на повторении">
+            <span className="study-card-review-hint-cubes" aria-hidden="true">
+              {["#e45b55", "#ed7950", "#f09a4e", "#f2b34d", "#f2ca50", "#e5d65a"].map((color, index) => (
+                <span key={index} style={{ backgroundColor: color }} />
+              ))}
+            </span>
+            <span>Слово на повторении</span>
           </div>
         )}
       </div>
