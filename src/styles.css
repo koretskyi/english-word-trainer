@@ -8148,3 +8148,56 @@ button:disabled {
   background: rgba(104, 174, 111, .92);
   box-shadow: 0 0 7px rgba(104, 174, 111, .2);
 }
+
+
+/* Compact layout for study words that wrap into multiple letter-input rows. */
+.study-card-shell.is-long-word {
+  height: 590px;
+  min-height: 590px;
+  gap: 8px;
+  padding-block: 14px;
+}
+
+.study-card-shell.is-long-word .study-card-image-slot {
+  flex-basis: 155px;
+  height: 155px;
+}
+
+.study-card-shell.is-long-word .study-card-image-slot .word-image-card,
+.study-card-shell.is-long-word .study-card-image-slot .word-image-placeholder,
+.study-card-shell.is-long-word .study-card-image-slot .word-image-card img {
+  height: 140px;
+  min-height: 140px;
+  max-height: 140px;
+  flex-basis: 140px;
+}
+
+@media (max-width: 700px) {
+  .study-card-shell.is-long-word {
+    height: 610px;
+    min-height: 610px;
+    gap: 8px;
+    padding-block: 12px;
+  }
+
+  .study-card-shell.is-long-word .study-card-image-slot {
+    flex-basis: 145px;
+    height: 145px;
+  }
+
+  .study-card-shell.is-long-word .study-card-image-slot .word-image-card,
+  .study-card-shell.is-long-word .study-card-image-slot .word-image-placeholder,
+  .study-card-shell.is-long-word .study-card-image-slot .word-image-card img {
+    height: 130px;
+    min-height: 130px;
+    max-height: 130px;
+    flex-basis: 130px;
+  }
+}
+
+@media (max-width: 420px) {
+  .study-card-shell.is-long-word {
+    height: 625px;
+    min-height: 625px;
+  }
+}
