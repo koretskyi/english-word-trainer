@@ -8878,5 +8878,5 @@ button:disabled {
 }
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
   position: relative;
-  top: -6px;
+  top: -12px;
 }
