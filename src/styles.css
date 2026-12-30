@@ -8294,3 +8294,61 @@ button:disabled {
 .study-card-shell:not(.audition-card-shell) > .study-card-answer-entry {
   order: 3;
 }
+
+/* Restore the original horizontal six-segment SRS indicator at the top of the Words card. */
+.study-card-shell:not(.audition-card-shell) {
+  padding: 20px 24px;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-review-progress {
+  position: static;
+  order: -1;
+  align-self: stretch;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  margin: 0 0 12px;
+  padding: 7px 12px 9px;
+  transform: none;
+  border: 1px solid #dce8cf;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .78);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  flex: none;
+  gap: 5px;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span {
+  display: block;
+  width: 100%;
+  height: 6px;
+  min-height: 0;
+  flex: none;
+  border: 0;
+  border-radius: 99px;
+  background: #e4eadf;
+  box-shadow: none;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled {
+  border: 0;
+  background: #84c341;
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .study-card-shell:not(.audition-card-shell) {
+    padding: 16px 14px;
+  }
+  .study-card-shell:not(.audition-card-shell) > .study-card-review-progress {
+    left: auto;
+    width: 100%;
+    padding: 7px 10px 9px;
+  }
+}
