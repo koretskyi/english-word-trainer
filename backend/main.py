@@ -735,8 +735,14 @@ def get_or_download_word_image(payload: WordImageRequest):
         if existing_file.is_file():
             # Promote legacy query entries using the new canonical query so all
             # translated cards share one identity from this point onward.
-            promoted_entry = {**existing, "searchQuery": search_query} if legacy_cache_hit else existing
-            if image_key and manifest_key not in manifest:
+            # The file is served from the local public directory, while provider
+            # preserves the original Pixabay attribution.
+            promoted_entry = {
+                **existing,
+                "searchQuery": search_query,
+                "isLocal": True,
+            } if legacy_cache_hit else {**existing, "isLocal": True}
+            if image_key and (manifest_key not in manifest or not existing.get("isLocal")):
                 update_image_manifest_entry(manifest_key, promoted_entry)
             return promoted_entry
 
@@ -786,6 +792,7 @@ def get_or_download_word_image(payload: WordImageRequest):
     entry = {
         "src": f"/images/words/{filename}",
         "provider": "Pixabay",
+        "isLocal": True,
         "title": str(selected.get("tags") or search_query),
         "source": str(selected.get("pageURL") or "https://pixabay.com/"),
         "creator": str(selected.get("user") or ""),
