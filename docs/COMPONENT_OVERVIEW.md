@@ -319,3 +319,18 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Dependencies and side effects:** Implemented in `src/components/LetterGap.jsx` by `splitIntoSyllables` and `getVisualLetterGroups`, with rendering in `WordGap`. No new package, persistence, scheduler, or answer-flow dependency.
 
 **Special cases / limitations:** English syllabification is irregular; the heuristic is a visual wrapping aid rather than a pronunciation dictionary. Add an explicit entry to `WORD_SYLLABLES` for words whose conventional syllable boundaries are not handled correctly by the heuristic.
+
+
+## Words-card answer labels outside comparison boxes
+
+**Purpose:** Separate the “Your answer” and “Correct” captions from the colored answer-value boxes in incorrect-answer feedback.
+
+**Inputs:** The submitted or recognized answer, the target `sentence.word`, and the localized labels supplied by `t("card.yourAnswer")` and `t("card.correct")`.
+
+**Return value:** Two side-by-side comparison columns. Each column has its label above a colored box; the box contains only the answer word/value.
+
+**Behavior / logic:** The labels are rendered as standalone captions above the red and green value boxes. The red box contains only the submitted answer (or an em dash fallback); the green box contains only the correct target word. Both columns retain the existing red/green distinction and responsive sizing. The change applies to the Words card's pre-check incorrect-answer reveal.
+
+**Dependencies and side effects:** JSX in the `StudyPage` answer comparison in `src/App.jsx`, with scoped styles in `src/styles.css`. No answer validation, voice recognition, SRS, persistence, or Audition logic changes.
+
+**Special cases / limitations:** Long answer values may wrap inside their own colored box; the labels remain outside the boxes.

@@ -1069,13 +1069,17 @@ function StudyPage({
             )}
             {!checked && showCorrectAnswer && (
               <div className="word-answer-comparison" role="status" aria-live="polite">
-                <div className="word-answer-comparison-row is-wrong">
-                  <span>{t("card.yourAnswer")}</span>
-                  <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
+                <div className="word-answer-comparison-item is-wrong">
+                  <span className="word-answer-comparison-label">{t("card.yourAnswer")}</span>
+                  <div className="word-answer-comparison-row">
+                    <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
+                  </div>
                 </div>
-                <div className="word-answer-comparison-row is-correct">
-                  <span>{t("card.correct")}</span>
-                  <strong>{sentence.word}</strong>
+                <div className="word-answer-comparison-item is-correct">
+                  <span className="word-answer-comparison-label">{t("card.correct")}</span>
+                  <div className="word-answer-comparison-row">
+                    <strong>{sentence.word}</strong>
+                  </div>
                 </div>
               </div>
             )}

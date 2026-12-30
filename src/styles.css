@@ -8499,3 +8499,57 @@ button:disabled {
     min-height: 180px;
   }
 }
+
+
+/* Words card: keep comparison labels above the colored word-only boxes. */
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison {
+  align-items: flex-start;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison-item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 5px;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison-label {
+  display: block;
+  padding: 0 2px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison-item.is-wrong .word-answer-comparison-row {
+  border-color: #efb5bd;
+  background: #fff0f1;
+  color: #a52f3d;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison-item.is-correct .word-answer-comparison-row {
+  border-color: #b9df91;
+  background: #eff9e6;
+  color: #426f20;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  line-height: 1.2;
+  white-space: normal;
+}
+.study-card-shell:not(.audition-card-shell) .word-answer-comparison-row > strong {
+  min-width: 0;
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
