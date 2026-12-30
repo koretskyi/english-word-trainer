@@ -135,8 +135,10 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
 
       // Если в текущей клетке есть буква — удаляем её.
       // Если клетка пустая — удаляем ближайшую заполненную букву слева.
-      let removeIndex = value[index] && !opened.has(index) ? index : index - 1;
-      while (removeIndex >= 0 && (!value[removeIndex] || opened.has(removeIndex))) removeIndex--;
+      // Разрешаем стирать и введённые буквы в открытых ячейках.
+      // Если текущая ячейка пустая, удаляем ближайшую заполненную слева.
+      let removeIndex = value[index] ? index : index - 1;
+      while (removeIndex >= 0 && !value[removeIndex]) removeIndex--;
 
       // В начале слова тоже можно удалить букву: ищем первую заполненную
       // незакреплённую клетку справа, если слева от курсора букв нет.
@@ -244,8 +246,8 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
               borderRadius: 0,
               backgroundColor: isMistake
                 ? "#fee2e2"
-                : isOpened ? "#e7f6eb" : "#f0f3ff",
-              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#4f46a5" : "#172033",
+                : isOpened ? "#e7f6eb" : value[index] ? "#f1f7ee" : "#f0f3ff",
+              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#638b66" : "#172033",
               fontWeight: isMistake || isOpened || value[index] ? 800 : 500,
               outlineOffset: "1px",
               opacity: 1,
