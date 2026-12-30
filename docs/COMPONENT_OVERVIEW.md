@@ -226,6 +226,20 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 **Special cases / limitations:** Applies only to the Words card.
 
+## Words-card Russian translation and instruction typography
+
+**Purpose:** Keep the Russian translation prominent and make the “Translate the word” instruction easier to read beneath it.
+
+**Inputs:** The localized Russian word rendered by `StudyPage` and the localized `card.translateWord` instruction.
+
+**Return value:** The Russian word is displayed in larger salad-green type, followed by a proportionally enlarged red instruction.
+
+**Behavior / logic:** The Russian word uses a responsive font range of 30–39 px; the instruction uses 14–15 px with a slightly increased top gap. Both remain centered and retain their existing colors and order. The change is scoped to the Words card and does not affect Audition.
+
+**Dependencies and side effects:** Uses the existing `.study-card-russian-word` and `.study-card-answer-prompt` elements in `StudyPage`, styled in `src/styles.css`. No answer handling, SRS, persistence, or learning data changes.
+
+**Special cases / limitations:** Font sizes adapt to viewport width; existing wrapping handles long translations.
+
 ## Incorrect answer comparison on the Words card
 
 **Purpose:** Show the learner's submitted answer alongside the correct target word after an incorrect attempt.
