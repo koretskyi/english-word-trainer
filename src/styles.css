@@ -8861,3 +8861,22 @@ button:disabled {
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
   transform: translateY(-6px);
 }
+
+
+/* Use positional offsets: the feedback entrance animation owns transform. */
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison {
+  position: relative;
+  top: 6px;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic:has(> .word-answer-comparison) .word-answer-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+  position: relative;
+  top: 6px;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
+  position: relative;
+  top: -6px;
+}
