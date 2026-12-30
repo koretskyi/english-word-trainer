@@ -511,6 +511,18 @@ const WordImage = ({ sentence, onReady, t }) => {
       <img src={image.src} alt={t ? t("card.imageAlt").replace("{word}", word) : word} loading="eager" decoding="async"
         onLoad={() => { setImageLoaded(true); onReady?.(); }}
         onError={() => { setImage(null); setStatus("error"); onReady?.(); }} />
+      <figcaption className="word-image-attribution">
+        <span className="word-image-source-label">
+          {String(image.provider || "").toLowerCase().includes("local") || image.isLocal === true
+            ? "Локальная коллекция"
+            : "Источник: Pixabay"}
+        </span>
+        {image.source && (
+          <a href={image.source} target="_blank" rel="noreferrer">
+            Открыть источник
+          </a>
+        )}
+      </figcaption>
     </figure>
   );
 };
