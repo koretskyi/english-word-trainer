@@ -1070,6 +1070,7 @@ function StudyPage({
           </div>
         </div>
         </div>
+        </div>
         <div className="study-card-dynamic">
             {!checked && showCorrectAnswer && (
               <div className="word-answer-comparison" role="status" aria-live="polite">
