@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { playLetterEffect } from "../utils/letterEffects.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
@@ -240,7 +240,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
       }}
     >
       {visualLetterGroups.map(({ letters: group, breakBefore }, groupIndex) => (
-        <React.Fragment key={`${sentence.id}-syllable-${groupIndex}`}>
+        <Fragment key={`${sentence.id}-syllable-${groupIndex}`}>
           {breakBefore && <span aria-hidden="true" style={{ flexBasis: "100%", height: 0, padding: 0, margin: 0 }} />}
           <span
             data-letter-group="true"
@@ -299,7 +299,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
               );
             })}
           </span>
-        </React.Fragment>
+        </Fragment>
       ))}
     </span>
   );
