@@ -1886,8 +1886,13 @@ function AppContent({ studyLanguage }) {
   // resident in memory, so switching levels does not filter the full dataset again.
   const sentencesByLevel = useMemo(() => {
     const grouped = Object.fromEntries(LEVELS.map((level) => [level, []]));
+    const seenWords = new Set();
     sentences.forEach((item) => {
-      if (item && grouped[item.level]) grouped[item.level].push(item);
+      if (!item || !grouped[item.level]) return;
+      const key = getLearningKey(item);
+      if (!key || seenWords.has(key)) return;
+      seenWords.add(key);
+      grouped[item.level].push(item);
     });
     return grouped;
   }, [sentences]);
