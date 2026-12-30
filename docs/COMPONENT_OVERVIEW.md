@@ -149,7 +149,7 @@ This document maps the current React implementation by responsibility. It distin
 
 ## SRS progress identity and migration
 
-All vocabulary SRS state, active-card selection, level totals, mastered counts and review-queue entries are keyed by card ID. The same word on different levels therefore has independent progress. The six-segment indicator reads the selected card's own REVIEW stage; stage 1 fills the first segment. Audition has a separate progress mechanism and is not changed by this SRS migration.
+All vocabulary SRS state is keyed by normalized word, not card ID or level. Identical words across levels share one progress record and are included in the course only at their first occurrence in canonical course order. A word mastered on one level is therefore not presented again on another level. Review queue and statistics also count each vocabulary word once. The six-segment indicator reads the shared REVIEW stage; stage 1 fills the first segment. Audition has a separate progress mechanism and is not changed by this SRS migration.
 
 
 ## Shared vocabulary SRS identity and migration
