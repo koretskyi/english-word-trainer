@@ -507,7 +507,7 @@ const WordImage = ({ sentence, onReady, t }) => {
   }
 
   return (
-    <figure className={`word-image-card ${String(image.provider || image.origin || "").toLowerCase() === "local" ? "is-local-source" : "is-pixabay-source"}${imageLoaded ? " is-loaded" : ""}`}>
+    <figure className={`word-image-card ${String(image.provider || image.origin || image.sourceType || "").toLowerCase().includes("local") || image.isLocal === true ? "is-local-source" : "is-pixabay-source"}${imageLoaded ? " is-loaded" : ""}`}>
       <img src={image.src} alt={t ? t("card.imageAlt").replace("{word}", word) : word} loading="eager" decoding="async"
         onLoad={() => { setImageLoaded(true); onReady?.(); }}
         onError={() => { setImage(null); setStatus("error"); onReady?.(); }} />
@@ -666,7 +666,7 @@ function StudyPage({
   useLayoutEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       studyCardShellRef.current?.scrollIntoView({
-        block: "end",
+        block: "center",
         inline: "nearest",
         behavior: "smooth",
       });
