@@ -8009,3 +8009,13 @@ button:disabled {
     width: 34px;
   }
 }
+
+
+/* Clear inline warning when an English answer is typed with a Cyrillic layout. */
+.study-card-shell .keyboard-layout-error {
+  margin: 8px 0 0;
+  color: #b4535b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
