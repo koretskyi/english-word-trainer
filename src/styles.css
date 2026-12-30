@@ -8753,7 +8753,7 @@ button:disabled {
   transition: min-height 260ms ease, flex-basis 260ms ease;
 }
 .study-card-shell:not(.audition-card-shell) .study-card-dynamic > .study-card-footer {
-  margin-top: 0;
+  margin-top: 14px;
 }
 .study-card-shell:not(.audition-card-shell) .word-answer-actions {
   margin-top: 0;
