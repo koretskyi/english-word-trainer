@@ -300,3 +300,22 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Dependencies and side effects:** Implemented in `src/components/LetterGap.jsx` through the local `WORD_SYLLABLES` map and `getVisualLetterGroups(word)` helper. No new package, persistence, scheduler, or answer-flow dependency.
 
 **Special cases / limitations:** Syllable boundaries are explicitly maintained in a small word map, not inferred automatically. Add a verified syllable entry for another word when needed; unsupported words continue using the previous per-letter wrapping.
+
+
+## Syllable-aware line break after nine letters
+
+**Purpose:** Avoid leaving a single trailing letter on a separate line when a long English word has a complete syllable remaining after its first nine letters.
+
+**Inputs:** The target word passed to `WordGap` through `sentence.word`.
+
+**Return value:** Letter inputs remain in their original character order and positions; visual syllable groups after the ninth character are moved together to a new row when a syllable boundary is available.
+
+**Behavior / logic:**
+- Known pronunciation exceptions use explicit syllable boundaries; other alphabetic English words use a lightweight vowel-nucleus and consonant-onset heuristic to estimate syllable groups.
+- For words longer than nine letters, the first available syllable boundary at or after the ninth character becomes a forced visual line break. The syllable after that boundary is kept together instead of allowing its letters to wrap independently.
+- Words with no reliable syllable split retain the existing character-level wrapping.
+- Input indexes, keyboard navigation, answer validation, opened-letter hints, and focus behavior remain unchanged.
+
+**Dependencies and side effects:** Implemented in `src/components/LetterGap.jsx` by `splitIntoSyllables` and `getVisualLetterGroups`, with rendering in `WordGap`. No new package, persistence, scheduler, or answer-flow dependency.
+
+**Special cases / limitations:** English syllabification is irregular; the heuristic is a visual wrapping aid rather than a pronunciation dictionary. Add an explicit entry to `WORD_SYLLABLES` for words whose conventional syllable boundaries are not handled correctly by the heuristic.
