@@ -164,3 +164,33 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 - `StudyPage` adds the `is-long-word` class when the target word contains at least 10 letters.
 - The long-word CSS rule changes only the footer's top margin, moving the answer buttons closer to the letter-input row.
 - Image slot dimensions, image rendering, and Audition card styles are unchanged.
+
+
+## Word image source and review hint
+
+### `get_or_download_word_image(payload)` (backend/main.py)
+
+- **Purpose:** Return a vocabulary image from the local image collection or download and cache a suitable Pixabay image.
+- **Inputs:** A `WordImageRequest` containing the word, search context, optional legacy queries, image key, and force-refresh flag.
+- **Return value:** An image manifest entry with a local `src`, original provider attribution, and image metadata.
+- **Behavior / logic:** A valid cache hit is checked against the corresponding file under the local public image directory. Both cached files and newly downloaded files are marked `isLocal: true`, because the image is served from local storage. The `provider: "Pixabay"` field is retained to preserve the original source attribution. Cache-hit metadata is promoted in the manifest when the local marker is missing.
+- **Dependencies and side effects:** Reads and updates the image manifest, checks local files, and may call Pixabay and write downloaded image bytes to disk.
+- **Special cases / limitations:** `isLocal` describes current storage/serving location, not image authorship or license. Pixabay attribution remains available separately.
+
+### `WordImage` (src/App.jsx)
+
+- **Purpose:** Render a vocabulary image and identify whether it is served from the local collection.
+- **Inputs:** `sentence`, optional `onReady` callback, and translation function `t`.
+- **Return value:** Loading placeholder, missing-image placeholder, or an image figure with source label.
+- **Behavior / logic:** Uses the backend `isLocal` flag to apply the green local-collection style; images without that flag retain the blue Pixabay-source style. The original source link and provider attribution are preserved.
+- **Dependencies and side effects:** Fetches `/api/word-image`, updates component state, and reports image readiness through `onReady`.
+- **Special cases / limitations:** The local marker indicates that the file is currently served from the app's local image directory; it does not imply that the image was originally created locally.
+
+### Study-card review hint (StudyPage in src/App.jsx)
+
+- **Purpose:** Give a compact visual legend when the current vocabulary word is in SRS review.
+- **Inputs:** `isReview` and `reviewStage` props already supplied by the learning scheduler.
+- **Return value:** A small horizontal six-cube red-to-yellow legend and the label “Слово на повторении”, or no hint.
+- **Behavior / logic:** The hint is rendered only when `isReview` is true. It is positioned at the lower-left area of the study card and is separate from the existing six-segment progress indicator; it does not alter SRS stage, scheduling, or Audition.
+- **Dependencies and side effects:** Uses the existing StudyPage review state; no additional storage or scheduler side effects.
+- **Special cases / limitations:** The label is currently Russian, matching the requested wording.
