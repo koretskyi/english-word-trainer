@@ -678,11 +678,11 @@ function StudyPage({
     tick();
   }
 
-  function scheduleContinuousVoiceRetry() {
+  function scheduleContinuousVoiceRetry(showError = true) {
     if (!continuousVoiceModeRef.current) return;
     setVoiceListening(false);
     setVoiceStatus("idle");
-    setVoiceError(t("card.voiceNotRecognized"));
+    setVoiceError(showError ? t("card.voiceNotRecognized") : "");
     setVoicePreparing(false);
     setVoiceCountdown(0);
     if (voiceRetryTimerRef.current) window.clearTimeout(voiceRetryTimerRef.current);
@@ -774,6 +774,7 @@ function StudyPage({
         setChecked(false);
         recordAnswerOnce(false);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
+        if (continuousVoiceModeRef.current) scheduleContinuousVoiceRetry(false);
       },
       onError: (message) => {
         if (attemptId !== voiceAttemptIdRef.current) return;
@@ -803,6 +804,14 @@ function StudyPage({
       voicePrepareTimerRef.current = null;
     };
   }, [continuousVoiceMode, voiceImageReady, sentence?.id, checked]);
+
+  useEffect(() => {
+    if (!checked) return;
+    if (voiceRetryTimerRef.current !== null) {
+      window.clearTimeout(voiceRetryTimerRef.current);
+      voiceRetryTimerRef.current = null;
+    }
+  }, [checked]);
 
   useEffect(() => {
     if (!checked || voiceWrongAttempt || (correct && !audioFinished)) return undefined;
@@ -1005,13 +1014,40 @@ function StudyPage({
     onKnow();
   }
 
-  function retryVoiceAnswer() {
-    if (!voiceWrongAttempt) return;
-    setAnswer(targetLetters.map(() => ""));
-    setVoiceWrongAttempt(false);
-    setVoiceError("");
-    setVoiceRecognizedText("");
-    setChecked(false);
+  function toggleVoiceAnswerMode() {
+    if (continuousVoiceModeRef.current) {
+      stopContinuousVoiceMode();
+      return;
+    }
+    if (showCorrectAnswer) {
+      setAnswer(targetLetters.map(() => ""));
+      setVoiceWrongAttempt(false);
+      setVoiceError("");
+      setVoiceRecognizedText("");
+      setChecked(false);
+    }
+    startContinuousVoiceMode();
+  }
+
+  function renderVoiceMicButton(className) {
+    const label = continuousVoiceMode
+      ? t("card.voiceExit")
+      : showCorrectAnswer ? t("card.tryAgain") : t("card.voiceStart");
+    return (
+      <button
+        className={`button button-secondary ${className}${continuousVoiceMode ? " is-active" : ""}${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}`}
+        type="button"
+        onClick={toggleVoiceAnswerMode}
+        aria-label={label}
+        aria-pressed={continuousVoiceMode}
+        title={label}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+          <path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/>
+        </svg>
+      </button>
+    );
   }
 
   if (!sentence) {
@@ -1074,92 +1110,64 @@ function StudyPage({
         </div>
         </div>
         <div className="study-card-dynamic">
-            {!checked && showCorrectAnswer && (
-              <div className="word-answer-comparison" role="status" aria-live="polite">
-                <div className="word-answer-comparison-item is-wrong">
-                  <span className="word-answer-comparison-label">{t("card.yourAnswer")}</span>
-                  <div className="word-answer-comparison-row">
-                    <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
-                  </div>
-                </div>
-                <div className="word-answer-comparison-item is-correct">
-                  <span className="word-answer-comparison-label">{t("card.correct")}</span>
-                  <div className="word-answer-comparison-row">
-                    <strong>{sentence.word}</strong>
-                  </div>
+          {!checked && continuousVoiceMode && (
+            <p className="word-voice-status" role="status" aria-live="polite">
+              <span className={`voice-speaking-indicator${voiceListening ? " is-visible" : ""}`} aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20c.7-3.4 3.1-5 7-5s6.3 1.6 7 5"/><path d="M3 10v4m18-4v4"/></svg>
+              </span>
+              <span className={`voice-status-label${voiceListening ? " is-speaking" : voicePreparing && voiceCountdown > 0 ? " is-countdown" : ""}`}>
+                {voiceListening ? t("card.voiceSpeak") :
+                  voiceStatus === "transcribing" ? t("card.voiceTranscribing") :
+                  voicePreparing ? (voiceError
+                    ? `${voiceError}. ${voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing")}`
+                    : (voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing"))) :
+                  voiceError || t("card.voiceEnabled")}
+              </span>
+            </p>
+          )}
+          {!checked && showCorrectAnswer && (
+            <div className="word-answer-comparison has-voice-retry" role="status" aria-live="polite">
+              <div className="word-answer-comparison-item is-wrong">
+                <span className="word-answer-comparison-label">{t("card.yourAnswer")}</span>
+                <div className="word-answer-comparison-row">
+                  <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
                 </div>
               </div>
-            )}
-        {checked ? (
-          <>
+              {renderVoiceMicButton("word-microphone-button word-comparison-mic-button")}
+              <div className="word-answer-comparison-item is-correct">
+                <span className="word-answer-comparison-label">{t("card.correct")}</span>
+                <div className="word-answer-comparison-row">
+                  <strong>{sentence.word}</strong>
+                </div>
+              </div>
+            </div>
+          )}
+          {checked ? (
             <div className={`answer-result-card ${resultState}`} role="status" aria-live="polite">
               {markedKnown ? (
                 <strong className="known-result-message">{t("card.known")}</strong>
               ) : correct ? (
                 <>
-                  <CorrectFeedback message={t("card.correctFeedback")} />
+                  <div className="correct-feedback-word">
+                    <CorrectFeedback message={t("card.correctFeedback")} />
+                  </div>
                   <div className="correct-answer-word" aria-live="polite">
                     <strong>{sentence.word}</strong>
                   </div>
                 </>
-              ) : (
-                <div className="incorrect-result-content">
-                  <div className="incorrect-word-pair is-compact">
-                    <div className="answer-value-item">
-                      <span className="answer-value-label is-correct-label"><strong>{sentence.word}</strong></span>
-                      <small className="answer-value-caption">{t("card.correct")}</small>
-                    </div>
-                    <div className="answer-value-item">
-                      <span className="answer-value-label is-wrong-label"><strong>{answer.join("").trim() || "—"}</strong></span>
-                      <small className="answer-value-caption">{t("card.yourAnswer")}</small>
-                    </div>
-                  </div>
-                </div>
-              )}
+              ) : null}
             </div>
-            {voiceWrongAttempt && (
-              <div className="voice-retry-actions">
-                <button className="button button-primary voice-retry-button" type="button" onClick={retryVoiceAnswer}>
-                  {t("card.tryAgain")}
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="study-card-footer">
-            {continuousVoiceMode && (
-              <p className="word-voice-status" role="status" aria-live="polite">
-                <span className={`voice-speaking-indicator${voiceListening ? " is-visible" : ""}`} aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20c.7-3.4 3.1-5 7-5s6.3 1.6 7 5"/><path d="M3 10v4m18-4v4"/></svg>
-                </span>
-                <span className={`voice-status-label${voiceListening ? " is-speaking" : voicePreparing && voiceCountdown > 0 ? " is-countdown" : ""}`}>
-                  {voiceListening ? t("card.voiceSpeak") :
-                    voiceStatus === "transcribing" ? t("card.voiceTranscribing") :
-                    voicePreparing ? (voiceError
-                      ? `${voiceError}. ${voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing")}`
-                      : (voiceCountdown > 0 ? t("card.voiceRetryCountdown").replace("{count}", String(voiceCountdown)) : t("card.voicePreparing"))) :
-                    voiceError || t("card.voiceEnabled")}
-                </span>
-              </p>
-            )}
-            <div className="form-actions word-answer-actions">
-              {["en", "is", "de", "fr"].includes(studyLanguage) && <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}` }
-                type="button" onClick={continuousVoiceMode ? stopContinuousVoiceMode : startContinuousVoiceMode}
-                aria-label={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
-                <span className="voice-button-label">
-                  {continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
-                </span>
-              </button>}
-              {!showCorrectAnswer && <>
+          ) : !showCorrectAnswer ? (
+            <div className="study-card-footer">
+              <div className="form-actions word-answer-actions">
                 <button className="button button-secondary button-dont-know" type="button"
                   onClick={dontKnow}>{t("card.dontKnow")}</button>
+                {["en", "is", "de", "fr"].includes(studyLanguage) && renderVoiceMicButton("word-microphone-button")}
                 <button className="button button-primary" type="button"
                   onClick={knowWord}>{t("card.iKnow")}</button>
-              </>}
+              </div>
             </div>
-          </div>
-        )}
+          ) : null}
         </div>
       </div>
       </div>
