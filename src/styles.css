@@ -8029,7 +8029,7 @@ button:disabled {
 
 /* The six SRS markers form a transparent, full-height rail at the card edge. */
 .study-card-shell {
-  padding-left: 48px;
+  padding-left: 62px;
 }
 .study-card-shell > .study-card-review-progress {
   top: 10px;
@@ -8040,7 +8040,7 @@ button:disabled {
   align-items: stretch;
   justify-content: flex-start;
   gap: 0;
-  width: 28px;
+  width: 42px;
   height: auto;
   margin: 0;
   padding: 0;
@@ -8055,7 +8055,7 @@ button:disabled {
   flex: 1 1 auto;
   flex-direction: row;
   align-items: stretch;
-  justify-content: stretch;
+  justify-content: flex-start;
   gap: 3px;
   width: 100%;
   min-height: 0;
@@ -8086,7 +8086,7 @@ button:disabled {
   writing-mode: horizontal-tb;
   transform: none;
   color: #66804f;
-  font-size: 9px;
+  font-size: 8px;
   line-height: 1.1;
   letter-spacing: 0;
   text-transform: none;
@@ -8099,7 +8099,7 @@ button:disabled {
   top: 10px;
   bottom: 10px;
   left: 9px;
-  width: 28px;
+  width: 42px;
   height: auto;
   min-height: 0;
   margin: 0;
@@ -8118,12 +8118,12 @@ button:disabled {
 }
 @media (max-width: 600px) {
   .study-card-shell {
-    padding-left: 42px;
+    padding-left: 54px;
   }
   .study-card-shell > .study-card-review-progress,
   .study-card-shell > .study-card-review-progress:has(.study-card-review-reset) {
     left: 7px;
-    width: 25px;
+    width: 38px;
   }
 }
 
