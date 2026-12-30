@@ -571,6 +571,7 @@ function StudyPage({
 }) {
   const { t, interfaceLanguage, studyLanguage } = useLanguage();
   const [answer, setAnswer] = useState(() => createInitialAnswer(sentence, studyLanguage));
+  const [keyboardLayoutError, setKeyboardLayoutError] = useState(false);
   const [checked, setChecked] = useState(false);
   const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
   const [lastWrongAnswer, setLastWrongAnswer] = useState("");
@@ -1008,6 +1009,7 @@ function StudyPage({
 
   function handleAnswerChange(nextAnswer) {
     if (checked) return;
+    setKeyboardLayoutError(false);
     setAnswer(nextAnswer);
     const complete = targetLetters.every((_, position) => Boolean(nextAnswer[position]));
     if (complete) {
@@ -1134,9 +1136,13 @@ function StudyPage({
                   <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
                     onChange={handleAnswerChange} disabled={false} autoFocus
                     firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
-                    showMistakes={false} />
+                    showMistakes={false} rejectCyrillic={studyLanguage === "en"}
+                    onInvalidInput={() => setKeyboardLayoutError(true)} />
                   <span>{parts.slice(1).join("{word}")}</span>
                 </div>
+                {keyboardLayoutError && (
+                  <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
+                )}
                 {showCorrectAnswer && (
                   <div className="word-answer-comparison" role="status" aria-live="polite">
                     <div className="word-answer-comparison-row is-wrong">
