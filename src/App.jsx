@@ -1106,7 +1106,7 @@ function StudyPage({
                 </>
               ) : (
                 <div className="incorrect-result-content">
-                  <div className="incorrect-word-pair is-compact">
+                  <div className={`incorrect-word-pair is-compact${voiceWrongAttempt ? " has-voice-retry" : ""}`}>
                     <div className="answer-value-item">
                       <span className="answer-value-label is-correct-label"><strong>{sentence.word}</strong></span>
                       <small className="answer-value-caption">{t("card.correct")}</small>
