@@ -191,6 +191,6 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 - **Purpose:** Give a compact visual legend when the current vocabulary word is in SRS review.
 - **Inputs:** `isReview` and `reviewStage` props already supplied by the learning scheduler.
 - **Return value:** A small horizontal six-cube red-to-yellow legend and the label “Слово на повторении”, or no hint.
-- **Behavior / logic:** The hint is rendered only when `isReview` is true. It is positioned at the lower-left area of the study card and is separate from the existing six-segment progress indicator; it does not alter SRS stage, scheduling, or Audition.
+- **Behavior / logic:** The hint is rendered only when `isReview` is true. It is absolutely positioned inside the study card, anchored to the card's lower-left inner edge (aligned after the SRS rail), so changes to the answer form after a correct answer do not move it. It is separate from the existing six-segment progress indicator and does not alter SRS stage, scheduling, or Audition.
 - **Dependencies and side effects:** Uses the existing StudyPage review state; no additional storage or scheduler side effects.
 - **Special cases / limitations:** The label is currently Russian, matching the requested wording.
