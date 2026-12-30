@@ -159,6 +159,25 @@ This document maps the current React implementation by responsibility. It distin
 
 All vocabulary progress is keyed by normalized word rather than card ID. A vocabulary item belongs to the first level in canonical course order where it appears. Later duplicates are excluded from that level's card list and progress totals. Unique words in C1 remain selectable and participate in the same spaced-repetition schedule as words in other levels. The six-segment indicator reads the shared REVIEW stage. Audition retains its separate progress mechanism and is not changed by this SRS behavior.
 
+## Vocabulary study-card content order and answer entry
+
+**Purpose:** Present the vocabulary prompt in a consistent reading order while keeping the existing answer-entry behavior.
+
+**Inputs:** The existing `StudyPage` card data, interface translation, study-language label, answer state, and `WordGap` callbacks.
+
+**Return value:** The vocabulary card content: Russian sentence, English sentence with the target word highlighted, image, letter-entry cubes, and a small red instruction below the cubes.
+
+**Behavior / logic:**
+- The Russian sentence is displayed first, followed by the English sentence; the target word is highlighted as ordinary text, not replaced by inputs.
+- The image is displayed below both sentences.
+- Below the image, the existing `WordGap` remains inside the established `.english-section > .answer-area > .english-sentence` structure. Its callbacks, refs, keyboard validation, and answer state are unchanged.
+- The small red instruction naming the interface-language word and target study language is displayed directly below the letter cubes.
+- Correct/incorrect feedback, voice input, answer validation, automatic advancement, and SRS state continue to use the existing handlers and state.
+
+**Dependencies and side effects:** Uses `WordGap`, existing sentence formatting, language translations, and existing answer callbacks. No new persistence or scheduler behavior.
+
+**Special cases / limitations:** The content order applies to the Words study card, not Audition or other practice pages. On checked cards, the answer-entry cubes and instruction are hidden and the existing result presentation remains active.
+
 ## Long-word Words card layout
 
 - `StudyPage` adds the `is-long-word` class when the target word contains at least 10 letters.
