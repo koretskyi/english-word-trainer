@@ -8887,5 +8887,16 @@ button:disabled {
 }
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
   position: relative;
-  top: -12px;
+  top: 12px;
+}
+
+
+/* Words card: lift and slightly compact only the voice-answer button. */
+.study-card-shell:not(.audition-card-shell) .study-card-footer .word-answer-actions > .word-microphone-button {
+  position: relative;
+  top: -4px;
+  min-width: 140px;
+  min-height: 42px;
+  padding: 7px 6px;
+  font-size: .94em;
 }
