@@ -1103,14 +1103,6 @@ function StudyPage({
             ))}
           </div>
         </div>}
-        <div className="study-card-image-slot">
-          <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
-        </div>
-        {!checked && (
-          <p className="study-instruction study-instruction-prompt">
-            {t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:
-          </p>
-        )}
         <div className={`study-card-english${checked ? " is-result" : ""}`}>
           {hasCardTranslation ? (
             <p className="russian-sentence">{renderRussianSentence(interfaceSentence, interfaceWord)}</p>
@@ -1122,36 +1114,43 @@ function StudyPage({
               {parts[0]}<strong>{sentenceFormWord}</strong>{parts.slice(1).join("{word}")}
             </p>
           ) : (
-            <div className="english-section">
-              <div className="answer-area">
-                <div className="english-sentence">
-                  <span>{parts[0]}</span>
-                  <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
-                    onChange={handleAnswerChange} disabled={false} autoFocus
-                    firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
-                    showMistakes={false} rejectCyrillic={studyLanguage === "en"}
-                    onInvalidInput={() => setKeyboardLayoutError(true)} />
-                  <span>{parts.slice(1).join("{word}")}</span>
-                </div>
-                {keyboardLayoutError && (
-                  <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
-                )}
-                {showCorrectAnswer && (
-                  <div className="word-answer-comparison" role="status" aria-live="polite">
-                    <div className="word-answer-comparison-row is-wrong">
-                      <span>{t("card.yourAnswer")}</span>
-                      <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
-                    </div>
-                    <div className="word-answer-comparison-row is-correct">
-                      <span>{t("card.correct")}</span>
-                      <strong>{sentence.word}</strong>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <p className="study-sentence-english">
+              <span>{parts[0]}</span><strong className="study-sentence-target">{sentenceFormWord}</strong><span>{parts.slice(1).join("{word}")}</span>
+            </p>
           )}
         </div>
+        <div className="study-card-image-slot">
+          <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
+        </div>
+        {!checked && (
+          <div className="study-card-answer-entry">
+            <div className="study-card-answer-letters">
+              <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
+                onChange={handleAnswerChange} disabled={false} autoFocus
+                firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
+                showMistakes={false} rejectCyrillic={studyLanguage === "en"}
+                onInvalidInput={() => setKeyboardLayoutError(true)} />
+            </div>
+            {keyboardLayoutError && (
+              <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
+            )}
+            {showCorrectAnswer && (
+              <div className="word-answer-comparison" role="status" aria-live="polite">
+                <div className="word-answer-comparison-row is-wrong">
+                  <span>{t("card.yourAnswer")}</span>
+                  <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
+                </div>
+                <div className="word-answer-comparison-row is-correct">
+                  <span>{t("card.correct")}</span>
+                  <strong>{sentence.word}</strong>
+                </div>
+              </div>
+            )}
+            <p className="study-card-answer-prompt">
+              {t("card.writeWord")} <strong>{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:
+            </p>
+          </div>
+        )}
         {checked ? (
           <>
             <div className={`answer-result-card ${resultState}`} role="status" aria-live="polite">

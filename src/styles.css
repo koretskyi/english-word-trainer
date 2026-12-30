@@ -8186,3 +8186,79 @@ button:disabled {
   height: 7px;
   border-radius: 1.5px;
 }
+
+
+/* Vocabulary card: sentence pair first, image second, answer cubes directly below. */
+.study-card-shell:not(.audition-card-shell) > .study-card-english {
+  order: 1;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 3px;
+  margin: 0;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-english .russian-sentence {
+  width: 100%;
+  margin: 0;
+}
+.study-card-shell:not(.audition-card-shell) .study-sentence-english {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: #273246;
+  font-size: clamp(19px, 3.5vw, 25px);
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.study-card-shell:not(.audition-card-shell) .study-sentence-target {
+  color: #79ad45;
+  font-weight: 850;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-image-slot {
+  order: 2;
+  margin: 4px auto 0;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-answer-entry {
+  order: 3;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-answer-letters {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-answer-letters .word-gap-container {
+  justify-content: center;
+  align-items: center !important;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-answer-prompt {
+  margin: 0;
+  color: #c64b50;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-answer-prompt strong {
+  color: #b83e45;
+  font-weight: 800;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-footer {
+  order: 4;
+}
+.study-card-shell:not(.audition-card-shell) > .answer-result-card {
+  order: 4;
+}
