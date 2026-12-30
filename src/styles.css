@@ -8086,33 +8086,31 @@ button:disabled {
   }
 }
 
-/* Compact only Words cards whose answer-letter row wraps. */
+/* Compact wrapped Words cards by closing the empty gap above the actions.
+   Keep the image slot at its normal desktop/mobile dimensions. */
 .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
   min-height: 580px;
+  gap: 6px;
 }
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
-  flex-basis: 160px;
-  height: 160px;
-  min-height: 160px;
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-footer {
+  margin-top: 6px;
 }
 @media (max-width: 700px) {
   .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
     min-height: 570px;
+    gap: 5px;
   }
-  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
-    flex-basis: 140px;
-    height: 140px;
-    min-height: 140px;
+  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-footer {
+    margin-top: 5px;
   }
 }
 @media (max-width: 420px) {
   .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
     min-height: 560px;
+    gap: 4px;
   }
-  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
-    flex-basis: 130px;
-    height: 130px;
-    min-height: 130px;
+  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-footer {
+    margin-top: 4px;
   }
 }
 
@@ -8147,4 +8145,38 @@ button:disabled {
   border-color: rgba(104, 174, 111, .95);
   background: rgba(104, 174, 111, .92);
   box-shadow: 0 0 7px rgba(104, 174, 111, .2);
+}
+
+
+/* Compact long-word cards by reducing the gap above the action buttons.
+   Preserve the image slot and image dimensions at every breakpoint. */
+.study-card-shell.is-long-word {
+  height: auto;
+  min-height: 590px;
+  gap: 6px;
+  padding-block: 14px;
+}
+.study-card-shell.is-long-word > .study-card-footer {
+  margin-top: 6px;
+}
+
+@media (max-width: 700px) {
+  .study-card-shell.is-long-word {
+    min-height: 610px;
+    gap: 5px;
+    padding-block: 12px;
+  }
+  .study-card-shell.is-long-word > .study-card-footer {
+    margin-top: 5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .study-card-shell.is-long-word {
+    min-height: 625px;
+    gap: 4px;
+  }
+  .study-card-shell.is-long-word > .study-card-footer {
+    margin-top: 4px;
+  }
 }

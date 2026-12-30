@@ -97,6 +97,7 @@ This document maps the current React implementation by responsibility. It distin
 - For an existing REVIEW word, the indicator remains visible. A failed scheduled review resets its displayed stage to 1; a successful review uses the stage supplied by the scheduler.
 - A new word answered correctly on the first attempt becomes MASTERED and does not display the SRS indicator.
 - The indicator visibility follows the current `isReview` prop; its filled segments follow `reviewStage`. The indicator is scoped to the Words card and does not control Audition mode.
+- The displayed target word is built from the current study-language card (`targetWord` / `targetLetters`). When it contains 10 or more letters, the card receives the `is-long-word` modifier; when its answer-letter row wraps, the card reduces its minimum height and the gap above the action buttons. The image slot retains its normal desktop/mobile dimensions and is not shrunk. Words shorter than 10 letters retain the standard card layout.
 
 **Dependencies and side effects:** Uses the language context, React state/effects/refs, `WordGap`, `WordImage`, `CorrectFeedback`, speech/voice helpers, and parent callbacks. Answer completion and “I don't know” invoke `onComplete`; “I know” invokes `onKnow`. Voice capture may request microphone access and play speech audio.
 
