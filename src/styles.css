@@ -8847,3 +8847,17 @@ button:disabled {
     min-height: 700px;
   }
 }
+
+
+/* Words card: fine-tune feedback and voice-answer positions without affecting Audition. */
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison {
+  transform: translateY(6px);
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic:has(.word-answer-comparison) .word-answer-actions {
+  justify-content: center;
+  margin-top: 10px;
+  transform: translateY(6px);
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
+  transform: translateY(-6px);
+}
