@@ -240,6 +240,20 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 **Special cases / limitations:** Font sizes adapt to viewport width; existing wrapping handles long translations.
 
+## Vocabulary image sizing with long answer words
+
+**Purpose:** Keep the vocabulary image at its normal size when a long target word causes the answer-letter row to wrap.
+
+**Inputs:** The Words card layout and the `.word-gap-container.is-wrapped` state.
+
+**Return value:** The image slot retains the standard 210 px desktop height and 180 px height on viewports up to 700 px.
+
+**Behavior / logic:** Overrides the compact-card image-slot reduction that previously reduced the image area to 160/140/130 px for wrapped answer rows. The long answer may still wrap, but it no longer causes the image slot to become smaller than the normal card image slot.
+
+**Dependencies and side effects:** CSS-only behavior in `src/styles.css`, based on the existing WordGap wrapped-state class. No image loading, answer handling, SRS, persistence, or Audition logic changes.
+
+**Special cases / limitations:** The image itself retains the existing responsive `object-fit: contain` behavior; this change restores the slot dimensions rather than cropping or stretching the source image.
+
 ## Incorrect answer comparison on the Words card
 
 **Purpose:** Show the learner's submitted answer alongside the correct target word after an incorrect attempt.

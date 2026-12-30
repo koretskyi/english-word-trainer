@@ -8484,3 +8484,18 @@ button:disabled {
     font-size: 16px;
   }
 }
+
+
+/* Long wrapped answers must not shrink the vocabulary image. Keep the normal image slot size. */
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
+  flex: 0 0 210px;
+  height: 210px;
+  min-height: 210px;
+}
+@media (max-width: 700px) {
+  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
+    flex: 0 0 180px;
+    height: 180px;
+    min-height: 180px;
+  }
+}
