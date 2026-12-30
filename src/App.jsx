@@ -1084,7 +1084,7 @@ function StudyPage({
       <div className="level-switch-content">
         {levelSelector}
         {statsPanel}
-      <div ref={studyCardShellRef} className={`study-card-shell${targetLetters.length > 10 ? " is-long-word" : ""}${checked ? " is-answered" : ""}${checked && (correct || markedKnown) ? " is-success" : ""}`}>
+      <div ref={studyCardShellRef} className={`study-card-shell${targetLetters.length >= 10 ? " is-long-word" : ""}${checked ? " is-answered" : ""}${checked && (correct || markedKnown) ? " is-success" : ""}`}>
         {isReview && <div
           className="study-card-review-progress"
           role="progressbar"
