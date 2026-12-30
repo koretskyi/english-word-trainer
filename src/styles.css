@@ -7838,3 +7838,54 @@ button:disabled {
     box-shadow: none;
   }
 }
+
+
+/* Study card refinements: prompt placement, source hint and letter feedback. */
+.study-card-shell .study-instruction-prompt {
+  width: min(100%, 620px);
+  box-sizing: border-box;
+  align-self: center;
+  margin: 0 auto 8px;
+  padding: 10px 16px;
+  border: 1px solid #d8e2ee;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #536174;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 2px 7px rgba(30, 50, 75, 0.045);
+}
+.study-card-shell .study-instruction-prompt .target-translation {
+  color: #75a936 !important;
+  font-size: 1.18em !important;
+  font-weight: 850 !important;
+}
+.study-card-shell .word-image-card.is-local-source {
+  border-color: #cfe4b8;
+  box-shadow: 0 3px 10px rgba(105, 150, 65, 0.08);
+}
+.study-card-shell .word-image-card.is-pixabay-source {
+  border-color: #c9dfef;
+  box-shadow: 0 3px 10px rgba(75, 135, 175, 0.08);
+}
+.study-card-shell .word-gap-letter.is-typed {
+  color: #4f46a5 !important;
+  -webkit-text-fill-color: #4f46a5 !important;
+  font-weight: 800 !important;
+}
+.study-card-shell .word-gap-letter.is-shaking {
+  animation: word-gap-letter-shake 380ms ease-in-out;
+  border-radius: 4px;
+  background-color: #fff0ed !important;
+}
+@keyframes word-gap-letter-shake {
+  0%, 100% { transform: translateX(0); }
+  18%, 54%, 82% { transform: translateX(-3px); }
+  36%, 70% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-card-shell .word-gap-letter.is-shaking { animation: none; }
+}
