@@ -8956,3 +8956,94 @@ button:disabled {
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct > .correct-answer-word {
   grid-column: 2;
 }
+
+
+/* Words card: place the voice retry control between the correct and submitted answers. */
+.study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact > .answer-value-item {
+  flex: initial;
+  min-width: 0;
+}
+.study-card-shell:not(.audition-card-shell) .voice-retry-button-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 1px solid #b8c8ae;
+  border-radius: 50%;
+  color: #426f20;
+  background: #eff9e6;
+  cursor: pointer;
+}
+.study-card-shell:not(.audition-card-shell) .voice-retry-button-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-feedback-word {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  height: 50px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid #b9df91;
+  border-radius: 9px;
+  color: #426f20;
+  background: #eff9e6;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-feedback-word .feedback {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-feedback-word .correct-inline-message {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-size: clamp(16px, 1.8vw, 22px);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+  transform: translateY(15px);
+}
+@media (max-width: 520px) {
+  .study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact {
+    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
+    gap: 6px;
+  }
+  .study-card-shell:not(.audition-card-shell) .voice-retry-button-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+}
