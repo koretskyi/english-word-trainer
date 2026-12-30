@@ -8866,7 +8866,7 @@ button:disabled {
 /* Use positional offsets: the feedback entrance animation owns transform. */
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison {
   position: relative;
-  top: 6px;
+  top: 12px;
 }
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic:has(> .word-answer-comparison) .word-answer-actions {
   display: flex;
