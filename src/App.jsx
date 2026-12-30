@@ -1003,7 +1003,7 @@ function StudyPage({
   function recordAnswerOnce(word, isCorrect) {
     if (answerRecordedRef.current) return;
     answerRecordedRef.current = true;
-    onComplete(word, isCorrect, isEarlyRepeat);
+    onComplete(sentence, isCorrect, isEarlyRepeat);
   }
 
   function handleAnswerChange(nextAnswer) {
