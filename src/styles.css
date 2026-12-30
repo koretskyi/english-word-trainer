@@ -8902,150 +8902,57 @@ button:disabled {
 }
 
 
-/* Unify the lower action row across the normal, incorrect and correct Words-card states.
-   Each state uses the same three-column grid and the same reserved vertical space. */
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+/* Correct Words card: keep its two feedback items on the same bottom row as the normal buttons.
+   Do not alter the normal or incorrect-answer layouts or the voice-answer button position. */
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
+  position: relative;
+  top: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  justify-items: stretch;
-  gap: 8px;
-  flex: 0 0 88px;
-  height: 88px;
-  min-height: 88px;
-  margin-top: 8px;
-  transition: none;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .study-card-footer,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .study-card-footer > .word-answer-actions,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card > .incorrect-result-content,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card .incorrect-word-pair {
-  display: contents;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .study-card-footer {
-  margin: 0;
-  padding: 0;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-actions {
-  margin: 0;
-  padding: 0;
-  gap: 8px;
-  width: 100%;
   justify-content: stretch;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-actions > button,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison-item,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .answer-result-card .answer-value-item,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-inline-message,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-answer-word {
-  grid-row: 1;
-  align-self: center;
-  justify-self: stretch;
+  gap: 12px;
+  flex: 0 0 50px;
   width: 100%;
   min-width: 0;
+  min-height: 50px;
+  height: 50px;
   margin: 0;
+  padding: 0;
+  overflow: visible;
   box-sizing: border-box;
 }
 
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-actions > button {
-  min-height: 42px;
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct > .feedback-fireworks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison-item:nth-child(1),
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .answer-result-card .answer-value-item:nth-child(1),
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-inline-message {
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-inline-message,
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct > .correct-answer-word {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  height: 50px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: clamp(16px, 1.8vw, 22px);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-inline-message {
   grid-column: 1;
 }
 
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison-item:nth-child(2),
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .answer-result-card .answer-value-item:nth-child(2),
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-answer-word {
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct > .correct-answer-word {
   grid-column: 2;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic:has(> .word-answer-comparison) .word-answer-actions > button:first-child,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions {
-  grid-column: 3;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison-item {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison-item .word-answer-comparison-row,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .answer-result-card .answer-value-label {
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-inline-message,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-answer-word {
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: normal;
-  text-align: center;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions {
-  padding: 0;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions .voice-retry-button {
-  width: 100%;
-  min-height: 42px;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-comparison-item,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-inline-message,
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .correct-answer-word {
-  position: static;
-  top: auto;
-  transform: none;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-actions > .word-microphone-button {
-  position: static;
-  top: auto;
-  min-width: 0;
-  min-height: 42px;
-  padding: 7px 6px;
-  font-size: .94em;
-}
-
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-voice-status {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  align-self: start;
-  margin: -2px 0 0;
-}
-
-@media (max-width: 700px) {
-  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
-    flex-basis: 88px;
-    height: 88px;
-    min-height: 88px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
-    transition: none;
-  }
 }
