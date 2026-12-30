@@ -8736,3 +8736,39 @@ button:disabled {
 
 
 
+
+
+/* Words card: soften feedback changes without moving the fixed image/answer area. */
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+  flex-shrink: 0;
+  transition: min-height 260ms ease, flex-basis 260ms ease;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison,
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card,
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .study-card-footer,
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions {
+  animation: words-card-feedback-enter 280ms cubic-bezier(.2, .75, .25, 1) both;
+  will-change: opacity, transform;
+}
+@keyframes words-card-feedback-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+    transition: none;
+  }
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .word-answer-comparison,
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card,
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .study-card-footer,
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions {
+    animation: none;
+    will-change: auto;
+  }
+}
