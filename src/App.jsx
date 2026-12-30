@@ -16,7 +16,7 @@ import { courseStorageKey } from "./utils/courseStorage.js";
 import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./utils/sentenceState.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
-import { normalizeWord, getLearningKey, migrateLearningProgress, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
+import { normalizeWord, getLearningKey, migrateLearningProgress, selectNextSentence, recordWordAnswer, groupUniqueCardsByLevel } from "./utils/learningScheduler.js";
 import { getWordImageKey, getLegacyWordImageQueries, shouldAllowLegacyImageMigration } from "./utils/wordImage.js";
 
 
@@ -1085,7 +1085,7 @@ function StudyPage({
       <div className="level-switch-content">
         {levelSelector}
         {statsPanel}
-      <div ref={studyCardShellRef} className={`study-card-shell${checked ? " is-answered" : ""}${checked && (correct || markedKnown) ? " is-success" : ""}`}>
+      <div ref={studyCardShellRef} className={`study-card-shell${targetLetters.length >= 10 ? " is-long-word" : ""}${checked ? " is-answered" : ""}${checked && (correct || markedKnown) ? " is-success" : ""}`}>
         {isReview && <div
           className="study-card-review-progress"
           role="progressbar"
@@ -1884,13 +1884,10 @@ function AppContent({ studyLanguage }) {
 
   // Build the level index once per sentence-data change. All five levels stay
   // resident in memory, so switching levels does not filter the full dataset again.
-  const sentencesByLevel = useMemo(() => {
-    const grouped = Object.fromEntries(LEVELS.map((level) => [level, []]));
-    sentences.forEach((item) => {
-      if (item && grouped[item.level]) grouped[item.level].push(item);
-    });
-    return grouped;
-  }, [sentences]);
+  const sentencesByLevel = useMemo(
+    () => groupUniqueCardsByLevel(sentences, LEVELS),
+    [sentences]
+  );
 
   const filteredSentences = sentencesByLevel[selectedLevel] || [];
   const candidate = useMemo(
@@ -1915,7 +1912,7 @@ function AppContent({ studyLanguage }) {
     sentences.forEach((item) => {
       if (!item || typeof item !== "object") return;
       const key = getLearningKey(item);
-      if (key) index.set(key, item);
+      if (key && !index.has(key)) index.set(key, item);
     });
     return index;
   }, [sentences]);
