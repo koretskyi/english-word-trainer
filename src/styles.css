@@ -8106,3 +8106,36 @@ button:disabled {
     min-height: 650px;
   }
 }
+
+
+/* SRS milestones: two reds, two yellows, then two greens. */
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled:nth-child(1) {
+  border-color: rgba(220, 82, 91, .92);
+  background: rgba(220, 82, 91, .9);
+  box-shadow: 0 0 7px rgba(220, 82, 91, .2);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled:nth-child(2) {
+  border-color: rgba(224, 119, 111, .92);
+  background: rgba(224, 119, 111, .9);
+  box-shadow: 0 0 7px rgba(224, 119, 111, .18);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled:nth-child(3) {
+  border-color: rgba(224, 181, 76, .92);
+  background: rgba(224, 181, 76, .9);
+  box-shadow: 0 0 7px rgba(224, 181, 76, .18);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled:nth-child(4) {
+  border-color: rgba(207, 190, 104, .92);
+  background: rgba(207, 190, 104, .9);
+  box-shadow: 0 0 7px rgba(207, 190, 104, .18);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled:nth-child(5) {
+  border-color: rgba(133, 185, 91, .92);
+  background: rgba(133, 185, 91, .9);
+  box-shadow: 0 0 7px rgba(133, 185, 91, .18);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled:nth-child(6) {
+  border-color: rgba(104, 174, 111, .95);
+  background: rgba(104, 174, 111, .92);
+  box-shadow: 0 0 7px rgba(104, 174, 111, .2);
+}
