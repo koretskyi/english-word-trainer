@@ -1092,7 +1092,6 @@ function StudyPage({
                 <>
                   <CorrectFeedback message={t("card.correctFeedback")} />
                   <div className="correct-answer-word" aria-live="polite">
-                    <span>{t("card.correct")}</span>
                     <strong>{sentence.word}</strong>
                   </div>
                 </>
