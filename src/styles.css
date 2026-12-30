@@ -8034,9 +8034,9 @@ button:disabled {
 }
 .study-card-shell:not(.audition-card-shell) > .study-card-review-progress {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 8px;
+  top: 12px;
+  bottom: 12px;
+  left: 10px;
   display: flex;
   align-items: stretch;
   width: 30px;
@@ -8044,6 +8044,7 @@ button:disabled {
   min-height: 0;
   margin: 0;
   padding: 0;
+  transform: none;
   border: 0;
   background: transparent;
   box-shadow: none;
