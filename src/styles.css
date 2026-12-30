@@ -8039,7 +8039,7 @@ button:disabled {
   left: 9px;
   display: flex;
   align-items: stretch;
-  width: 14px;
+  width: 28px;
   margin: 0;
   padding: 0;
 }
@@ -8070,7 +8070,7 @@ button:disabled {
   }
   .study-card-shell:not(.audition-card-shell) > .study-card-word-progress {
     left: 7px;
-    width: 13px;
+    width: 26px;
   }
 }
 
