@@ -8027,7 +8027,7 @@ button:disabled {
   -webkit-text-fill-color: #79ad45 !important;
 }
 
-/* The six SRS markers form a transparent, full-height rail at the card edge. */
+/* Six colored SRS segments form one thick vertical progress line. */
 .study-card-shell:not(.audition-card-shell) {
   padding-left: 62px;
 }
@@ -8037,7 +8037,7 @@ button:disabled {
   left: 9px;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   justify-content: flex-start;
   gap: 0;
   width: 42px;
@@ -8053,44 +8053,61 @@ button:disabled {
   order: 1;
   display: flex;
   flex: 1 1 auto;
-  flex-direction: row;
+  flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 3px;
-  width: 100%;
+  gap: 2px;
+  width: 14px;
   min-height: 0;
   margin: 0;
 }
 .study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span {
   flex: 1 1 0;
-  width: auto;
+  width: 100%;
   min-width: 0;
   min-height: 0;
   height: auto;
-  border: 1px solid rgba(116, 151, 91, .25);
-  border-radius: 99px;
-  background: rgba(116, 151, 91, .08);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: rgba(150, 150, 150, .18);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span:nth-child(-n+2) {
+  border-color: rgba(104, 169, 83, .35);
+  background: rgba(104, 169, 83, .42);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span:nth-child(n+3):nth-child(-n+4) {
+  border-color: rgba(220, 174, 64, .35);
+  background: rgba(220, 174, 64, .42);
+}
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span:nth-child(n+5) {
+  border-color: rgba(205, 91, 83, .35);
+  background: rgba(205, 91, 83, .42);
 }
 .study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled {
-  border-color: rgba(139, 190, 91, .5);
-  background: rgba(139, 190, 91, .58);
+  filter: saturate(1.12);
+  opacity: 1;
 }
 .study-card-shell:not(.audition-card-shell) .study-card-review-progress-heading {
   order: 2;
   display: block;
   flex: 0 0 auto;
+  width: 1ch;
   margin-top: 7px;
   text-align: center;
 }
 .study-card-shell:not(.audition-card-shell) .study-card-review-progress-heading span {
+  display: block;
+  width: 1ch;
+  overflow-wrap: anywhere;
+  word-break: break-all;
   writing-mode: horizontal-tb;
   transform: none;
   color: #66804f;
   font-size: 8px;
-  line-height: 1.1;
+  line-height: 1.25;
   letter-spacing: 0;
   text-transform: none;
-  white-space: nowrap;
+  white-space: normal;
 }
 .study-card-shell:not(.audition-card-shell) .study-card-review-progress-heading strong {
   display: none;
