@@ -70,3 +70,35 @@ This document maps the current React implementation by responsibility. It distin
 - No authentication, cloud database synchronization, RabbitMQ or production deployment workflow is part of the documented MVP.
 - The Node test suite currently validates grammar and assessment content only. It does not test browser rendering, navigation, API behavior or microphone workflows.
 - Cypress is installed only in the separate cypressPlayground practice project; it is not a dependency or integrated test suite in EWT.
+
+## Function reference: StudyPage (src/App.jsx)
+
+**Purpose:** Render and control one vocabulary-learning card, including letter entry, answer feedback, voice input, and the six-segment spaced-repetition indicator.
+
+**Input parameters (props):**
+- `sentence`: current vocabulary sentence/card; its `id`, `word`, and language-specific fields drive the displayed task.
+- `audioEnabled`: whether answer pronunciation is played.
+- `selectedLevel`, `setSelectedLevel`, `levels`, `levelWordCount`: selected vocabulary level and its selector data.
+- `onComplete(word, isCorrect, isEarlyRepeat)`: records an answer and updates learning progress.
+- `onAdvance()`: advances to the next card/session.
+- `masteredCount`, `totalWords`, `completedCount`, `reviewWords`, `stats`, `levelProgress`: progress and statistics data.
+- `showStats`, `setShowStats`, `statsLevel`, `setStatsLevel`: statistics view state and controls.
+- `isReview`: whether the current word currently has REVIEW status in the scheduler.
+- `isEarlyRepeat`: whether this is an early practice repeat that must not change the word's SRS stage.
+- `reviewStage`: current SRS stage (1–6) used to fill the indicator.
+- `onKnow()`: marks the current word as already known.
+- `cardSession`: session key used to reset card-local state when advancing.
+
+**Return value:** React JSX for the vocabulary study view, or the statistics-only view when `showStats` is true.
+
+**Behavior / logic:**
+- A new word is not shown as an SRS review item, so its six-segment indicator is hidden.
+- An incorrect answer or “I don't know” records a failed answer; the scheduler moves a new word into REVIEW at stage 1, making the indicator visible with its first segment filled.
+- For an existing REVIEW word, the indicator remains visible. A failed scheduled review resets its displayed stage to 1; a successful review uses the stage supplied by the scheduler.
+- A new word answered correctly on the first attempt becomes MASTERED and does not display the SRS indicator.
+- The indicator visibility follows the current `isReview` prop; its filled segments follow `reviewStage`. The indicator is scoped to the Words card and does not control Audition mode.
+
+**Dependencies and side effects:** Uses the language context, React state/effects/refs, `WordGap`, `WordImage`, `CorrectFeedback`, speech/voice helpers, and parent callbacks. Answer completion and “I don't know” invoke `onComplete`; “I know” invokes `onKnow`. Voice capture may request microphone access and play speech audio.
+
+**Special cases / limitations:** Early repeats intentionally do not update the SRS schedule; their indicator therefore reflects the unchanged scheduler stage. Browser microphone permissions, speech services, and audio playback depend on runtime/browser support.
+
