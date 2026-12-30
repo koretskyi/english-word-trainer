@@ -1087,28 +1087,26 @@ function StudyPage({
         {levelSelector}
         {statsPanel}
       <div ref={studyCardShellRef} className={`study-card-shell${checked ? " is-answered" : ""}${checked && (correct || markedKnown) ? " is-success" : ""}`}>
-        {(isReview || checked) && (
-          <div
-            className="study-card-review-progress"
-            role="progressbar"
-            aria-label={t("review.wordProgress").replace("{stage}", String(Math.min(6, Math.max(1, reviewStage))))}
-            aria-valuemin={0}
-            aria-valuemax={6}
-            aria-valuenow={checked && !correct && !markedKnown && wasReviewAtStart
-              ? 0
-              : Math.min(6, Math.max(1, reviewStage))}
-          >
-            <div className="study-card-review-progress-track">
-              {Array.from({ length: 6 }, (_, index) => (
-                <span
-                  key={index}
-                  className={!(checked && !correct && !markedKnown && wasReviewAtStart) &&
-                    index < Math.min(6, Math.max(1, reviewStage)) ? "is-filled" : ""}
-                />
-              ))}
-            </div>
+        <div
+          className="study-card-review-progress"
+          role="progressbar"
+          aria-label={t("review.wordProgress").replace("{stage}", String(Math.min(6, Math.max(1, reviewStage))))}
+          aria-valuemin={0}
+          aria-valuemax={6}
+          aria-valuenow={checked && !correct && !markedKnown && wasReviewAtStart
+            ? 0
+            : Math.min(6, Math.max(1, reviewStage))}
+        >
+          <div className="study-card-review-progress-track">
+            {Array.from({ length: 6 }, (_, index) => (
+              <span
+                key={index}
+                className={!(checked && !correct && !markedKnown && wasReviewAtStart) &&
+                  index < Math.min(6, Math.max(1, reviewStage)) ? "is-filled" : ""}
+              />
+            ))}
           </div>
-        )}
+        </div>
         <div className="study-card-image-slot">
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
