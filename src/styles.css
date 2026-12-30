@@ -8680,3 +8680,56 @@ button:disabled {
     max-height: 200px;
   }
 }
+
+
+/* Words card: keep the success message and target word on one compact line. */
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-inline-message {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-answer-word {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card.is-correct .correct-answer-word strong {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Reduce the reserved lower area so answer feedback sits closer to the actions. */
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+  flex: 1 0 104px;
+  min-height: 104px;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .answer-result-card {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-dynamic > .study-card-footer {
+  margin-top: 8px;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-dynamic .word-answer-comparison {
+  margin-bottom: 8px;
+}
+@media (max-width: 700px) {
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+    flex-basis: 104px;
+    min-height: 104px;
+  }
+}
