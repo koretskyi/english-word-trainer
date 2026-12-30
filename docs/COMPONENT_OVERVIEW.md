@@ -354,3 +354,18 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Dependencies and side effects:** JSX in StudyPage (src/App.jsx) and Words-only layout rules in src/styles.css. No new state, persistence, scheduler behavior, or Audition layout changes.
 
 **Special cases / limitations:** The static upper section can still grow when a translated word or long target word wraps on a narrow viewport. The lower section expands if its content exceeds the reserved minimum height; it does not reposition the static upper section.
+
+
+## Original larger illustration size on the Words card
+
+**Purpose:** Preserve the original prominent vocabulary illustration size after the Words card was reorganized into stationary and dynamic sections.
+
+**Inputs:** The Words card's static image slot and its rendered `.word-image-card` image.
+
+**Return value:** The original image dimensions are restored: 286 px slot / 270 px image container / 256 px image on desktop, and 226 px slot / 214 px image container / 200 px image on viewports up to 700 px.
+
+**Behavior / logic:** Scoped CSS targets only the Words card's image inside `.study-card-static`. The image uses `object-fit: cover`, matching the earlier larger-card presentation. Audition cards and the lower dynamic feedback area are not changed.
+
+**Dependencies and side effects:** CSS-only rules in `src/styles.css`; no image fetching, answer handling, SRS, persistence, or backend behavior changes.
+
+**Special cases / limitations:** The image remains responsive on small screens using the original 226/214/200 px dimensions.
