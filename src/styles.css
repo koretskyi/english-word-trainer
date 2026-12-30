@@ -8422,3 +8422,15 @@ button:disabled {
     font-size: 19px;
   }
 }
+
+
+/* Words card: enlarge the Russian translation and its instruction proportionally. */
+.study-card-shell:not(.audition-card-shell) .study-card-russian-word {
+  font-size: clamp(30px, 3.9vw, 39px);
+  line-height: 1.2;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-answer-prompt {
+  margin-top: 4px;
+  font-size: clamp(14px, 1.8vw, 15px);
+  line-height: 1.3;
+}
