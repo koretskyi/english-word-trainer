@@ -79,13 +79,13 @@ Purpose: retrieve English YouTube captions and return normalized sentence-level 
 
 Purpose: find and cache an illustrative image for a vocabulary item using Pixabay. Request JSON fields: word (optional), context (required search context), imageKey (optional reuse key), force (optional refresh flag). A Pixabay API key must be configured in the environment or root .env.local.
 
-200 response metadata: src, provider, title, source, creator, license, tags, imageId, searchVersion and searchQuery. Downloaded assets are stored under public/images/words; a manifest enables reuse across translated cards. Query results are cached for 24 hours.
+200 response metadata: src, provider, title, source, creator, license, tags, imageId, searchVersion and searchQuery. Downloaded assets are stored under public/images/words; a manifest enables reuse across translated cards. Query results are cached for 24 hours. A transient connection failure while querying Pixabay is retried once after a short delay.
 
 | Status | Meaning |
 |---|---|
 | 400 | Search context is empty. |
 | 404 | No suitable result or image URL was returned. |
-| 502 | Pixabay/network/download failure. |
+| 502 | Pixabay returned an HTTP error, the connection failed after the retry, the response was invalid, or the image download failed. |
 | 503 | Pixabay API key is missing. |
 
 ## Operational notes and test boundaries
