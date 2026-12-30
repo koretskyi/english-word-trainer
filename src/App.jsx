@@ -678,11 +678,11 @@ function StudyPage({
     tick();
   }
 
-  function scheduleContinuousVoiceRetry() {
+  function scheduleContinuousVoiceRetry(showError = true) {
     if (!continuousVoiceModeRef.current) return;
     setVoiceListening(false);
     setVoiceStatus("idle");
-    setVoiceError(t("card.voiceNotRecognized"));
+    setVoiceError(showError ? t("card.voiceNotRecognized") : "");
     setVoicePreparing(false);
     setVoiceCountdown(0);
     if (voiceRetryTimerRef.current) window.clearTimeout(voiceRetryTimerRef.current);
@@ -774,6 +774,7 @@ function StudyPage({
         setChecked(false);
         recordAnswerOnce(false);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
+        if (continuousVoiceModeRef.current) scheduleContinuousVoiceRetry(false);
       },
       onError: (message) => {
         if (attemptId !== voiceAttemptIdRef.current) return;
@@ -1011,7 +1012,13 @@ function StudyPage({
     setVoiceError("");
     setVoiceRecognizedText("");
     setChecked(false);
-    startContinuousVoiceMode();
+    if (continuousVoiceModeRef.current) {
+      voiceCaptureRef.current?.stop();
+      voiceCaptureRef.current = null;
+      scheduleContinuousVoiceRetry(false);
+    } else {
+      startContinuousVoiceMode();
+    }
   }
 
   if (!sentence) {
@@ -1075,13 +1082,25 @@ function StudyPage({
         </div>
         <div className="study-card-dynamic">
             {!checked && showCorrectAnswer && (
-              <div className="word-answer-comparison" role="status" aria-live="polite">
+              <div className="word-answer-comparison has-voice-retry" role="status" aria-live="polite">
                 <div className="word-answer-comparison-item is-wrong">
                   <span className="word-answer-comparison-label">{t("card.yourAnswer")}</span>
                   <div className="word-answer-comparison-row">
                     <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
                   </div>
                 </div>
+                <button
+                  className="word-comparison-mic-button"
+                  type="button"
+                  onClick={retryVoiceAnswer}
+                  aria-label={t("card.tryAgain")}
+                  title={t("card.tryAgain")}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+                    <path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/>
+                  </svg>
+                </button>
                 <div className="word-answer-comparison-item is-correct">
                   <span className="word-answer-comparison-label">{t("card.correct")}</span>
                   <div className="word-answer-comparison-row">
@@ -1104,32 +1123,7 @@ function StudyPage({
                     <strong>{sentence.word}</strong>
                   </div>
                 </>
-              ) : (
-                <div className="incorrect-result-content">
-                  <div className="incorrect-word-pair is-compact has-voice-retry">
-                    <div className="answer-value-item">
-                      <span className="answer-value-label is-correct-label"><strong>{sentence.word}</strong></span>
-                      <small className="answer-value-caption">{t("card.correct")}</small>
-                    </div>
-                    <button
-                        className="voice-retry-button-icon"
-                        type="button"
-                        onClick={retryVoiceAnswer}
-                        aria-label={t("card.tryAgain")}
-                        title={t("card.tryAgain")}
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
-                          <path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/>
-                        </svg>
-                    </button>
-                    <div className="answer-value-item">
-                      <span className="answer-value-label is-wrong-label"><strong>{answer.join("").trim() || "—"}</strong></span>
-                      <small className="answer-value-caption">{t("card.yourAnswer")}</small>
-                    </div>
-                  </div>
-                </div>
-              )}
+              ) : null}
             </div>
           </>
         ) : (
