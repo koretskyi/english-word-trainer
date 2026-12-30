@@ -7864,12 +7864,12 @@ button:disabled {
   font-weight: 850 !important;
 }
 .study-card-shell .word-image-card.is-local-source {
-  border: 3px solid #a8cf83;
-  box-shadow: 0 3px 12px rgba(105, 150, 65, 0.16);
+  border: 6px solid #a8df62;
+  box-shadow: 0 4px 16px rgba(126, 184, 57, 0.24);
 }
 .study-card-shell .word-image-card.is-pixabay-source {
-  border: 3px solid #9bc6e2;
-  box-shadow: 0 3px 12px rgba(75, 135, 175, 0.16);
+  border: 6px solid #a8df62;
+  box-shadow: 0 4px 16px rgba(126, 184, 57, 0.24);
 }
 .study-card-shell .word-image-attribution {
   display: flex;
@@ -7900,8 +7900,8 @@ button:disabled {
   color: #245b80;
 }
 .study-card-shell .word-gap-letter.is-typed {
-  color: #638b66 !important;
-  -webkit-text-fill-color: #638b66 !important;
+  color: #315f9f !important;
+  -webkit-text-fill-color: #315f9f !important;
   font-weight: 800 !important;
 }
 .study-card-shell .word-gap-letter.is-shaking {
@@ -7919,97 +7919,97 @@ button:disabled {
 }
 
 
-/* Words card: place SRS progress as a slim vertical rail on the far left. */
+/* Words card: six translucent SRS blocks touch the card's left edge; label sits below. */
 .study-card-shell {
-  padding-left: 76px;
+  padding-left: 66px;
 }
 .study-card-shell > .study-card-review-progress {
   position: absolute;
   z-index: 1;
   top: 50%;
-  left: 12px;
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  width: 42px;
-  height: min(220px, calc(100% - 40px));
+  gap: 8px;
+  width: 54px;
   max-width: none;
   margin: 0;
-  padding: 10px 6px;
+  padding: 10px 5px;
   transform: translateY(-50%);
-  border: 1px solid #dce8cf;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .82);
-}
-.study-card-shell .study-card-review-progress-heading {
-  flex-direction: column;
-  gap: 6px;
-  color: #66804f;
-}
-.study-card-shell .study-card-review-progress-heading span {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  color: #66804f;
-  font-size: 10px;
-  letter-spacing: .035em;
-}
-.study-card-shell .study-card-review-progress-heading strong {
-  color: #6b9b45;
-  font-size: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .study-card-shell .study-card-review-progress-track {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
-  width: 7px;
-  min-height: 70px;
+  gap: 4px;
+  width: 100%;
   margin: 0;
 }
 .study-card-shell .study-card-review-progress-track span {
-  flex: 1 1 0;
-  width: 7px;
-  min-height: 7px;
-  height: auto;
-  background: #e4eadf;
+  display: block;
+  flex: 0 0 8px;
+  width: 100%;
+  min-height: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(100, 116, 139, 0.12);
 }
 .study-card-shell .study-card-review-progress-track span.is-filled {
-  background: #a4c982;
+  background: rgba(168, 223, 98, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(126, 184, 57, 0.28);
 }
-.study-card-shell > .study-card-review-progress:has(.study-card-review-reset) {
-  width: 42px;
-  height: auto;
-  min-height: 100px;
+.study-card-shell .study-card-review-progress-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   margin: 0;
-  padding: 8px 5px;
-  border: 1px solid #dce8cf;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .82);
+  color: #66804f;
+  line-height: 1.2;
+  text-align: center;
 }
-.study-card-shell .study-card-review-reset {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+.study-card-shell .study-card-review-progress-heading span {
   color: #66804f;
   font-size: 10px;
+  font-weight: 650;
+  writing-mode: initial;
+  transform: none;
+}
+.study-card-shell .study-card-review-progress-heading strong {
+  color: #6b9b45;
+  font-size: 11px;
+  font-weight: 750;
+}
+.study-card-shell .study-card-review-reset {
+  color: #a0525b !important;
+  font-size: 9px !important;
+  line-height: 1.25;
   text-align: center;
+  writing-mode: initial;
+  transform: none;
 }
 @media (max-width: 600px) {
   .study-card-shell {
     padding-left: 58px;
   }
   .study-card-shell > .study-card-review-progress {
-    left: 7px;
-    width: 34px;
+    left: 0;
+    width: 48px;
     padding: 8px 4px;
   }
-  .study-card-shell > .study-card-review-progress:has(.study-card-review-reset) {
-    width: 34px;
+  .study-card-shell .study-card-review-progress-track span {
+    flex-basis: 7px;
+    height: 7px;
+    min-height: 7px;
   }
 }
-
 
 /* Clear inline warning when an English answer is typed with a Cyrillic layout. */
 .study-card-shell .keyboard-layout-error {
