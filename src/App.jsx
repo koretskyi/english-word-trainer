@@ -1056,26 +1056,12 @@ function StudyPage({
         </div>
         <div className="english-section study-card-answer-entry">
           <div className="answer-area">
-            <div className="study-card-answer-row">
-              {!checked && ["en", "is", "de", "fr"].includes(studyLanguage) && (
-                <button
-                  className={`button button-secondary word-microphone-button word-microphone-icon-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}`}
-                  type="button"
-                  onClick={continuousVoiceMode ? stopContinuousVoiceMode : startContinuousVoiceMode}
-                  aria-label={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
-                  title={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
-                </button>
-              )}
-              <div className="english-sentence study-card-answer-letters">
-                <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
-                  onChange={handleAnswerChange} disabled={checked} autoFocus
-                  firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
-                  showMistakes={false} rejectCyrillic={studyLanguage === "en"}
-                  onInvalidInput={() => setKeyboardLayoutError(true)} />
-              </div>
-            </div>
+            <div className="english-sentence study-card-answer-letters">
+              <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
+                onChange={handleAnswerChange} disabled={checked} autoFocus
+                firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
+                showMistakes={false} rejectCyrillic={studyLanguage === "en"}
+                onInvalidInput={() => setKeyboardLayoutError(true)} />
             {!checked && keyboardLayoutError && (
               <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
             )}
@@ -1154,7 +1140,14 @@ function StudyPage({
               </p>
             )}
             <div className="form-actions word-answer-actions">
-
+              {["en", "is", "de", "fr"].includes(studyLanguage) && <button className={`button button-secondary word-microphone-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}` }
+                type="button" onClick={continuousVoiceMode ? stopContinuousVoiceMode : startContinuousVoiceMode}
+                aria-label={continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg>
+                <span className="voice-button-label">
+                  {continuousVoiceMode ? t("card.voiceExit") : t("card.voiceStart")}
+                </span>
+              </button>}
               {!showCorrectAnswer && <>
                 <button className="button button-secondary button-dont-know" type="button"
                   onClick={dontKnow}>{t("card.dontKnow")}</button>
