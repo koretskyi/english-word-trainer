@@ -44,7 +44,7 @@ This document maps the current React implementation by responsibility. It distin
 | src/sentences.js and src/data/courses/ | Built-in sentence/course content, including language-specific cards and translations. | Validate required fields, language coverage, level mapping and translation completeness. |
 | src/data/grammar/ | Grammar theory, practice questions, grammar assessment questions and full assessment content. | Current automated test validates grammar and assessment content shape for en/is/de/fr. |
 | src/utils/courseProgress.js | Reads/writes course progress with a versioned multi-course record and English legacy migration. | Do not leak English progress into other study languages; preserve other course entries on writes. |
-| src/utils/learningScheduler.js | Normalizes words, assigns card-scoped SRS keys, migrates legacy word-keyed progress, records answers and selects the next card. | Duplicate words on different levels must retain independent states; a failed answer starts at stage 1. |
+| src/utils/learningScheduler.js | Normalizes vocabulary keys, groups unique cards by level, migrates legacy progress to shared word keys, records answers and selects the next card. | A word appears only at its first course level; unique C1 words must still enter and advance SRS review. |
 | src/utils/courseStorage.js | Builds language-specific localStorage keys; English retains historical key names. | Switching study language should isolate language-scoped records. |
 | src/utils/autoVoice.js | Shared automatic voice capture helper. | Microphone permission, device availability, recording lifecycle and browser support. |
 | src/utils/storage.js | Unused legacy helper; imports a file that does not exist. | Not part of the running application. |
@@ -80,7 +80,7 @@ This document maps the current React implementation by responsibility. It distin
 - `sentence`: current vocabulary sentence/card; its `id`, `word`, and language-specific fields drive the displayed task.
 - `audioEnabled`: whether answer pronunciation is played.
 - `selectedLevel`, `setSelectedLevel`, `levels`, `levelWordCount`: selected vocabulary level and its selector data.
-- `onComplete(card, isCorrect, isEarlyRepeat)`: records an answer against the current card ID and updates learning progress independently from cards with the same word on other levels.
+- `onComplete(card, isCorrect, isEarlyRepeat)`: records an answer against the normalized vocabulary word; identical words share one SRS state across levels.
 - `onAdvance()`: advances to the next card/session.
 - `masteredCount`, `totalWords`, `completedCount`, `reviewWords`, `stats`, `levelProgress`: progress and statistics data.
 - `showStats`, `setShowStats`, `statsLevel`, `setStatsLevel`: statistics view state and controls.
@@ -108,45 +108,59 @@ This document maps the current React implementation by responsibility. It distin
 ## Function reference: Spaced repetition (src/utils/learningScheduler.js)
 
 ### `normalizeWord(word)`
-- **Purpose:** Normalize a vocabulary word for matching and legacy-key migration.
+- **Purpose:** Normalize a vocabulary word for matching and shared SRS identity.
 - **Inputs:** A word-like value.
-- **Return value:** Trimmed lowercase string; empty string for an empty value.
-- **Behavior / logic:** Converts the value to a string, trims whitespace and lowercases it.
-- **Dependencies / side effects:** No external dependencies; pure function with no side effects.
-- **Special cases / limitations:** This value is no longer the primary SRS identity for cards with IDs.
+- **Return value:** Trimmed lowercase string; empty string when no word is supplied.
+- **Behavior / logic:** Converts the input to a string, trims whitespace and lowercases it.
+- **Dependencies / side effects:** No external dependencies; pure function.
+- **Special cases / limitations:** Does not perform stemming or linguistic lemmatization.
 
 ### `getLearningKey(card)`
-- **Purpose:** Generate the independent SRS storage key for one course card.
-- **Inputs:** A card with optional `id` and `word`.
-- **Return value:** `card:<id>` when an ID exists; otherwise `word:<normalized word>`.
-- **Behavior / logic:** Uses stable card identity, not the visible word, so duplicate words on A1/A2 or B2/C1 do not share progress.
-- **Dependencies / side effects:** Calls `normalizeWord`; no storage access or side effects.
-- **Special cases / limitations:** Cards without IDs fall back to a normalized-word key and therefore cannot distinguish identical ID-less cards.
+- **Purpose:** Generate one SRS identity for a vocabulary word across all course levels.
+- **Inputs:** A course card with a `word` field.
+- **Return value:** `word:<normalized word>`, or an empty string when the card has no word.
+- **Behavior / logic:** Card IDs and levels are deliberately excluded. Identical normalized words share one schedule.
+- **Dependencies / side effects:** Calls `normalizeWord`; no storage access.
+- **Special cases / limitations:** Different meanings sharing exactly the same written word also share progress.
+
+### `groupUniqueCardsByLevel(sentences, levels)`
+- **Purpose:** Build level buckets without repeating the same vocabulary card across levels.
+- **Inputs:** Course cards in canonical source order and the supported level names.
+- **Return value:** An object whose level arrays contain only the first course-wide occurrence of each normalized word.
+- **Behavior / logic:** Iterates the source cards once, skips unsupported levels and empty words, and keeps the first occurrence of each word. Therefore a duplicate in C1 is not shown again if it already appeared in an earlier level; unique C1 words remain in C1.
+- **Dependencies / side effects:** Calls `getLearningKey`; creates new arrays and does not mutate source data.
+- **Special cases / limitations:** The canonical source order determines which level owns a duplicate word.
 
 ### `migrateLearningProgress(progress, cards)`
-- **Purpose:** Migrate existing word-keyed SRS records to card-keyed records without discarding progress.
-- **Inputs:** Existing progress object and the current course cards in canonical dataset order.
-- **Return value:** Updated progress object, or the original object when no migration is needed.
-- **Behavior / logic:** Unique legacy words move to their matching card key. If the same word occurs on multiple cards, its old shared state is assigned to the first matching card in course order; other matching cards begin with no state. Unmatched legacy records are retained.
-- **Dependencies / side effects:** Calls `normalizeWord` and `getLearningKey`; pure in-memory transformation.
-- **Special cases / limitations:** The old shared record cannot reveal which duplicate level was actually studied, so migration preserves it on the first matching card and initializes the remaining duplicates independently.
+- **Purpose:** Convert old plain-word and card-ID SRS records into shared word records without losing known progress.
+- **Inputs:** Stored progress and current course cards used to resolve old card IDs.
+- **Return value:** Updated progress with normalized word keys, or the original object when no change is required.
+- **Behavior / logic:** Converts legacy word keys and resolvable `card:<id>` keys to `word:<normalized word>`. Duplicate records merge with MASTERED taking precedence over REVIEW; among REVIEW records, the higher stage wins, then the earlier due date.
+- **Dependencies / side effects:** Calls `normalizeWord`; pure in-memory transformation.
+- **Special cases / limitations:** Unknown old card IDs and unmatched words are preserved as orphan records rather than discarded, protecting progress if a card is temporarily removed.
 
 ### `recordWordAnswer(previous, card, isCorrect, updateSchedule, date)`
-- **Purpose:** Record an answer and update the SRS state for one specific card.
-- **Inputs:** Previous learning data, the card object, correctness, whether to update the schedule, and the date used for daily statistics.
-- **Return value:** New learning data with updated answer statistics and card-scoped SRS state.
-- **Behavior / logic:** An incorrect scheduled answer moves that card to REVIEW stage 1. A correct NEW card becomes MASTERED. A correct REVIEW answer advances its stage or marks it MASTERED after the final interval. When `updateSchedule` is false, only course-wide answer statistics change.
+- **Purpose:** Record an answer against the shared vocabulary word and update course-wide answer statistics.
+- **Inputs:** Previous learning data, the card answered, correctness, whether to update the SRS schedule, and the date for daily statistics.
+- **Return value:** New learning data with updated shared word state and statistics.
+- **Behavior / logic:** An incorrect scheduled answer moves the word to REVIEW stage 1. A correct NEW word becomes MASTERED. A correct REVIEW answer advances one stage or becomes MASTERED after the final interval.
 - **Dependencies / side effects:** Calls `getLearningKey`; pure state transformation.
-- **Special cases / limitations:** Early repeats must pass `updateSchedule=false` so they do not advance the interval.
+- **Special cases / limitations:** Early repeats pass `updateSchedule=false`, updating statistics without changing the SRS stage.
 
 ### `selectNextSentence(sentences, learningData, earlyRepeatSeen)`
-- **Purpose:** Select the next card for the active vocabulary level.
-- **Inputs:** Cards for the selected level, current learning data, and card keys already repeated early in the session.
-- **Return value:** Next due-review card, otherwise next NEW card, otherwise the earliest upcoming review not yet repeated early; `null` when none remain.
-- **Behavior / logic:** De-duplicates by card key, selects due reviews first, then NEW cards, then one early repeat per card and session.
+- **Purpose:** Select the next due review, new word, or upcoming review within the active level.
+- **Inputs:** De-duplicated cards for the selected level, shared SRS data, and word keys already repeated early in the session.
+- **Return value:** Next card, or `null` when no work remains in that level.
+- **Behavior / logic:** Prioritizes due reviews, then NEW words, then the earliest upcoming review not already repeated in the session.
 - **Dependencies / side effects:** Calls `getLearningKey`; no storage access or side effects.
-- **Special cases / limitations:** Identical words with different card IDs remain separate entries and separate review schedules.
+- **Special cases / limitations:** Shared word keys and the global level grouping prevent a duplicate vocabulary item from being reviewed again on another level.
 
-## SRS progress identity and migration
+## Shared vocabulary SRS identity and level ownership
 
-All vocabulary SRS state, active-card selection, level totals, mastered counts and review-queue entries are keyed by card ID. The same word on different levels therefore has independent progress. The six-segment indicator reads the selected card's own REVIEW stage; stage 1 fills the first segment. Audition has a separate progress mechanism and is not changed by this SRS migration.
+All vocabulary progress is keyed by normalized word rather than card ID. A vocabulary item belongs to the first level in canonical course order where it appears. Later duplicates are excluded from that level's card list and progress totals. Unique words in C1 remain selectable and participate in the same spaced-repetition schedule as words in other levels. The six-segment indicator reads the shared REVIEW stage. Audition retains its separate progress mechanism and is not changed by this SRS behavior.
+
+## Long-word Words card layout
+
+- `StudyPage` adds the `is-long-word` class when the target word contains at least 10 letters.
+- The long-word CSS rule changes only the footer's top margin, moving the answer buttons closer to the letter-input row.
+- Image slot dimensions, image rendering, and Audition card styles are unchanged.
