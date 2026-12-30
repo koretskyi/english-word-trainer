@@ -8587,6 +8587,7 @@ button:disabled {
 }
 .study-card-shell:not(.audition-card-shell) .study-card-static .study-card-answer-letters {
   min-height: 48px;
+  margin-top: 12px;
   align-items: center;
 }
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
