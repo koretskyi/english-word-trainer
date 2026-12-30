@@ -8970,7 +8970,7 @@ button:disabled {
   grid-column: 2;
 }
 
-.study-card-shell:not(.audition-card-shell) > .study-card-dynamic .word-answer-actions > button:nth-child(1),
+.study-card-shell:not(.audition-card-shell) > .study-card-dynamic:has(> .word-answer-comparison) .word-answer-actions > button:first-child,
 .study-card-shell:not(.audition-card-shell) > .study-card-dynamic > .voice-retry-actions {
   grid-column: 3;
 }
