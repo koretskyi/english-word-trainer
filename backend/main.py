@@ -1,6 +1,7 @@
 import asyncio
 import gc
 import html
+import http.client
 import io
 import threading
 import logging
@@ -613,13 +614,22 @@ def pixabay_search(search_query: str, api_key: str, force_refresh: bool = False)
         f"https://pixabay.com/api/?{params}",
         headers={"User-Agent": "EnglishWordTrainer/1.0"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        raise HTTPException(status_code=502, detail=f"Pixabay API вернул HTTP {error.code}.") from error
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-        raise HTTPException(status_code=502, detail="Не удалось получить результаты Pixabay.") from error
+    # Retry once when Pixabay closes or drops a transient connection.
+    # RemoteDisconnected is an http.client.HTTPException, not a URLError.
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as error:
+            raise HTTPException(status_code=502, detail=f"Pixabay API вернул HTTP {error.code}.") from error
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as error:
+            if attempt == 0:
+                time.sleep(0.5)
+                continue
+            raise HTTPException(status_code=502, detail="Не удалось получить результаты Pixabay.") from error
+        except json.JSONDecodeError as error:
+            raise HTTPException(status_code=502, detail="Не удалось получить результаты Pixabay.") from error
 
     cache_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     return payload
