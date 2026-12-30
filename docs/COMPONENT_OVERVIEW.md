@@ -281,3 +281,22 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Dependencies and side effects:** Uses existing `StudyPage` state, `sentence.word`, and localized `card.reviewLabel` messages in `src/i18n/messages.js`. No changes to SRS scheduling, persistence, or Audition.
 
 **Special cases / limitations:** The label is localized for Russian, Ukrainian, English, Icelandic, German, and French. The English answer display applies to the Words card's correct-answer state.
+
+
+## Syllable-aware wrapping in the Words letter row
+
+**Purpose:** Prevent a known long English target word from wrapping a single trailing letter onto a new row when a syllable-sized group can be kept together.
+
+**Inputs:** The target word passed to `WordGap` through `sentence.word`.
+
+**Return value:** The existing individual letter inputs are grouped into visual syllable wrappers for supported words; all input values and refs remain indexed by their original character positions.
+
+**Behavior / logic:**
+- The visual syllable map currently defines `consequences` as `con`, `se`, `quen`, `ces`.
+- Each syllable wrapper is a non-shrinking inline-flex item, so wrapping can occur between these groups but not between letters inside a mapped syllable.
+- Words without an explicit syllable map retain the previous character-by-character wrapping behavior.
+- The original letter order, one-letter input controls, keyboard navigation, opened-letter hints, answer validation, and focus behavior are unchanged.
+
+**Dependencies and side effects:** Implemented in `src/components/LetterGap.jsx` through the local `WORD_SYLLABLES` map and `getVisualLetterGroups(word)` helper. No new package, persistence, scheduler, or answer-flow dependency.
+
+**Special cases / limitations:** Syllable boundaries are explicitly maintained in a small word map, not inferred automatically. Add a verified syllable entry for another word when needed; unsupported words continue using the previous per-letter wrapping.
