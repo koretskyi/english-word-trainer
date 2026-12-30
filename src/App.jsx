@@ -1097,7 +1097,9 @@ function StudyPage({
                 <strong className="known-result-message">{t("card.known")}</strong>
               ) : correct ? (
                 <>
-                  <CorrectFeedback message={t("card.correctFeedback")} />
+                  <div className="correct-feedback-word">
+                    <CorrectFeedback message={t("card.correctFeedback")} />
+                  </div>
                   <div className="correct-answer-word" aria-live="polite">
                     <strong>{sentence.word}</strong>
                   </div>
@@ -1109,6 +1111,20 @@ function StudyPage({
                       <span className="answer-value-label is-correct-label"><strong>{sentence.word}</strong></span>
                       <small className="answer-value-caption">{t("card.correct")}</small>
                     </div>
+                    {voiceWrongAttempt && (
+                      <button
+                        className="voice-retry-button-icon"
+                        type="button"
+                        onClick={retryVoiceAnswer}
+                        aria-label={t("card.tryAgain")}
+                        title={t("card.tryAgain")}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+                          <path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/>
+                        </svg>
+                      </button>
+                    )}
                     <div className="answer-value-item">
                       <span className="answer-value-label is-wrong-label"><strong>{answer.join("").trim() || "—"}</strong></span>
                       <small className="answer-value-caption">{t("card.yourAnswer")}</small>
@@ -1117,13 +1133,6 @@ function StudyPage({
                 </div>
               )}
             </div>
-            {voiceWrongAttempt && (
-              <div className="voice-retry-actions">
-                <button className="button button-primary voice-retry-button" type="button" onClick={retryVoiceAnswer}>
-                  {t("card.tryAgain")}
-                </button>
-              </div>
-            )}
           </>
         ) : (
           <div className="study-card-footer">
