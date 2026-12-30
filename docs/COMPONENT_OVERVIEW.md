@@ -334,3 +334,23 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Dependencies and side effects:** JSX in the `StudyPage` answer comparison in `src/App.jsx`, with scoped styles in `src/styles.css`. No answer validation, voice recognition, SRS, persistence, or Audition logic changes.
 
 **Special cases / limitations:** Long answer values may wrap inside their own colored box; the labels remain outside the boxes.
+
+
+## Stable Words-card layout across answer states
+
+**Purpose:** Prevent the Words card from jumping vertically when it changes between answer entry, incorrect-answer reveal, and correct-answer feedback.
+
+**Inputs:** The current StudyPage card, checked state, wrong-answer reveal state, answer value, and existing result/action content.
+
+**Return value:** A stable upper card section containing the vocabulary image, target-language letter cubes, interface-language translation, and translation instruction; a separate lower section contains the state-dependent comparison, result, and action controls.
+
+**Behavior / logic:**
+- StudyPage always renders the same WordGap row in the upper section. It becomes disabled after a checked result instead of being removed, so the target word remains at the same position in all states.
+- The image, letter cubes, translation, and instruction are grouped in the .study-card-static container.
+- Incorrect-answer comparison, correct/known feedback, voice retry, and answer actions are grouped in the .study-card-dynamic container below the static section.
+- The dynamic area has a stable minimum height and is laid out independently from the static section. State changes therefore affect only the lower area and do not move the image or word content.
+- Existing answer validation, keyboard navigation, voice recognition, automatic advancement, and SRS callbacks are retained.
+
+**Dependencies and side effects:** JSX in StudyPage (src/App.jsx) and Words-only layout rules in src/styles.css. No new state, persistence, scheduler behavior, or Audition layout changes.
+
+**Special cases / limitations:** The static upper section can still grow when a translated word or long target word wraps on a narrow viewport. The lower section expands if its content exceeds the reserved minimum height; it does not reposition the static upper section.
