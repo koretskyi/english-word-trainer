@@ -589,7 +589,6 @@ function StudyPage({
   const interfaceWord = interfaceLanguage === "ru"
     ? sentence?.russianWord
     : cardTranslation.word || "";
-  const studyLanguageName = STUDY_LANGUAGE_LABELS[interfaceLanguage]?.[studyLanguage] || STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
 
   function stopMicrophoneMeter() {
     if (analyserFrameRef.current) cancelAnimationFrame(analyserFrameRef.current);
