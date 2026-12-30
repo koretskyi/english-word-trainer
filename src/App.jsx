@@ -1065,8 +1065,10 @@ function StudyPage({
             {!checked && keyboardLayoutError && (
               <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
             )}
-            <p className="study-card-russian-word">{interfaceWord || ""}</p>
-            <p className="study-card-answer-prompt">{t("card.translateWord")}</p>
+            <div className="study-card-translation-row">
+              <p className="study-card-russian-word">{interfaceWord || ""}</p>
+              <p className="study-card-answer-prompt">{t("card.translateWord")}</p>
+            </div>
           </div>
         </div>
         </div>

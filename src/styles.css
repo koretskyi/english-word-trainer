@@ -8778,3 +8778,31 @@ button:disabled {
     will-change: auto;
   }
 }
+
+
+/* Keep the vocabulary translation and its instruction together on one line. */
+.study-card-shell:not(.audition-card-shell) .study-card-translation-row {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-translation-row .study-card-russian-word {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(18px, 3.9vw, 39px);
+  white-space: nowrap;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-translation-row .study-card-answer-prompt {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(10px, 1.8vw, 15px);
+  white-space: nowrap;
+}
