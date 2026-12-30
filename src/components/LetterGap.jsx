@@ -23,7 +23,25 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
   const [localOpened] = useState(() => new Set(createWordGapOpenedPositions(sentence.word)));
   const opened = openedPositions ? new Set(openedPositions) : localOpened;
   const inputRefs = useRef([]);
+  const wordGapContainerRef = useRef(null);
+  const [isWrapped, setIsWrapped] = useState(false);
   const [shakingIndex, setShakingIndex] = useState(-1);
+
+  useEffect(() => {
+    const element = wordGapContainerRef.current;
+    if (!element || typeof ResizeObserver === "undefined") return undefined;
+
+    const updateWrappedState = () => {
+      const children = [...element.children];
+      const firstTop = children[0]?.offsetTop;
+      setIsWrapped(children.some((child) => child.offsetTop > firstTop + 2));
+    };
+
+    const observer = new ResizeObserver(updateWrappedState);
+    observer.observe(element);
+    updateWrappedState();
+    return () => observer.disconnect();
+  }, [sentence.id, sentence.word]);
   const shakeTimerRef = useRef(null);
 
   useEffect(() => () => {
@@ -184,8 +202,12 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
 
   return (
     <span
-      ref={containerRef}
-      className="word-gap-container"
+      ref={(element) => {
+        wordGapContainerRef.current = element;
+        if (typeof containerRef === "function") containerRef(element);
+        else if (containerRef) containerRef.current = element;
+      }}
+      className={`word-gap-container${isWrapped ? " is-wrapped" : ""}`}
       style={{
         display: "inline-flex",
         alignItems: "baseline",
@@ -252,7 +274,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
               backgroundColor: isMistake
                 ? "#fee2e2"
                 : isOpened ? "#d9eddd" : value[index] ? "#f1f7ee" : "#f0f3ff",
-              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#638b66" : "#172033",
+              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#79ad45" : "#172033",
               fontWeight: isMistake || isOpened || value[index] ? 800 : 500,
               outlineOffset: "1px",
               opacity: 1,
