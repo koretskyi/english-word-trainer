@@ -8262,3 +8262,41 @@ button:disabled {
 .study-card-shell:not(.audition-card-shell) > .answer-result-card {
   order: 4;
 }
+
+/* Plain target word in the English sentence; answer cubes stay below the image. */
+.study-card-english .study-sentence-english {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 24px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.study-card-english .study-sentence-target {
+  margin-inline: 0.2em;
+  color: #3157d5;
+  font-weight: 800;
+}
+.study-card-answer-entry {
+  margin: 0;
+  text-align: center;
+}
+.study-card-answer-entry .answer-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.study-card-answer-entry .english-sentence {
+  justify-content: center;
+  margin: 0;
+}
+.study-card-answer-prompt {
+  margin: 2px 0 0;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.study-card-answer-prompt strong {
+  font-weight: 800;
+}
