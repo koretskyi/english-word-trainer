@@ -10,55 +10,48 @@ export function normalizeWord(word) {
 }
 
 /**
- * Returns a shared SRS identity based on the normalized vocabulary word.
- * Identical words on different levels intentionally share one progress record.
+ * Returns the stable SRS identity for one course card. Card IDs keep identical
+ * words on different levels independent; the word fallback supports old/custom
+ * cards that do not yet have an ID.
  * @param {{id?: string|number, word?: string}} card Course card.
- * @returns {string} Shared word progress key.
+ * @returns {string} Stable progress key.
  */
 export function getLearningKey(card) {
-  const word = normalizeWord(card?.word);
-  return word ? `word:${word}` : "";
+  const id = card?.id == null ? "" : String(card.id).trim();
+  return id ? `card:${id}` : `word:${normalizeWord(card?.word)}`;
 }
 
 /**
- * Migrates plain-word and card-scoped progress into one shared word record.
- * Duplicate cards across levels are consolidated to prevent duplicate reviews.
+ * Migrates legacy word-keyed SRS entries to card-keyed entries without losing
+ * progress. When a legacy word occurs on multiple levels, its existing state
+ * is assigned to the first matching card in course order; other cards start NEW.
  * @param {object} progress Stored course progress.
- * @param {Array<object>} cards Current course cards.
- * @returns {object} Progress keyed by normalized vocabulary word.
+ * @param {Array<object>} cards Current course cards in canonical order.
+ * @returns {object} Progress with card-scoped keys.
  */
 export function migrateLearningProgress(progress, cards = []) {
   if (!progress || typeof progress !== "object" || !progress.words) return progress;
-  const wordByCardId = new Map();
+  const cardsByWord = new Map();
   for (const card of cards || []) {
-    const id = card?.id == null ? "" : String(card.id).trim();
     const word = normalizeWord(card?.word);
-    if (id && word) wordByCardId.set(id, word);
-  }
-  const words = {};
-  const rank = (state) => state?.status === "MASTERED" ? 3 : state?.status === "REVIEW" ? 2 : state?.status === "NEW" ? 1 : 0;
-  const merge = (current, incoming) => {
-    if (!current) return incoming;
-    if (rank(incoming) !== rank(current)) return rank(incoming) > rank(current) ? incoming : current;
-    if (incoming?.status === "REVIEW") {
-      const stageDiff = (Number(incoming.stage) || 1) - (Number(current.stage) || 1);
-      if (stageDiff) return stageDiff > 0 ? incoming : current;
-      return (Number(incoming.dueAt) || 0) < (Number(current.dueAt) || 0) ? incoming : current;
-    }
-    return current;
-  };
-  for (const [storedKey, state] of Object.entries(progress.words)) {
-    let word = "";
-    if (storedKey.startsWith("word:")) word = normalizeWord(storedKey.slice(5));
-    else if (storedKey.startsWith("card:")) word = wordByCardId.get(storedKey.slice(5)) || "";
-    else word = normalizeWord(storedKey);
     if (!word) continue;
-    const key = `word:${word}`;
-    words[key] = merge(words[key], state);
+    if (!cardsByWord.has(word)) cardsByWord.set(word, []);
+    cardsByWord.get(word).push(card);
   }
-  const unchanged = Object.keys(words).length === Object.keys(progress.words).length &&
-    Object.keys(words).every((key) => progress.words[key] === words[key]);
-  return unchanged ? progress : { ...progress, words };
+
+  const words = { ...progress.words };
+  let changed = false;
+  for (const [legacyKey, state] of Object.entries(progress.words)) {
+    if (legacyKey.startsWith("card:") || legacyKey.startsWith("word:")) continue;
+    const matches = cardsByWord.get(normalizeWord(legacyKey));
+    if (!matches?.length) continue;
+    const destinationKey = getLearningKey(matches[0]);
+    if (!words[destinationKey]) words[destinationKey] = state;
+    delete words[legacyKey];
+    changed = true;
+  }
+
+  return changed ? { ...progress, words } : progress;
 }
 
 /**
@@ -122,7 +115,7 @@ export function recordWordAnswer(previous, card, isCorrect, updateSchedule = tru
 
 /**
  * Selects due reviews first, then NEW cards, then one upcoming review per session.
- * Identical words share one key across levels and are scheduled only once.
+ * All lookups use card IDs so same-spelled cards on different levels stay separate.
  * @param {Array<object>} sentences Cards available on the selected level.
  * @param {object} learningData Persisted SRS data.
  * @param {string[]} earlyRepeatSeen Card keys already repeated early this session.
