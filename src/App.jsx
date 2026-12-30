@@ -1093,21 +1093,21 @@ function StudyPage({
             aria-label={t("review.wordProgress").replace("{stage}", String(Math.min(6, Math.max(1, reviewStage))))}
             aria-valuemin={1} aria-valuemax={6}
             aria-valuenow={Math.min(6, Math.max(1, reviewStage))}>
-{checked && !correct && !markedKnown && wasReviewAtStart ? (
-              <div className="study-card-review-reset" role="status">{t("card.progressReset")}</div>
-            ) : (
-              <>
-                <div className="study-card-review-progress-heading">
-                  <span>{t("card.reviewProgress")}</span>
-                  <strong>{Math.min(6, Math.max(1, reviewStage))}/6</strong>
-                </div>
-                <div className="study-card-review-progress-track">
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <span key={index} className={index < Math.min(6, Math.max(1, reviewStage)) ? "is-filled" : ""} />
-                  ))}
-                </div>
-              </>
-            )}
+<>
+              <div className="study-card-review-progress-heading">
+                <span>{t("card.reviewProgress")}</span>
+                <strong>{Math.min(6, Math.max(1, reviewStage))}/6</strong>
+              </div>
+              <div className="study-card-review-progress-track">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <span
+                    key={index}
+                    className={! (checked && !correct && !markedKnown && wasReviewAtStart) &&
+                      index < Math.min(6, Math.max(1, reviewStage)) ? "is-filled" : ""}
+                  />
+                ))}
+              </div>
+            </>
           </div>
         )}
         <div className="study-card-image-slot">
