@@ -606,6 +606,10 @@ function StudyPage({
   const sentenceFormWord = getSentenceTargetWord(sentence, studyLanguage);
   const targetWord = studyLanguage === "is" ? String(sentence?.word || "").trim() : sentenceFormWord;
   const targetLetters = [...targetWord];
+  const correct = Boolean(sentence) && targetLetters.length > 0 &&
+    targetLetters.every((letter, position) =>
+      (answer[position] || "").toLowerCase() === letter.toLowerCase()
+    );
   const completeCardTranslations = studyLanguage === "en" ? getEnglishCardTranslations(sentence) : {};
   const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
   // Russian is the default interface locale; always use the canonical
@@ -820,10 +824,7 @@ function StudyPage({
     capture.start();
   }
 
-  const correct = Boolean(sentence) && targetLetters.length > 0 &&
-    targetLetters.every((letter, position) =>
-      (answer[position] || "").toLowerCase() === letter.toLowerCase()
-    );
+
 
   useEffect(() => {
     if (!continuousVoiceMode || !voiceImageReady || !sentence || checked) return undefined;
