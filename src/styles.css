@@ -8300,3 +8300,26 @@ button:disabled {
 .study-card-answer-prompt strong {
   font-weight: 800;
 }
+
+
+/* Words mode: image, answer cubes, native-language word, then translation instruction. */
+.study-card-shell:not(.audition-card-shell) .study-card-russian-word {
+  margin: 7px 0 0;
+  color: #263247;
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.study-card-shell:not(.audition-card-shell) .study-card-answer-prompt {
+  margin: 3px 0 0;
+  color: #c64b50;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+}
+.study-card-shell:not(.audition-card-shell) > .study-card-answer-entry {
+  order: 3;
+}

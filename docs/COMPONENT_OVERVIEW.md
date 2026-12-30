@@ -161,22 +161,23 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 ## Vocabulary study-card content order and answer entry
 
-**Purpose:** Present the vocabulary prompt in a consistent reading order while keeping the existing answer-entry behavior.
+**Purpose:** Present one vocabulary word as a picture-based translation task while retaining the existing letter-entry and answer workflows.
 
-**Inputs:** The existing `StudyPage` card data, interface translation, study-language label, answer state, and `WordGap` callbacks.
+**Inputs:** The existing `StudyPage` card data, interface translation, answer state, and `WordGap` callbacks.
 
-**Return value:** The vocabulary card content: Russian sentence, English sentence with the target word highlighted, image, letter-entry cubes, and a small red instruction below the cubes.
+**Return value:** The Words card content in this order: vocabulary image, target-language letter cubes, the word's interface-language translation, and a short localized “Translate the word” instruction.
 
 **Behavior / logic:**
-- The Russian sentence is displayed first, followed by the English sentence; the target word is highlighted as ordinary text, not replaced by inputs.
-- The image is displayed below both sentences.
-- Below the image, the existing `WordGap` remains inside the established `.english-section > .answer-area > .english-sentence` structure. Its callbacks, refs, keyboard validation, and answer state are unchanged.
-- The small red instruction naming the interface-language word and target study language is displayed directly below the letter cubes.
-- Correct/incorrect feedback, voice input, answer validation, automatic advancement, and SRS state continue to use the existing handlers and state.
+- The Words card does not render either the Russian source sentence or the target-language example sentence.
+- The image is the first content element in the card.
+- The existing `WordGap` renders the target-language word as individual answer cubes directly below the image.
+- The translated word is displayed as ordinary text below the cubes; the localized translation instruction appears immediately beneath it.
+- The `WordGap` callbacks, refs, keyboard validation, answer state, voice input, answer validation, automatic advancement, and SRS state continue to use the existing handlers.
+- The translation and instruction remain visible in the answered state; the letter-entry cubes are hidden as before.
 
-**Dependencies and side effects:** Uses `WordGap`, existing sentence formatting, language translations, and existing answer callbacks. No new persistence or scheduler behavior.
+**Dependencies and side effects:** Uses `WordGap`, the existing card translation data, interface-message translations, and existing answer callbacks. No new persistence or scheduler behavior.
 
-**Special cases / limitations:** The content order applies to the Words study card, not Audition or other practice pages. On checked cards, the answer-entry cubes and instruction are hidden and the existing result presentation remains active.
+**Special cases / limitations:** This content order applies only to the Words study card. Audition and other practice pages are unchanged.
 
 ## Long-word Words card layout
 

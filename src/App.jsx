@@ -28,22 +28,6 @@ const STORAGE_KEY = "english-word-trainer-v1";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 
-function renderRussianSentence(sentence, targetWord) {
-  sentence = String(sentence || "").replace(/\.+\s*$/, "");
-  const normalize = (value) => String(value || "").toLocaleLowerCase().replace(/[^\p{L}]/gu, "");
-  const target = normalize(targetWord);
-  if (!target) return sentence;
-
-  return String(sentence || "").split(/(\p{L}+)/u).map((part, index) => {
-    if (!/\p{L}/u.test(part)) return part;
-    const token = normalize(part);
-    const matches = token.length > 0 && token === target;
-    return matches
-      ? <span className="target-translation" key={index}>{part}</span>
-      : part;
-  });
-}
-
 function getLocalDateKey() {
   const now = new Date();
   const year = now.getFullYear();
@@ -250,19 +234,6 @@ function stopPiperAudio() {
     URL.revokeObjectURL(currentPiperAudioUrl);
     currentPiperAudioUrl = null;
   }
-}
-
-function getStudyLanguageSentenceText(sentence, language) {
-  if (!sentence) return "";
-
-  // Built-in cards must always speak the canonical text for the selected course.
-  // This prevents stale/localStorage overrides from leaking another language's sentence.
-  const courseCards = language === "en" ? SENTENCES : (WORD_COURSES[language] || []);
-  const canonicalCard = courseCards.find((card) =>
-    card.id === sentence.id || (sentence.sourceId && card.sourceId === sentence.sourceId)
-  );
-  const source = canonicalCard || sentence;
-  return String(source.englishTemplate || "").replace("{word}", source.word || "");
 }
 
 function speakEnglish(text, onFinished, language = "en") {
@@ -615,14 +586,9 @@ function StudyPage({
   const cardTranslation = completeCardTranslations[interfaceLanguage] || sentence?.translations?.[interfaceLanguage] || {};
   // Russian is the default interface locale; always use the canonical
   // Russian fields rather than a possibly stale saved locale override.
-  const interfaceSentence = interfaceLanguage === "ru"
-    ? sentence?.russian
-    : cardTranslation.sentence || "";
   const interfaceWord = interfaceLanguage === "ru"
     ? sentence?.russianWord
     : cardTranslation.word || "";
-  const hasCardTranslation = Boolean(String(interfaceSentence || "").trim());
-  const studyLanguageName = STUDY_LANGUAGE_LABELS[interfaceLanguage]?.[studyLanguage] || STUDY_LANGUAGES.find((item) => item.code === studyLanguage)?.nativeName || "English";
 
   function stopMicrophoneMeter() {
     if (analyserFrameRef.current) cancelAnimationFrame(analyserFrameRef.current);
@@ -844,26 +810,6 @@ function StudyPage({
     return () => clearTimeout(timer);
   }, [checked, correct, audioFinished, onAdvance, voiceWrongAttempt]);
 
-  const englishText = getStudyLanguageSentenceText(sentence, studyLanguage);
-
-  const displayTemplate = sentence
-    ? (() => {
-        const source = String(sentence.englishTemplate || "").replace(/[.!?]+\\s*$/, "");
-        if (source.includes("{word}")) return source;
-        const target = sentenceFormWord;
-        if (!target) return source;
-        const characters = [...source];
-        const targetIndex = source.toLocaleLowerCase().indexOf(target.toLocaleLowerCase());
-        if (targetIndex < 0) return source;
-        let wordStart = targetIndex;
-        let wordEnd = targetIndex + [...target].length;
-        const isLetter = (character) => Boolean(character) && /\p{L}/u.test(character);
-        while (wordStart > 0 && isLetter(characters[wordStart - 1])) wordStart--;
-        while (wordEnd < characters.length && isLetter(characters[wordEnd])) wordEnd++;
-        return characters.slice(0, wordStart).join("") + "{word}" + characters.slice(wordEnd).join("");
-      })()
-    : "";
-  const parts = sentence ? displayTemplate.split("{word}") : [];
   const selectedLevelReviewCount = reviewWords.filter(
     (item) => item.level === selectedLevel
   ).length;
@@ -1103,28 +1049,12 @@ function StudyPage({
             ))}
           </div>
         </div>}
-        <div className={`study-card-english${checked ? " is-result" : ""}`}>
-          {hasCardTranslation ? (
-            <p className="russian-sentence">{renderRussianSentence(interfaceSentence, interfaceWord)}</p>
-          ) : (
-            <p className="study-instruction translation-unavailable">{t("card.translationMissing")}</p>
-          )}
-          {checked ? (
-            <p className="study-result-english">
-              {parts[0]}<strong>{sentenceFormWord}</strong>{parts.slice(1).join("{word}")}
-            </p>
-          ) : (
-            <p className="study-sentence-english">
-              <span>{parts[0]}</span><strong className="study-sentence-target">{sentenceFormWord}</strong><span>{parts.slice(1).join("{word}")}</span>
-            </p>
-          )}
-        </div>
         <div className="study-card-image-slot">
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
-        {!checked && (
-          <div className="english-section study-card-answer-entry">
-            <div className="answer-area">
+        <div className="english-section study-card-answer-entry">
+          <div className="answer-area">
+            {!checked && (
               <div className="english-sentence study-card-answer-letters">
                 <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
                   onChange={handleAnswerChange} disabled={false} autoFocus
@@ -1132,27 +1062,26 @@ function StudyPage({
                   showMistakes={false} rejectCyrillic={studyLanguage === "en"}
                   onInvalidInput={() => setKeyboardLayoutError(true)} />
               </div>
-              {keyboardLayoutError && (
-                <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
-              )}
-              {showCorrectAnswer && (
-                <div className="word-answer-comparison" role="status" aria-live="polite">
-                  <div className="word-answer-comparison-row is-wrong">
-                    <span>{t("card.yourAnswer")}</span>
-                    <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
-                  </div>
-                  <div className="word-answer-comparison-row is-correct">
-                    <span>{t("card.correct")}</span>
-                    <strong>{sentence.word}</strong>
-                  </div>
+            )}
+            {!checked && keyboardLayoutError && (
+              <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
+            )}
+            {!checked && showCorrectAnswer && (
+              <div className="word-answer-comparison" role="status" aria-live="polite">
+                <div className="word-answer-comparison-row is-wrong">
+                  <span>{t("card.yourAnswer")}</span>
+                  <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
                 </div>
-              )}
-              <p className="study-card-answer-prompt">
-                {t("card.writeWord")} <strong>{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:
-              </p>
-            </div>
+                <div className="word-answer-comparison-row is-correct">
+                  <span>{t("card.correct")}</span>
+                  <strong>{sentence.word}</strong>
+                </div>
+              </div>
+            )}
+            <p className="study-card-russian-word">{interfaceWord || ""}</p>
+            <p className="study-card-answer-prompt">{t("card.translateWord")}</p>
           </div>
-        )}
+        </div>
         {checked ? (
           <>
             <div className={`answer-result-card ${resultState}`} role="status" aria-live="polite">
