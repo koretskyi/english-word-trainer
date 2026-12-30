@@ -806,7 +806,7 @@ function StudyPage({
         setVoiceStatus("idle");
         setVoiceWrongAttempt(false);
         setChecked(false);
-        recordAnswerOnce(sentence.word, false);
+        recordAnswerOnce(false);
         if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
       },
       onError: (message) => {
@@ -1000,7 +1000,7 @@ function StudyPage({
     );
   }
 
-  function recordAnswerOnce(word, isCorrect) {
+  function recordAnswerOnce(isCorrect) {
     if (answerRecordedRef.current) return;
     answerRecordedRef.current = true;
     onComplete(sentence, isCorrect, isEarlyRepeat);
@@ -1015,7 +1015,7 @@ function StudyPage({
       const isRight = targetLetters.every((letter, position) =>
         (nextAnswer[position] || "").toLowerCase() === letter.toLowerCase()
       );
-      recordAnswerOnce(sentence.word, isRight);
+      recordAnswerOnce(isRight);
       if (isRight) {
         setChecked(true);
         setShowCorrectAnswer(false);
@@ -1048,7 +1048,7 @@ function StudyPage({
     setLastWrongAnswer("");
     setShowCorrectAnswer(true);
     setAnswerFocusRequest((current) => current + 1);
-    recordAnswerOnce(sentence.word, false);
+    recordAnswerOnce(false);
     if (audioEnabled) speakEnglish(sentence.word, undefined, studyLanguage);
   }
 
