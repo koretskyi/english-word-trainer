@@ -1040,6 +1040,7 @@ function StudyPage({
           aria-valuemax={6}
           aria-valuenow={Math.min(6, Math.max(1, reviewStage))}
         >
+          <span className="study-card-review-label">{t("card.reviewLabel")}</span>
           <div className="study-card-review-progress-track">
             {Array.from({ length: 6 }, (_, index) => (
               <span
@@ -1088,7 +1089,13 @@ function StudyPage({
               {markedKnown ? (
                 <strong className="known-result-message">{t("card.known")}</strong>
               ) : correct ? (
-                <CorrectFeedback message={t("card.correctFeedback")} />
+                <>
+                  <CorrectFeedback message={t("card.correctFeedback")} />
+                  <div className="correct-answer-word" aria-live="polite">
+                    <span>{t("card.correct")}</span>
+                    <strong>{sentence.word}</strong>
+                  </div>
+                </>
               ) : (
                 <div className="incorrect-result-content">
                   <div className="incorrect-word-pair is-compact">

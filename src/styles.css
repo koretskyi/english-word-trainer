@@ -8352,3 +8352,31 @@ button:disabled {
     padding: 7px 10px 9px;
   }
 }
+
+
+/* Identify review cards and keep the correct English word visible after a right answer. */
+.study-card-shell:not(.audition-card-shell) .study-card-review-label {
+  display: block;
+  margin: 0 0 7px;
+  color: #66804f;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .04em;
+}
+.study-card-shell .correct-answer-word {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+  color: #53634a;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.study-card-shell .correct-answer-word strong {
+  color: #4c8128;
+  font-size: clamp(20px, 2.8vw, 28px);
+  font-weight: 750;
+}
