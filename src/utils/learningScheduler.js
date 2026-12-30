@@ -1,69 +1,123 @@
 export const REVIEW_INTERVALS = Object.freeze([5, 10, 20, 40, 80, 160]);
 
 /**
- * Normalizes a vocabulary word for text matching and legacy progress migration.
+ * Normalizes a vocabulary word for matching and shared SRS identity.
  * @param {string} word Vocabulary word.
- * @returns {string} Trimmed lowercase word.
+ * @returns {string} Trimmed lowercase word; empty string when no word is supplied.
+ * @sideEffects None; pure string transformation.
  */
 export function normalizeWord(word) {
   return String(word || "").trim().toLowerCase();
 }
 
 /**
- * Returns the stable SRS identity for one course card. Card IDs keep identical
- * words on different levels independent; the word fallback supports old/custom
- * cards that do not yet have an ID.
+ * Returns one SRS identity for a vocabulary word, independent of card ID and level.
  * @param {{id?: string|number, word?: string}} card Course card.
- * @returns {string} Stable progress key.
+ * @returns {string} word:<normalized word>, or an empty string for a card without a word.
+ * @sideEffects None; pure key generation.
  */
 export function getLearningKey(card) {
-  const id = card?.id == null ? "" : String(card.id).trim();
-  return id ? `card:${id}` : `word:${normalizeWord(card?.word)}`;
+  const word = normalizeWord(card?.word);
+  return word ? `word:${word}` : "";
 }
 
 /**
- * Migrates legacy word-keyed SRS entries to card-keyed entries without losing
- * progress. When a legacy word occurs on multiple levels, its existing state
- * is assigned to the first matching card in course order; other cards start NEW.
+ * Groups cards by level while keeping only the first course-wide occurrence of each word.
+ * @param {Array<object>} sentences Course cards in canonical source order.
+ * @param {string[]} levels Supported level names.
+ * @returns {Record<string, Array<object>>} Level buckets with no repeated vocabulary words.
+ * @sideEffects None; creates new arrays and does not mutate source cards.
+ * @specialCases Cards with missing words or unsupported levels are skipped; first occurrence wins.
+ */
+export function groupUniqueCardsByLevel(sentences, levels) {
+  const grouped = Object.fromEntries((levels || []).map((level) => [level, []]));
+  const seenWords = new Set();
+  for (const card of sentences || []) {
+    if (!card || !Object.prototype.hasOwnProperty.call(grouped, card.level)) continue;
+    const key = getLearningKey(card);
+    if (!key || seenWords.has(key)) continue;
+    seenWords.add(key);
+    grouped[card.level].push(card);
+  }
+  return grouped;
+}
+
+/**
+ * Migrates legacy and card-scoped SRS entries to one shared normalized-word record.
  * @param {object} progress Stored course progress.
- * @param {Array<object>} cards Current course cards in canonical order.
- * @returns {object} Progress with card-scoped keys.
+ * @param {Array<object>} cards Current course cards, used to resolve old card IDs.
+ * @returns {object} Progress with shared word keys, or the original object if unchanged.
+ * @sideEffects None; pure in-memory transformation.
+ * @specialCases Duplicate records merge with MASTERED over REVIEW; higher REVIEW stage wins,
+ * then earlier dueAt. Unknown old card IDs and unmatched word records are preserved.
  */
 export function migrateLearningProgress(progress, cards = []) {
   if (!progress || typeof progress !== "object" || !progress.words) return progress;
-  const cardsByWord = new Map();
+
+  const wordByCardId = new Map();
   for (const card of cards || []) {
+    const id = card?.id == null ? "" : String(card.id).trim();
     const word = normalizeWord(card?.word);
-    if (!word) continue;
-    if (!cardsByWord.has(word)) cardsByWord.set(word, []);
-    cardsByWord.get(word).push(card);
+    if (id && word) wordByCardId.set(id, word);
   }
 
-  const words = { ...progress.words };
-  let changed = false;
-  for (const [legacyKey, state] of Object.entries(progress.words)) {
-    if (legacyKey.startsWith("card:") || legacyKey.startsWith("word:")) continue;
-    const matches = cardsByWord.get(normalizeWord(legacyKey));
-    if (!matches?.length) continue;
-    const destinationKey = getLearningKey(matches[0]);
-    if (!words[destinationKey]) words[destinationKey] = state;
-    delete words[legacyKey];
-    changed = true;
+  const words = {};
+  const rank = (state) =>
+    state?.status === "MASTERED" ? 3 :
+    state?.status === "REVIEW" ? 2 :
+    state?.status === "NEW" ? 1 : 0;
+
+  const merge = (current, incoming) => {
+    if (!current) return incoming;
+    if (rank(incoming) !== rank(current)) {
+      return rank(incoming) > rank(current) ? incoming : current;
+    }
+    if (incoming?.status === "REVIEW") {
+      const stageDiff = (Number(incoming.stage) || 1) - (Number(current.stage) || 1);
+      if (stageDiff) return stageDiff > 0 ? incoming : current;
+      return (Number(incoming.dueAt) || 0) < (Number(current.dueAt) || 0)
+        ? incoming
+        : current;
+    }
+    return current;
+  };
+
+  for (const [storedKey, state] of Object.entries(progress.words)) {
+    let word = "";
+    let destinationKey = "";
+
+    if (storedKey.startsWith("word:")) {
+      word = normalizeWord(storedKey.slice(5));
+    } else if (storedKey.startsWith("card:")) {
+      const cardId = storedKey.slice(5);
+      word = wordByCardId.get(cardId) || "";
+      if (!word) destinationKey = storedKey;
+    } else {
+      word = normalizeWord(storedKey);
+    }
+
+    if (word) destinationKey = `word:${word}`;
+    if (!destinationKey) continue;
+    words[destinationKey] = merge(words[destinationKey], state);
   }
 
-  return changed ? { ...progress, words } : progress;
+  const previousKeys = Object.keys(progress.words);
+  const nextKeys = Object.keys(words);
+  const unchanged = previousKeys.length === nextKeys.length &&
+    previousKeys.every((key) => Object.prototype.hasOwnProperty.call(words, key) && words[key] === progress.words[key]);
+  return unchanged ? progress : { ...progress, words };
 }
 
 /**
- * Records one answer against a specific card while updating course-wide answer
- * statistics. Failed answers enter REVIEW at stage 1; successful reviews advance
- * one interval. Early repeats can update statistics without changing the SRS state.
+ * Records an answer against the shared word record and updates course-wide statistics.
  * @param {object} previous Existing learning data.
  * @param {object} card Course card being answered.
  * @param {boolean} isCorrect Whether the answer is correct.
- * @param {boolean} updateSchedule Whether to change the card's SRS stage.
+ * @param {boolean} updateSchedule Whether to change the word's SRS stage.
  * @param {Date} date Date used for daily statistics.
- * @returns {object} Updated learning data.
+ * @returns {object} Updated learning data with shared word progress.
+ * @sideEffects None; returns a new state object.
+ * @specialCases Early repeats pass updateSchedule=false and update statistics only.
  */
 export function recordWordAnswer(previous, card, isCorrect, updateSchedule = true, date = new Date()) {
   const key = getLearningKey(card);
@@ -71,16 +125,16 @@ export function recordWordAnswer(previous, card, isCorrect, updateSchedule = tru
   const old = previous.words?.[key] || { status: "NEW", stage: 0 };
   const words = { ...(previous.words || {}) };
 
-  if (updateSchedule && !isCorrect) {
+  if (key && updateSchedule && !isCorrect) {
     words[key] = {
       status: "REVIEW",
       stage: 1,
       dueAt: completedCount + REVIEW_INTERVALS[0],
       order: completedCount,
     };
-  } else if (updateSchedule && old.status === "NEW") {
+  } else if (key && updateSchedule && old.status === "NEW") {
     words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
-  } else if (updateSchedule && old.status === "REVIEW") {
+  } else if (key && updateSchedule && old.status === "REVIEW") {
     if (old.stage >= REVIEW_INTERVALS.length) {
       words[key] = { status: "MASTERED", stage: 6, masteredAt: completedCount };
     } else {
@@ -114,12 +168,13 @@ export function recordWordAnswer(previous, card, isCorrect, updateSchedule = tru
 }
 
 /**
- * Selects due reviews first, then NEW cards, then one upcoming review per session.
- * All lookups use card IDs so same-spelled cards on different levels stay separate.
- * @param {Array<object>} sentences Cards available on the selected level.
- * @param {object} learningData Persisted SRS data.
- * @param {string[]} earlyRepeatSeen Card keys already repeated early this session.
- * @returns {object|null} Next card, or null when the level is complete.
+ * Selects due reviews first, then NEW words, then one upcoming review per session.
+ * @param {Array<object>} sentences Cards available in the selected level after global de-duplication.
+ * @param {object} learningData Persisted shared SRS data.
+ * @param {string[]} earlyRepeatSeen Word keys already repeated early this session.
+ * @returns {object|null} Next card, or null when this level has no remaining work.
+ * @sideEffects None; reads inputs and returns a selected card.
+ * @specialCases Shared word keys prevent the same vocabulary item being scheduled twice.
  */
 export function selectNextSentence(sentences, learningData, earlyRepeatSeen = []) {
   const unique = new Map();
@@ -152,7 +207,11 @@ export function selectNextSentence(sentences, learningData, earlyRepeatSeen = []
   if (fresh) return fresh[1];
 
   const upcoming = entries
-    .filter(([key]) => words[key]?.status === "REVIEW" && Number.isFinite(Number(words[key].dueAt)) && !earlyRepeatSeen.includes(key))
-    .sort((a, b) => (Number(words[a[0]].dueAt) - Number(words[b[0]].dueAt)) || ((words[a[0]].order || 0) - (words[b[0]].order || 0)));
+    .filter(([key]) => words[key]?.status === "REVIEW" &&
+      Number.isFinite(Number(words[key].dueAt)) && !earlyRepeatSeen.includes(key))
+    .sort((a, b) =>
+      (Number(words[a[0]].dueAt) - Number(words[b[0]].dueAt)) ||
+      ((words[a[0]].order || 0) - (words[b[0]].order || 0))
+    );
   return upcoming.length ? upcoming[0][1] : null;
 }
