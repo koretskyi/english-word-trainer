@@ -1,6 +1,6 @@
 let audioContext;
 
-export function playLetterEffect(soundEnabled = true) {
+export function playLetterEffect(soundEnabled = true, incorrect = false) {
   if (!soundEnabled || typeof window === "undefined") return;
 
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -19,17 +19,17 @@ export function playLetterEffect(soundEnabled = true) {
       const gain = context.createGain();
       const now = context.currentTime;
 
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(620, now);
-      oscillator.frequency.exponentialRampToValueAtTime(470, now + 0.045);
+      oscillator.type = incorrect ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(incorrect ? 260 : 620, now);
+      oscillator.frequency.exponentialRampToValueAtTime(incorrect ? 145 : 470, now + (incorrect ? 0.11 : 0.045));
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.018, now + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      gain.gain.exponentialRampToValueAtTime(incorrect ? 0.075 : 0.07, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (incorrect ? 0.14 : 0.075));
 
       oscillator.connect(gain);
       gain.connect(context.destination);
       oscillator.start(now);
-      oscillator.stop(now + 0.06);
+      oscillator.stop(now + (incorrect ? 0.15 : 0.08));
     };
 
     if (context.state === "suspended") {
