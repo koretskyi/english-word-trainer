@@ -1168,7 +1168,7 @@ function StudyPage({
               </div>
             </div>
           ) : null}
-        </div>>
+        </div>
       </div>
       </div>
     </section>
