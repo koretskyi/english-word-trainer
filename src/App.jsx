@@ -1006,12 +1006,12 @@ function StudyPage({
   }
 
   function retryVoiceAnswer() {
-    if (!voiceWrongAttempt) return;
     setAnswer(targetLetters.map(() => ""));
     setVoiceWrongAttempt(false);
     setVoiceError("");
     setVoiceRecognizedText("");
     setChecked(false);
+    startContinuousVoiceMode();
   }
 
   if (!sentence) {
@@ -1106,13 +1106,12 @@ function StudyPage({
                 </>
               ) : (
                 <div className="incorrect-result-content">
-                  <div className={`incorrect-word-pair is-compact${voiceWrongAttempt ? " has-voice-retry" : ""}`}>
+                  <div className="incorrect-word-pair is-compact has-voice-retry">
                     <div className="answer-value-item">
                       <span className="answer-value-label is-correct-label"><strong>{sentence.word}</strong></span>
                       <small className="answer-value-caption">{t("card.correct")}</small>
                     </div>
-                    {voiceWrongAttempt && (
-                      <button
+                    <button
                         className="voice-retry-button-icon"
                         type="button"
                         onClick={retryVoiceAnswer}
@@ -1123,8 +1122,7 @@ function StudyPage({
                           <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
                           <path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/>
                         </svg>
-                      </button>
-                    )}
+                    </button>
                     <div className="answer-value-item">
                       <span className="answer-value-label is-wrong-label"><strong>{answer.join("").trim() || "—"}</strong></span>
                       <small className="answer-value-caption">{t("card.yourAnswer")}</small>
