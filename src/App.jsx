@@ -1915,7 +1915,7 @@ function AppContent({ studyLanguage }) {
     sentences.forEach((item) => {
       if (!item || typeof item !== "object") return;
       const key = getLearningKey(item);
-      if (key) index.set(key, item);
+      if (key && !index.has(key)) index.set(key, item);
     });
     return index;
   }, [sentences]);
