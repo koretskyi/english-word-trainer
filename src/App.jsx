@@ -1123,32 +1123,34 @@ function StudyPage({
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
         {!checked && (
-          <div className="study-card-answer-entry">
-            <div className="study-card-answer-letters">
-              <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
-                onChange={handleAnswerChange} disabled={false} autoFocus
-                firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
-                showMistakes={false} rejectCyrillic={studyLanguage === "en"}
-                onInvalidInput={() => setKeyboardLayoutError(true)} />
-            </div>
-            {keyboardLayoutError && (
-              <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
-            )}
-            {showCorrectAnswer && (
-              <div className="word-answer-comparison" role="status" aria-live="polite">
-                <div className="word-answer-comparison-row is-wrong">
-                  <span>{t("card.yourAnswer")}</span>
-                  <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
-                </div>
-                <div className="word-answer-comparison-row is-correct">
-                  <span>{t("card.correct")}</span>
-                  <strong>{sentence.word}</strong>
-                </div>
+          <div className="english-section study-card-answer-entry">
+            <div className="answer-area">
+              <div className="english-sentence study-card-answer-letters">
+                <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
+                  onChange={handleAnswerChange} disabled={false} autoFocus
+                  firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
+                  showMistakes={false} rejectCyrillic={studyLanguage === "en"}
+                  onInvalidInput={() => setKeyboardLayoutError(true)} />
               </div>
-            )}
-            <p className="study-card-answer-prompt">
-              {t("card.writeWord")} <strong>{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:
-            </p>
+              {keyboardLayoutError && (
+                <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
+              )}
+              {showCorrectAnswer && (
+                <div className="word-answer-comparison" role="status" aria-live="polite">
+                  <div className="word-answer-comparison-row is-wrong">
+                    <span>{t("card.yourAnswer")}</span>
+                    <strong>{lastWrongAnswer || voiceRecognizedText || "—"}</strong>
+                  </div>
+                  <div className="word-answer-comparison-row is-correct">
+                    <span>{t("card.correct")}</span>
+                    <strong>{sentence.word}</strong>
+                  </div>
+                </div>
+              )}
+              <p className="study-card-answer-prompt">
+                {t("card.writeWord")} <strong>{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:
+              </p>
+            </div>
           </div>
         )}
         {checked ? (
