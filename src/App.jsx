@@ -1057,7 +1057,7 @@ function StudyPage({
         <div className="english-section study-card-answer-entry">
           <div className="answer-area">
             <div className="study-card-answer-row">
-              {["en", "is", "de", "fr"].includes(studyLanguage) && (
+              {!checked && ["en", "is", "de", "fr"].includes(studyLanguage) && (
                 <button
                   className={`button button-secondary word-microphone-button word-microphone-icon-button${voiceListening ? " is-listening" : ""}${voicePreparing ? " is-preparing" : ""}${voiceStatus === "transcribing" ? " is-transcribing" : ""}`}
                   type="button"
