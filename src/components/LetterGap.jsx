@@ -246,7 +246,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
               borderRadius: 0,
               backgroundColor: isMistake
                 ? "#fee2e2"
-                : isOpened ? "#e7f6eb" : value[index] ? "#f1f7ee" : "#f0f3ff",
+                : isOpened ? "#d9eddd" : value[index] ? "#f1f7ee" : "#f0f3ff",
               color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#638b66" : "#172033",
               fontWeight: isMistake || isOpened || value[index] ? 800 : 500,
               outlineOffset: "1px",
