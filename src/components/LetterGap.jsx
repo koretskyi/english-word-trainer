@@ -26,6 +26,10 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
   const [shakingIndex, setShakingIndex] = useState(-1);
   const shakeTimerRef = useRef(null);
 
+  useEffect(() => () => {
+    if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+  }, []);
+
   // Открытые буквы показываются как подсказки,
   // но пользователь должен ввести каждую букву самостоятельно.
   function focusAt(index) {
