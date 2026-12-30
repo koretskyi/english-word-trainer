@@ -8148,3 +8148,34 @@ button:disabled {
   background: rgba(104, 174, 111, .92);
   box-shadow: 0 0 7px rgba(104, 174, 111, .2);
 }
+
+
+/* Wrapped long words use a natural compact Words card so controls stay directly
+   below the answer field. Audition and other study modes are not affected. */
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  gap: 8px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-image-slot:not(.is-feedback) {
+  flex: 0 0 145px;
+  height: 145px;
+  min-height: 145px;
+}
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-image-slot:not(.is-feedback) .word-image-card,
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-image-slot:not(.is-feedback) .word-image-placeholder {
+  height: 132px;
+  min-height: 132px;
+  max-height: 132px;
+  flex-basis: 132px;
+}
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-instruction {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-footer {
+  margin-top: 4px;
+}
