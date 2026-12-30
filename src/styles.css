@@ -8961,9 +8961,12 @@ button:disabled {
 /* Words card: place the voice retry control between the correct and submitted answers. */
 .study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: 10px;
+}
+.study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact.has-voice-retry {
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
 }
 .study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact > .answer-value-item {
   flex: initial;
@@ -9038,8 +9041,10 @@ button:disabled {
 }
 @media (max-width: 520px) {
   .study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact {
-    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
     gap: 6px;
+  }
+  .study-card-shell:not(.audition-card-shell) .incorrect-word-pair.is-compact.has-voice-retry {
+    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
   }
   .study-card-shell:not(.audition-card-shell) .voice-retry-button-icon {
     width: 32px;
