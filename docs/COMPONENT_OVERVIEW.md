@@ -214,3 +214,18 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 - **Behavior / logic:** The hint is rendered only when `isReview` is true. It is absolutely positioned inside the study card, anchored to the card's lower-left inner edge (aligned after the SRS rail), so changes to the answer form after a correct answer do not move it. It is separate from the existing six-segment progress indicator and does not alter SRS stage, scheduling, or Audition.
 - **Dependencies and side effects:** Uses the existing StudyPage review state; no additional storage or scheduler side effects.
 - **Special cases / limitations:** The label is currently Russian, matching the requested wording.
+
+
+## Original Words-card review indicator
+
+**Purpose:** Show the review stage using the original six-segment progress indicator without the later-added lower review badge.
+
+**Inputs:** The current review state and `reviewStage` value supplied by `StudyPage`.
+
+**Return value:** When a word is under review, the existing progressbar at the top of the Words card displays up to six filled segments for the current stage.
+
+**Behavior / logic:** The top six-segment indicator remains unchanged. The separate lower `Слово на повторении` badge and its decorative mini-cubes are not rendered.
+
+**Dependencies and side effects:** Uses the existing SRS review state and CSS for `.study-card-review-progress`; no scheduler or persistence changes.
+
+**Special cases / limitations:** Applies to the Words card only; Audition is unchanged.
