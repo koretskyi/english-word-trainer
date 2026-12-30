@@ -232,9 +232,9 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 **Inputs:** `isReview`, `reviewStage`, `checked`, `correct`, the target `sentence.word`, and the interface-language translation function.
 
-**Return value:** Review cards show a localized review label above the six-segment progress indicator. After a correct answer, the result area shows the English target word beneath the positive feedback.
+**Return value:** Review cards show a localized review label above the six-segment progress indicator. After a correct answer, the result area shows the English target word directly beneath the positive feedback, without an additional “Correct:” / “Правильно:” prefix.
 
-**Behavior / logic:** The review label is rendered only when `isReview` is true. The English word is rendered only in the correct-answer result branch; it is not removed when the letter cubes are hidden after checking the answer. Incorrect-answer comparison remains unchanged.
+**Behavior / logic:** The review label is rendered only when `isReview` is true. The English word is rendered only in the correct-answer result branch; it is not removed when the letter cubes are hidden after checking the answer. The positive feedback already communicates correctness, so the target word is displayed without a redundant correctness label. Incorrect-answer comparison remains unchanged.
 
 **Dependencies and side effects:** Uses existing `StudyPage` state, `sentence.word`, and localized `card.reviewLabel` messages in `src/i18n/messages.js`. No changes to SRS scheduling, persistence, or Audition.
 
