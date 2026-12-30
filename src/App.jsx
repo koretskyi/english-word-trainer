@@ -1050,23 +1050,28 @@ function StudyPage({
             ))}
           </div>
         </div>}
+        <div className="study-card-static">
         <div className="study-card-image-slot">
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
         <div className="english-section study-card-answer-entry">
           <div className="answer-area">
-            {!checked && (
-              <div className="english-sentence study-card-answer-letters">
-                <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
-                  onChange={handleAnswerChange} disabled={false} autoFocus
-                  firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
-                  showMistakes={false} rejectCyrillic={studyLanguage === "en"}
-                  onInvalidInput={() => setKeyboardLayoutError(true)} />
-              </div>
-            )}
+            <div className="english-sentence study-card-answer-letters">
+              <WordGap key={`${sentence.id}-${targetWord}`} sentence={{ ...sentence, word: targetWord }} value={answer}
+                onChange={handleAnswerChange} disabled={checked} autoFocus
+                firstInputRef={firstAnswerInputRef} soundEnabled={audioEnabled}
+                showMistakes={false} rejectCyrillic={studyLanguage === "en"}
+                onInvalidInput={() => setKeyboardLayoutError(true)} />
+            </div>
             {!checked && keyboardLayoutError && (
               <p className="keyboard-layout-error" role="alert">{t("card.switchToEnglishKeyboard")}</p>
             )}
+            <p className="study-card-russian-word">{interfaceWord || ""}</p>
+            <p className="study-card-answer-prompt">{t("card.translateWord")}</p>
+          </div>
+        </div>
+        </div>
+        <div className="study-card-dynamic">
             {!checked && showCorrectAnswer && (
               <div className="word-answer-comparison" role="status" aria-live="polite">
                 <div className="word-answer-comparison-item is-wrong">
@@ -1083,10 +1088,6 @@ function StudyPage({
                 </div>
               </div>
             )}
-            <p className="study-card-russian-word">{interfaceWord || ""}</p>
-            <p className="study-card-answer-prompt">{t("card.translateWord")}</p>
-          </div>
-        </div>
         {checked ? (
           <>
             <div className={`answer-result-card ${resultState}`} role="status" aria-live="polite">
@@ -1157,6 +1158,7 @@ function StudyPage({
             </div>
           </div>
         )}
+        </div>
       </div>
       </div>
     </section>
