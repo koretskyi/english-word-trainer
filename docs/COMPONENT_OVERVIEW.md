@@ -168,10 +168,10 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Return value:** The vocabulary card content: Russian sentence, English sentence with the target word highlighted, image, letter-entry cubes, and a small red instruction below the cubes.
 
 **Behavior / logic:**
-- The Russian sentence is displayed first, followed by the English sentence.
-- The target word in the English sentence is highlighted as ordinary text; it is not replaced by letter-input cubes.
+- The Russian sentence is displayed first, followed by the English sentence; the target word is highlighted as ordinary text, not replaced by inputs.
 - The image is displayed below both sentences.
-- The existing `WordGap` input is displayed immediately below the image. The small red instruction naming the interface-language word and target study language is placed directly below the letter cubes.
+- Below the image, the existing `WordGap` remains inside the established `.english-section > .answer-area > .english-sentence` structure. Its callbacks, refs, keyboard validation, and answer state are unchanged.
+- The small red instruction naming the interface-language word and target study language is displayed directly below the letter cubes.
 - Correct/incorrect feedback, voice input, answer validation, automatic advancement, and SRS state continue to use the existing handlers and state.
 
 **Dependencies and side effects:** Uses `WordGap`, existing sentence formatting, language translations, and existing answer callbacks. No new persistence or scheduler behavior.
