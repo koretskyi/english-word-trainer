@@ -208,24 +208,20 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 ### Study-card review hint (StudyPage in src/App.jsx)
 
-- **Purpose:** Give a compact visual legend when the current vocabulary word is in SRS review.
-- **Inputs:** `isReview` and `reviewStage` props already supplied by the learning scheduler.
-- **Return value:** A small horizontal six-cube red-to-yellow legend and the label “Слово на повторении”, or no hint.
-- **Behavior / logic:** The hint is rendered only when `isReview` is true. It is absolutely positioned inside the study card, anchored to the card's lower-left inner edge (aligned after the SRS rail), so changes to the answer form after a correct answer do not move it. It is separate from the existing six-segment progress indicator and does not alter SRS stage, scheduling, or Audition.
-- **Dependencies and side effects:** Uses the existing StudyPage review state; no additional storage or scheduler side effects.
-- **Special cases / limitations:** The label is currently Russian, matching the requested wording.
-
+- **Status:** Removed from the Words card.
+- **Behavior:** The lower “Слово на повторении” label and decorative mini-cubes are not rendered. Review status is represented only by the original six-segment indicator at the top of the card.
+- **SRS impact:** None; the scheduler, review stage, and persistence are unchanged.
 
 ## Original Words-card review indicator
 
-**Purpose:** Show the review stage using the original six-segment progress indicator without the later-added lower review badge.
+**Purpose:** Show the current SRS review stage using the original horizontal six-segment indicator at the top of the Words card.
 
-**Inputs:** The current review state and `reviewStage` value supplied by `StudyPage`.
+**Inputs:** The current `isReview` state and `reviewStage` value supplied to `StudyPage`.
 
-**Return value:** When a word is under review, the existing progressbar at the top of the Words card displays up to six filled segments for the current stage.
+**Return value:** When a word is under review, a horizontal row of six segments is rendered at the top inner edge of the Words card; filled segments represent the current stage.
 
-**Behavior / logic:** The top six-segment indicator remains unchanged. The separate lower `Слово на повторении` badge and its decorative mini-cubes are not rendered.
+**Behavior / logic:** The indicator uses the original horizontal layout from the pre-vertical-rail design: a light bordered panel across the top of the card, with six short horizontal segments. The separate lower “Слово на повторении” badge and decorative mini-cubes are absent. The indicator is hidden for words that are not in REVIEW.
 
-**Dependencies and side effects:** Uses the existing SRS review state and CSS for `.study-card-review-progress`; no scheduler or persistence changes.
+**Dependencies and side effects:** Uses the existing `.study-card-review-progress` markup and CSS. No scheduler, persistence, answer-flow, or Audition changes.
 
-**Special cases / limitations:** Applies to the Words card only; Audition is unchanged.
+**Special cases / limitations:** Applies only to the Words card.
