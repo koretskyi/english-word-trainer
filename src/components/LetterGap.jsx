@@ -15,7 +15,7 @@ export function createWordGapOpenedPositions(word) {
   return positions.slice(0, count);
 }
 
-function WordGap({ sentence, value, onChange, disabled, containerRef, showMistakes = false, autoFocus = true, firstInputRef, lastInputRef, nextInputRef, previousWordValue, previousWordOnChange, previousWordLastInputRef, openedPositions, revealAll = false, soundEnabled = true }) {
+function WordGap({ sentence, value, onChange, disabled, containerRef, showMistakes = false, autoFocus = true, firstInputRef, lastInputRef, nextInputRef, previousWordValue, previousWordOnChange, previousWordLastInputRef, openedPositions, revealAll = false, soundEnabled = true, rejectCyrillic = false, onInvalidInput }) {
   const { t } = useLanguage();
   const letters = [...sentence.word];
   // Открываем одну случайную букву на каждые полные 3 буквы слова.
@@ -60,6 +60,11 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
 
   function handleChange(index, rawValue) {
     const character = [...rawValue].slice(-1)[0] || "";
+
+    if (character && rejectCyrillic && /[\u0400-\u04FF]/u.test(character)) {
+      onInvalidInput?.();
+      return;
+    }
 
     if (character && !/^\p{L}$/u.test(character)) {
       return;
