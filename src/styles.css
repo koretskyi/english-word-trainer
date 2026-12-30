@@ -8891,14 +8891,27 @@ button:disabled {
 }
 
 
-/* Words card: lift and slightly compact only the voice-answer button. */
-.study-card-shell:not(.audition-card-shell) .study-card-footer .word-answer-actions > .word-microphone-button {
-  position: relative;
-  top: -4px;
-  min-width: 140px;
-  min-height: 42px;
-  padding: 7px 6px;
-  font-size: .94em;
+/* Desktop Words card: keep the three actions in one row and the microphone circular. */
+@media (min-width: 521px) {
+  .study-card-shell:not(.audition-card-shell) .study-card-footer .word-answer-actions {
+    flex-wrap: nowrap;
+  }
+  .study-card-shell:not(.audition-card-shell) .study-card-footer .word-answer-actions > .button-dont-know,
+  .study-card-shell:not(.audition-card-shell) .study-card-footer .word-answer-actions > .button-primary {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .study-card-shell:not(.audition-card-shell) .study-card-footer .word-answer-actions > .word-microphone-button {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    position: static;
+  }
 }
 
 
@@ -9174,5 +9187,24 @@ button:disabled {
     height: 36px;
     min-width: 36px;
     min-height: 36px;
+  }
+}
+
+
+/* Desktop Words card: align the lower edge of each state to the same 20px baseline. */
+@media (min-width: 521px) {
+  .study-card-shell:not(.audition-card-shell) {
+    padding-bottom: 20px;
+  }
+  .study-card-shell:not(.audition-card-shell) > .study-card-dynamic {
+    margin-top: auto;
+  }
+  .study-card-shell:not(.audition-card-shell) .study-card-dynamic > .study-card-footer,
+  .study-card-shell:not(.audition-card-shell) .study-card-dynamic > .answer-result-card,
+  .study-card-shell:not(.audition-card-shell) .study-card-dynamic > .word-answer-comparison {
+    margin-bottom: 0;
+  }
+  .study-card-shell:not(.audition-card-shell) .study-card-dynamic > .word-answer-comparison {
+    margin-top: auto;
   }
 }
