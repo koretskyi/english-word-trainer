@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { playLetterEffect } from "../utils/letterEffects.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
+// Known English syllable boundaries used only for visual wrapping.
+// Unlisted words retain the existing character-by-character wrapping.
+const WORD_SYLLABLES = {
+  consequences: ["con", "se", "quen", "ces"],
+};
+
 export function createWordGapOpenedPositions(word) {
   const letters = [...word];
   const count = Math.floor(letters.length / 3);
@@ -15,9 +21,24 @@ export function createWordGapOpenedPositions(word) {
   return positions.slice(0, count);
 }
 
+function getVisualLetterGroups(word) {
+  const letters = [...word];
+  const syllables = WORD_SYLLABLES[String(word || "").toLocaleLowerCase()];
+  if (!syllables || syllables.join("") !== String(word || "").toLocaleLowerCase()) {
+    return letters.map((letter, index) => [{ letter, index }]);
+  }
+
+  let position = 0;
+  return syllables.map((syllable) => [...syllable].map((letter) => ({
+    letter: letters[position],
+    index: position++,
+  })));
+}
+
 function WordGap({ sentence, value, onChange, disabled, containerRef, showMistakes = false, autoFocus = true, firstInputRef, lastInputRef, nextInputRef, previousWordValue, previousWordOnChange, previousWordLastInputRef, openedPositions, revealAll = false, soundEnabled = true, rejectCyrillic = false, onInvalidInput }) {
   const { t } = useLanguage();
   const letters = [...sentence.word];
+  const visualLetterGroups = getVisualLetterGroups(sentence.word);
   // Открываем одну случайную букву на каждые полные 3 буквы слова.
   // Выбор фиксируется на время показа карточки и меняется при переходе к новой.
   const [localOpened] = useState(() => new Set(createWordGapOpenedPositions(sentence.word)));
@@ -219,69 +240,73 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
         verticalAlign: "baseline",
       }}
     >
-      {letters.map((letter, index) => {
-        const isOpened = revealAll || opened.has(index);
-        const isMistake = showMistakes && Boolean(value[index]) &&
-          value[index].toLowerCase() !== letter.toLowerCase();
+      {visualLetterGroups.map((group, groupIndex) => (
+        <span
+          key={`${sentence.id}-syllable-${groupIndex}`}
+          className="word-gap-syllable"
+          style={{ display: "inline-flex", alignItems: "baseline", gap: "8px", flex: "0 0 auto" }}
+        >
+          {group.map(({ letter, index }) => {
+            const isOpened = revealAll || opened.has(index);
+            const isMistake = showMistakes && Boolean(value[index]) &&
+              value[index].toLowerCase() !== letter.toLowerCase();
 
-        return (
-          <input
-            key={`${sentence.id}-${index}`}
-            ref={(element) => {
-              inputRefs.current[index] = element;
-              if (index === 0 && firstInputRef) {
-                firstInputRef.current = element;
-              }
-              if (index === letters.length - 1 && lastInputRef) {
-                lastInputRef.current = element;
-              }
-            }}
-            className={`word-gap word-gap-letter${value[index] ? " is-typed" : ""}${isMistake ? " word-gap-mistake" : ""}${shakingIndex === index ? " is-shaking" : ""}`}
-            type="text"
-            inputMode="text"
-            maxLength={1}
-            value={revealAll ? "" : (value[index] || "")}
-            placeholder={isOpened ? letter : "*"}
-            onChange={(event) =>
-              handleChange(index, event.target.value)
-            }
-            onKeyDown={(event) =>
-              handleKeyDown(index, event)
-            }
-            disabled={disabled}
-            autoFocus={autoFocus && index === 0}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            aria-label={t("card.letter").replace("{number}", String(index + 1))}
-            style={{
-              width: "calc(1.4em + 2px)",
-              minWidth: "calc(1.4em + 2px)",
-              maxWidth: "calc(1.4em + 2px)",
-              flex: "0 0 calc(1.4em + 2px)",
-              height: "calc(1.8em + 2px)",
-              margin: 0,
-              padding: "0 1px",
-              textAlign: "center",
-              font: "inherit",
-              fontSize: "calc(1.2em + 2px)",
-              lineHeight: 1.2,
-              border: "none",
-              borderBottom: `2px solid ${
-                isMistake ? "#dc2626" : isOpened ? "#15803d" : "#3157d5"
-              }`,
-              borderRadius: 0,
-              backgroundColor: isMistake
-                ? "#fee2e2"
-                : isOpened ? "#d9eddd" : value[index] ? "#f1f7ee" : "#f0f3ff",
-              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#79ad45" : "#172033",
-              fontWeight: isMistake || isOpened || value[index] ? 800 : 500,
-              outlineOffset: "1px",
-              opacity: 1,
-            }}
-          />
-        );
-      })}
+            return (
+              <input
+                key={`${sentence.id}-${index}`}
+                ref={(element) => {
+                  inputRefs.current[index] = element;
+                  if (index === 0 && firstInputRef) {
+                    firstInputRef.current = element;
+                  }
+                  if (index === letters.length - 1 && lastInputRef) {
+                    lastInputRef.current = element;
+                  }
+                }}
+                className={`word-gap word-gap-letter${value[index] ? " is-typed" : ""}${isMistake ? " word-gap-mistake" : ""}${shakingIndex === index ? " is-shaking" : ""}`}
+                type="text"
+                inputMode="text"
+                maxLength={1}
+                value={revealAll ? "" : (value[index] || "")}
+                placeholder={isOpened ? letter : "*"}
+                onChange={(event) => handleChange(index, event.target.value)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
+                disabled={disabled}
+                autoFocus={autoFocus && index === 0}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-label={t("card.letter").replace("{number}", String(index + 1))}
+                style={{
+                  width: "calc(1.4em + 2px)",
+                  minWidth: "calc(1.4em + 2px)",
+                  maxWidth: "calc(1.4em + 2px)",
+                  flex: "0 0 calc(1.4em + 2px)",
+                  height: "calc(1.8em + 2px)",
+                  margin: 0,
+                  padding: "0 1px",
+                  textAlign: "center",
+                  font: "inherit",
+                  fontSize: "calc(1.2em + 2px)",
+                  lineHeight: 1.2,
+                  border: "none",
+                  borderBottom: `2px solid ${
+                    isMistake ? "#dc2626" : isOpened ? "#15803d" : "#3157d5"
+                  }`,
+                  borderRadius: 0,
+                  backgroundColor: isMistake
+                    ? "#fee2e2"
+                    : isOpened ? "#d9eddd" : value[index] ? "#f1f7ee" : "#f0f3ff",
+                  color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#79ad45" : "#172033",
+                  fontWeight: isMistake || isOpened || value[index] ? 800 : 500,
+                  outlineOffset: "1px",
+                  opacity: 1,
+                }}
+              />
+            );
+          })}
+        </span>
+      ))}
     </span>
   );
 }
