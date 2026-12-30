@@ -149,4 +149,14 @@ This document maps the current React implementation by responsibility. It distin
 
 ## SRS progress identity and migration
 
-All vocabulary SRS state, active-card selection, level totals, mastered counts and review-queue entries are keyed by card ID. The same word on different levels therefore has independent progress. The six-segment indicator reads the selected card's own REVIEW stage; stage 1 fills the first segment. Audition has a separate progress mechanism and is not changed by this SRS migration.
+All vocabulary SRS state is keyed by normalized word, not card ID or level. Identical words across levels share one progress record and are included in the course only at their first occurrence in canonical course order. A word mastered on one level is therefore not presented again on another level. Review queue and statistics also count each vocabulary word once. The six-segment indicator reads the shared REVIEW stage; stage 1 fills the first segment. Audition has a separate progress mechanism and is not changed by this SRS migration.
+
+
+## Shared vocabulary SRS identity and migration
+
+- `getLearningKey(card)` in `src/utils/learningScheduler.js`: returns `word:<normalized-word>`. Card IDs and levels are excluded intentionally; identical vocabulary across levels has one shared progress record.
+- `migrateLearningProgress(progress, cards)`: migrates legacy plain-word keys and previous `card:<id>` keys into shared word keys. If duplicate card records exist, MASTERED takes precedence over REVIEW; among REVIEW records, the higher stage wins, then the earlier due position. This prevents mastered words from reappearing on another level.
+- `recordWordAnswer(previous, card, isCorrect, updateSchedule, date)`: updates the shared word record regardless of the level where the answer was entered.
+- `selectNextSentence(sentences, learningData, earlyRepeatSeen)`: deduplicates candidates by normalized vocabulary key before selecting due reviews, new words, or upcoming reviews.
+- The Words review queue indexes the first canonical course occurrence of each shared word key, so the same word appears only once in review statistics.
+- Wrapped long-word cards use a natural compact layout in `src/styles.css`; the image slot is reduced and the action footer follows the answer field instead of being pinned far below. Audition mode is excluded.
