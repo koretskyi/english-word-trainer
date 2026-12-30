@@ -248,11 +248,11 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 **Return value:** Two comparison groups are rendered: the submitted answer and the correct word.
 
-**Behavior / logic:** Each group keeps its existing incorrect/correct color treatment. The label and its word are displayed horizontally within each group, and the two groups sit side by side when space allows. Text is enlarged for easier reading; narrow screens may wrap naturally to avoid clipping.
+**Behavior / logic:** The comparison spans the full available card width. The incorrect and correct groups share one horizontal row, and each label stays on the same line as its answer. Font sizes and spacing scale down on narrow screens to keep both groups on one line. Existing red/green color treatment is preserved.
 
 **Dependencies and side effects:** Uses the existing `word-answer-comparison` markup in `StudyPage` and its styles in `src/styles.css`. No answer validation, SRS scheduling, persistence, or Audition behavior changes.
 
-**Special cases / limitations:** The submitted answer falls back to an em dash when no answer text is available. On very narrow cards, the groups may wrap to preserve readability.
+**Special cases / limitations:** The submitted answer falls back to an em dash when no answer text is available. On extremely narrow cards or with unusually long answers, text may become visually tight because the two groups are kept on one line.
 
 ## Review label and correct-answer word
 
