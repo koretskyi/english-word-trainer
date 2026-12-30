@@ -8380,3 +8380,45 @@ button:disabled {
   font-size: clamp(20px, 2.8vw, 28px);
   font-weight: 750;
 }
+
+
+/* Words card: keep each answer label and value on one line, with larger type. */
+.study-card-shell .word-answer-comparison {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+}
+.study-card-shell .word-answer-comparison-row {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 11px 14px;
+}
+.study-card-shell .word-answer-comparison-row > span {
+  flex: 0 0 auto;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.study-card-shell .word-answer-comparison-row > strong {
+  min-width: 0;
+  font-size: clamp(19px, 2.6vw, 24px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .study-card-shell .word-answer-comparison {
+    gap: 7px;
+  }
+  .study-card-shell .word-answer-comparison-row {
+    gap: 5px;
+    padding: 9px 10px;
+  }
+  .study-card-shell .word-answer-comparison-row > span {
+    font-size: 12px;
+  }
+  .study-card-shell .word-answer-comparison-row > strong {
+    font-size: 19px;
+  }
+}
