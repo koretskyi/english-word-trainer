@@ -8086,28 +8086,33 @@ button:disabled {
   }
 }
 
-/* Only reclaim a little vertical space when the answer word actually wraps. */
+/* Compact only Words cards whose answer-letter row wraps. */
 .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
-  min-height: 610px;
+  min-height: 580px;
 }
 .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
-  flex-basis: 186px;
-  height: 186px;
-  min-height: 186px;
+  flex-basis: 160px;
+  height: 160px;
+  min-height: 160px;
 }
 @media (max-width: 700px) {
   .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
-    min-height: 630px;
+    min-height: 570px;
   }
   .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
-    flex-basis: 164px;
-    height: 164px;
-    min-height: 164px;
+    flex-basis: 140px;
+    height: 140px;
+    min-height: 140px;
   }
 }
 @media (max-width: 420px) {
   .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
-    min-height: 650px;
+    min-height: 560px;
+  }
+  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
+    flex-basis: 130px;
+    height: 130px;
+    min-height: 130px;
   }
 }
 
