@@ -16,7 +16,7 @@ import { courseStorageKey } from "./utils/courseStorage.js";
 import { loadSentenceState, saveSentenceState, deleteSentenceState } from "./utils/sentenceState.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { startAutoVoiceCapture } from "./utils/autoVoice.js";
-import { normalizeWord, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
+import { normalizeWord, getLearningKey, migrateLearningProgress, selectNextSentence, recordWordAnswer } from "./utils/learningScheduler.js";
 import { getWordImageKey, getLegacyWordImageQueries, shouldAllowLegacyImageMigration } from "./utils/wordImage.js";
 
 
@@ -52,7 +52,7 @@ function getLocalDateKey() {
   return `${year}-${month}-${day}`;
 }
 
-function loadLearningData(language = "en") {
+function loadLearningData(language = "en", courseCards = []) {
   const emptyStats = {
     totalAnswers: 0,
     correctAnswers: 0,
@@ -62,7 +62,7 @@ function loadLearningData(language = "en") {
   try {
     const parsed = readCourseProgress(language);
     if (parsed && parsed.version === 1 && parsed.words) {
-      return {
+      const normalized = {
         version: 1,
         completedCount: Number(parsed.completedCount) || 0,
         words: parsed.words,
@@ -72,6 +72,7 @@ function loadLearningData(language = "en") {
           daily: parsed.stats?.daily || emptyStats.daily,
         },
       };
+      return migrateLearningProgress(normalized, courseCards);
     }
   } catch (error) {
     console.error("Ошибка загрузки прогресса:", error);
@@ -1849,7 +1850,7 @@ function AppContent({ studyLanguage }) {
   const [storageWarning, setStorageWarning] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("A1");
   const [statsLevel, setStatsLevel] = useState("A1");
-  const [learningData, setLearningData] = useState(() => loadLearningData(studyLanguage));
+  const [learningData, setLearningData] = useState(() => loadLearningData(studyLanguage, sentences));
   const [earlyRepeatSeen, setEarlyRepeatSeen] = useState([]);
   const [activeWordKey, setActiveWordKey] = useState(null);
   const [cardSession, setCardSession] = useState(0);
@@ -1897,35 +1898,32 @@ function AppContent({ studyLanguage }) {
     [filteredSentences, learningData, earlyRepeatSeen]
   );
   const sentence = useMemo(() => activeWordKey
-    ? filteredSentences.find((item) => normalizeWord(item.word) === activeWordKey) || candidate
+    ? filteredSentences.find((item) => getLearningKey(item) === activeWordKey) || candidate
     : candidate, [filteredSentences, activeWordKey, candidate]);
 
   const levelWords = useMemo(
-    () => new Set(filteredSentences.map((item) => normalizeWord(item.word)).filter(Boolean)),
+    () => new Set(filteredSentences.map((item) => getLearningKey(item)).filter(Boolean)),
     [filteredSentences]
   );
   const totalWords = levelWords.size;
   const masteredCount = useMemo(
-    () => Array.from(levelWords).filter((word) => learningData.words[word]?.status === "MASTERED").length,
+    () => Array.from(levelWords).filter((key) => learningData.words[key]?.status === "MASTERED").length,
     [levelWords, learningData.words]
   );
-  const sentenceByWord = useMemo(() => {
+  const sentenceByLearningKey = useMemo(() => {
     const index = new Map();
     sentences.forEach((item) => {
       if (!item || typeof item !== "object") return;
-      const key = normalizeWord(item.word);
-      if (!key) return;
-      if (!index.has(key)) index.set(key, { word: item.word, levels: [] });
-      const entry = index.get(key);
-      if (!entry.levels.includes(item.level)) entry.levels.push(item.level);
+      const key = getLearningKey(item);
+      if (key) index.set(key, item);
     });
     return index;
   }, [sentences]);
   const levelProgress = useMemo(() => LEVELS.map((level) => {
     const words = new Set((sentencesByLevel[level] || [])
-      .map((item) => normalizeWord(item.word)).filter(Boolean));
-    const mastered = Array.from(words).filter((word) =>
-      learningData.words[word]?.status === "MASTERED"
+      .map((item) => getLearningKey(item)).filter(Boolean));
+    const mastered = Array.from(words).filter((key) =>
+      learningData.words[key]?.status === "MASTERED"
     ).length;
     return {
       level,
@@ -1935,17 +1933,20 @@ function AppContent({ studyLanguage }) {
     };
   }), [sentencesByLevel, learningData.words]);
   const reviewQueue = useMemo(() => Object.entries(learningData.words)
-    .filter(([key, state]) => state.status === "REVIEW" && sentenceByWord.has(key))
-    .map(([key, state]) => ({
-      key,
-      word: sentenceByWord.get(key)?.word || key,
-      level: sentenceByWord.get(key)?.levels?.join(", ") || "—",
-      stage: state.stage,
-      dueAt: state.dueAt,
-      order: state.order || 0,
-    }))
+    .filter(([key, state]) => state.status === "REVIEW" && sentenceByLearningKey.has(key))
+    .map(([key, state]) => {
+      const card = sentenceByLearningKey.get(key);
+      return {
+        key,
+        word: card?.word || key,
+        level: card?.level || "—",
+        stage: Math.max(1, Number(state.stage) || 1),
+        dueAt: Number(state.dueAt) || 0,
+        order: state.order || 0,
+      };
+    })
     .sort((a, b) => (a.dueAt - b.dueAt) || (a.order - b.order)),
-  [learningData.words, sentenceByWord]);
+  [learningData.words, sentenceByLearningKey]);
   const readyReviewCount = useMemo(
     () => reviewQueue.filter((item) => item.dueAt <= learningData.completedCount).length,
     [reviewQueue, learningData.completedCount]
@@ -2016,17 +2017,17 @@ function AppContent({ studyLanguage }) {
     }
   }, [learningData, studyLanguage, t]);
 
-  function completeWord(word, isCorrect, isEarlyRepeat = false) {
-    const key = normalizeWord(word);
+  function completeWord(card, isCorrect, isEarlyRepeat = false) {
+    const key = getLearningKey(card);
     setActiveWordKey(key);
     if (isEarlyRepeat) {
       setEarlyRepeatSeen((current) => current.includes(key) ? current : [...current, key]);
     }
-    setLearningData((previous) => recordWordAnswer(previous, word, isCorrect, !isEarlyRepeat));
+    setLearningData((previous) => recordWordAnswer(previous, card, isCorrect, !isEarlyRepeat));
   }
 
-  function markWordKnown(word) {
-    const key = normalizeWord(word);
+  function markWordKnown(card) {
+    const key = getLearningKey(card);
     setActiveWordKey(key);
     setLearningData((previous) => {
       const old = previous.words[key];
@@ -2207,10 +2208,10 @@ function AppContent({ studyLanguage }) {
             levels={levels}
             levelWordCount={totalWords}
             onComplete={completeWord}
-            onKnow={() => markWordKnown(sentence?.word)}
-            isReview={Boolean(sentence && learningData.words[normalizeWord(sentence.word)]?.status === "REVIEW")}
-            isEarlyRepeat={Boolean(sentence && learningData.words[normalizeWord(sentence.word)]?.status === "REVIEW" && Number(learningData.words[normalizeWord(sentence.word)]?.dueAt) > learningData.completedCount)}
-            reviewStage={learningData.words[normalizeWord(sentence?.word)]?.stage || 1}
+            onKnow={() => markWordKnown(sentence)}
+            isReview={Boolean(sentence && learningData.words[getLearningKey(sentence)]?.status === "REVIEW")}
+            isEarlyRepeat={Boolean(sentence && learningData.words[getLearningKey(sentence)]?.status === "REVIEW" && Number(learningData.words[getLearningKey(sentence)]?.dueAt) > learningData.completedCount)}
+            reviewStage={Math.max(1, Number(learningData.words[getLearningKey(sentence)]?.stage) || 1)}
             cardSession={cardSession}
             onAdvance={advanceCard}
             masteredCount={masteredCount}
