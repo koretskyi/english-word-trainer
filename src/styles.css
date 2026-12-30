@@ -8019,3 +8019,135 @@ button:disabled {
   font-weight: 600;
   line-height: 1.4;
 }
+
+
+/* Words: keep typed letters a calm, fresh lettuce green. */
+.study-card-shell .word-gap-letter.is-typed {
+  color: #79ad45 !important;
+  -webkit-text-fill-color: #79ad45 !important;
+}
+
+/* The six SRS markers form a transparent, full-height rail at the card edge. */
+.study-card-shell {
+  padding-left: 48px;
+}
+.study-card-shell > .study-card-review-progress {
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  width: 28px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.study-card-shell .study-card-review-progress-track {
+  order: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 3px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+}
+.study-card-shell .study-card-review-progress-track span {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  border: 1px solid rgba(116, 151, 91, .25);
+  border-radius: 99px;
+  background: rgba(116, 151, 91, .08);
+}
+.study-card-shell .study-card-review-progress-track span.is-filled {
+  border-color: rgba(139, 190, 91, .5);
+  background: rgba(139, 190, 91, .58);
+}
+.study-card-shell .study-card-review-progress-heading {
+  order: 2;
+  display: block;
+  flex: 0 0 auto;
+  margin-top: 7px;
+  text-align: center;
+}
+.study-card-shell .study-card-review-progress-heading span {
+  writing-mode: horizontal-tb;
+  transform: none;
+  color: #66804f;
+  font-size: 9px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.study-card-shell .study-card-review-progress-heading strong {
+  display: none;
+}
+.study-card-shell > .study-card-review-progress:has(.study-card-review-reset) {
+  top: 10px;
+  bottom: 10px;
+  left: 9px;
+  width: 28px;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.study-card-shell .study-card-review-reset {
+  writing-mode: horizontal-tb;
+  transform: none;
+  margin-top: auto;
+  color: #66804f;
+  font-size: 9px;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .study-card-shell {
+    padding-left: 42px;
+  }
+  .study-card-shell > .study-card-review-progress,
+  .study-card-shell > .study-card-review-progress:has(.study-card-review-reset) {
+    left: 7px;
+    width: 25px;
+  }
+}
+
+/* Only reclaim a little vertical space when the answer word actually wraps. */
+.study-card-shell:has(.word-gap-container.is-wrapped) {
+  min-height: 610px;
+}
+.study-card-shell:has(.word-gap-container.is-wrapped) .study-card-image-slot {
+  flex-basis: 186px;
+  height: 186px;
+  min-height: 186px;
+}
+@media (max-width: 700px) {
+  .study-card-shell:has(.word-gap-container.is-wrapped) {
+    min-height: 630px;
+  }
+  .study-card-shell:has(.word-gap-container.is-wrapped) .study-card-image-slot {
+    flex-basis: 164px;
+    height: 164px;
+    min-height: 164px;
+  }
+}
+@media (max-width: 420px) {
+  .study-card-shell:has(.word-gap-container.is-wrapped) {
+    min-height: 650px;
+  }
+}
