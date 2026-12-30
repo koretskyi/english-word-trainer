@@ -8163,8 +8163,12 @@ button:disabled {
   align-items: center;
   justify-content: flex-start;
   gap: 7px;
+  position: absolute;
+  z-index: 2;
+  left: 76px;
+  bottom: 12px;
   width: fit-content;
-  margin: 8px 0 0;
+  margin: 0;
   color: #77816e;
   font-size: 10px;
   font-weight: 600;
