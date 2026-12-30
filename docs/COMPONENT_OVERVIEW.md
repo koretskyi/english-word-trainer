@@ -220,8 +220,22 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 
 **Return value:** When a word is under review, a horizontal row of six segments is rendered at the top inner edge of the Words card; filled segments represent the current stage.
 
-**Behavior / logic:** The indicator uses the original horizontal layout from the pre-vertical-rail design: a light bordered panel across the top of the card, with six short horizontal segments. The separate lower “Слово на повторении” badge and decorative mini-cubes are absent. The indicator is hidden for words that are not in REVIEW.
+**Behavior / logic:** The indicator uses the original horizontal layout from the pre-vertical-rail design: a light bordered panel across the top of the card, with a localized “Review” label and six short horizontal segments. The indicator is hidden for words that are not in REVIEW.
 
 **Dependencies and side effects:** Uses the existing `.study-card-review-progress` markup and CSS. No scheduler, persistence, answer-flow, or Audition changes.
 
 **Special cases / limitations:** Applies only to the Words card.
+
+## Review label and correct-answer word
+
+**Purpose:** Make it immediately clear that a Words card is in SRS review and preserve the English target word after a correct answer.
+
+**Inputs:** `isReview`, `reviewStage`, `checked`, `correct`, the target `sentence.word`, and the interface-language translation function.
+
+**Return value:** Review cards show a localized review label above the six-segment progress indicator. After a correct answer, the result area shows the English target word beneath the positive feedback.
+
+**Behavior / logic:** The review label is rendered only when `isReview` is true. The English word is rendered only in the correct-answer result branch; it is not removed when the letter cubes are hidden after checking the answer. Incorrect-answer comparison remains unchanged.
+
+**Dependencies and side effects:** Uses existing `StudyPage` state, `sentence.word`, and localized `card.reviewLabel` messages in `src/i18n/messages.js`. No changes to SRS scheduling, persistence, or Audition.
+
+**Special cases / limitations:** The label is localized for Russian, Ukrainian, English, Icelandic, German, and French. The English answer display applies to the Words card's correct-answer state.
