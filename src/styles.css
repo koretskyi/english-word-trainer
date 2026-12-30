@@ -8155,3 +8155,30 @@ button:disabled {
 .study-card-shell.is-long-word:not(.audition-card-shell) > .study-card-footer {
   margin-top: 6px;
 }
+
+
+/* Local-image provenance and compact review hint on the vocabulary card. */
+.study-card-shell .study-card-review-hint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: fit-content;
+  margin: 8px 0 0;
+  color: #77816e;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.study-card-shell .study-card-review-hint-cubes {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+.study-card-shell .study-card-review-hint-cubes span {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+}
