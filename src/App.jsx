@@ -507,7 +507,7 @@ const WordImage = ({ sentence, onReady, t }) => {
   }
 
   return (
-    <figure className={`word-image-card${imageLoaded ? " is-loaded" : ""}`}>
+    <figure className={`word-image-card ${String(image.provider || image.origin || "").toLowerCase() === "local" ? "is-local-source" : "is-pixabay-source"}${imageLoaded ? " is-loaded" : ""}`}>
       <img src={image.src} alt={t ? t("card.imageAlt").replace("{word}", word) : word} loading="eager" decoding="async"
         onLoad={() => { setImageLoaded(true); onReady?.(); }}
         onError={() => { setImage(null); setStatus("error"); onReady?.(); }} />
@@ -672,7 +672,7 @@ function StudyPage({
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [sentence?.id, selectedLevel, cardSession, checked]);
+  }, [sentence?.id, selectedLevel, cardSession, checked, showCorrectAnswer]);
 
   function beginVoiceCountdown(timerRef, onComplete) {
     if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -1098,6 +1098,11 @@ function StudyPage({
         <div className="study-card-image-slot">
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
+        {!checked && (
+          <p className="study-instruction study-instruction-prompt">
+            {t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:
+          </p>
+        )}
         <div className={`study-card-english${checked ? " is-result" : ""}`}>
           {hasCardTranslation ? (
             <p className="russian-sentence">{renderRussianSentence(interfaceSentence, interfaceWord)}</p>
@@ -1119,7 +1124,6 @@ function StudyPage({
                     showMistakes={false} />
                   <span>{parts.slice(1).join("{word}")}</span>
                 </div>
-                <p className="study-instruction">{t("card.writeWord")} <strong className="target-translation">{interfaceWord || "—"}</strong> {t("card.inStudyLanguage").replace("{language}", studyLanguageName)}:</p>
                 {showCorrectAnswer && (
                   <div className="word-answer-comparison" role="status" aria-live="polite">
                     <div className="word-answer-comparison-row is-wrong">
