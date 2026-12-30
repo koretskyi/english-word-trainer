@@ -8027,12 +8027,12 @@ button:disabled {
   -webkit-text-fill-color: #79ad45 !important;
 }
 
-/* Word-entry progress: six segments fill upward as correct letters are entered. */
+/* SRS progress: six wide vertical blocks on the left edge of the study card. */
 .study-card-shell:not(.audition-card-shell) {
   position: relative;
   padding-left: 62px;
 }
-.study-card-shell:not(.audition-card-shell) > .study-card-word-progress {
+.study-card-shell:not(.audition-card-shell) > .study-card-review-progress {
   position: absolute;
   top: 10px;
   bottom: 10px;
@@ -8042,24 +8042,32 @@ button:disabled {
   width: 28px;
   margin: 0;
   padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
-.study-card-word-progress-track {
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column-reverse;
   gap: 3px;
   width: 100%;
   min-height: 0;
+  margin: 0;
 }
-.study-card-word-progress-track span {
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span {
+  display: block;
   flex: 1 1 0;
+  width: 100%;
   min-height: 0;
+  height: auto;
   border: 1px solid rgba(128, 190, 88, .24);
   border-radius: 4px;
   background: rgba(128, 190, 88, .08);
+  box-shadow: none;
   transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.study-card-word-progress-track span.is-filled {
+.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled {
   border-color: rgba(128, 190, 88, .9);
   background: rgba(128, 190, 88, .88);
   box-shadow: 0 0 7px rgba(128, 190, 88, .2);
@@ -8068,7 +8076,7 @@ button:disabled {
   .study-card-shell:not(.audition-card-shell) {
     padding-left: 54px;
   }
-  .study-card-shell:not(.audition-card-shell) > .study-card-word-progress {
+  .study-card-shell:not(.audition-card-shell) > .study-card-review-progress {
     left: 7px;
     width: 26px;
   }
