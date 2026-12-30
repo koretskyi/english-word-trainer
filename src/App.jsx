@@ -1087,29 +1087,26 @@ function StudyPage({
         {levelSelector}
         {statsPanel}
       <div ref={studyCardShellRef} className={`study-card-shell${checked ? " is-answered" : ""}${checked && (correct || markedKnown) ? " is-success" : ""}`}>
-        {(isReview || checked) && (
-          <div className="study-card-review-progress"
-            role="progressbar"
-            aria-label={t("review.wordProgress").replace("{stage}", String(Math.min(6, Math.max(1, reviewStage))))}
-            aria-valuemin={1} aria-valuemax={6}
-            aria-valuenow={Math.min(6, Math.max(1, reviewStage))}>
-<>
-              <div className="study-card-review-progress-heading">
-                <span>{t("card.reviewProgress")}</span>
-                <strong>{Math.min(6, Math.max(1, reviewStage))}/6</strong>
-              </div>
-              <div className="study-card-review-progress-track">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <span
-                    key={index}
-                    className={! (checked && !correct && !markedKnown && wasReviewAtStart) &&
-                      index < Math.min(6, Math.max(1, reviewStage)) ? "is-filled" : ""}
-                  />
-                ))}
-              </div>
-            </>
+        <div
+          className="study-card-word-progress"
+          role="progressbar"
+          aria-label="Прогресс ввода слова"
+          aria-valuemin={0}
+          aria-valuemax={targetLetters.length}
+          aria-valuenow={answer.reduce((count, letter, index) =>
+            count + (letter && letter.toLowerCase() === targetLetters[index]?.toLowerCase() ? 1 : 0), 0)}
+        >
+          <div className="study-card-word-progress-track">
+            {Array.from({ length: 6 }, (_, index) => {
+              const correctLetters = answer.reduce((count, letter, position) =>
+                count + (letter && letter.toLowerCase() === targetLetters[position]?.toLowerCase() ? 1 : 0), 0);
+              const filledSegments = targetLetters.length
+                ? Math.ceil((correctLetters / targetLetters.length) * 6)
+                : 0;
+              return <span key={index} className={index < filledSegments ? "is-filled" : ""} />;
+            })}
           </div>
-        )}
+        </div>
         <div className="study-card-image-slot">
           <WordImage key={sentence.id} sentence={sentence} onReady={markVoiceImageReady} t={t} />
         </div>
