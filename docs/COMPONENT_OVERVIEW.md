@@ -369,3 +369,18 @@ All vocabulary progress is keyed by normalized word rather than card ID. A vocab
 **Dependencies and side effects:** CSS-only rules in `src/styles.css`; no image fetching, answer handling, SRS, persistence, or backend behavior changes.
 
 **Special cases / limitations:** The image remains responsive on small screens using the original 226/214/200 px dimensions.
+
+
+## Spacing between the Words-card image and answer letters
+
+**Purpose:** Keep the target-word letter cubes visually separated from the vocabulary image.
+
+**Inputs:** The Words card's static answer-letter row in `StudyPage`.
+
+**Return value:** The answer-letter row starts 12 px below the image slot.
+
+**Behavior / logic:** Adds a 12 px top margin to `.study-card-answer-letters` within the Words card's static section. The image dimensions and the positions of the translation and instruction are otherwise unchanged.
+
+**Dependencies and side effects:** CSS-only styling in `src/styles.css`. The selector excludes Audition cards; no answer handling, SRS, persistence, or image loading behavior changes.
+
+**Special cases / limitations:** The spacing applies on desktop and mobile.
