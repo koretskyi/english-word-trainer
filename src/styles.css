@@ -8027,120 +8027,50 @@ button:disabled {
   -webkit-text-fill-color: #79ad45 !important;
 }
 
-/* Six colored SRS segments form one thick vertical progress line. */
+/* Word-entry progress: six segments fill upward as correct letters are entered. */
 .study-card-shell:not(.audition-card-shell) {
+  position: relative;
   padding-left: 62px;
 }
-.study-card-shell:not(.audition-card-shell) > .study-card-review-progress {
+.study-card-shell:not(.audition-card-shell) > .study-card-word-progress {
+  position: absolute;
   top: 10px;
   bottom: 10px;
   left: 9px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0;
-  width: 42px;
-  height: auto;
+  align-items: stretch;
+  width: 14px;
   margin: 0;
   padding: 0;
-  transform: none;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
 }
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track {
-  order: 1;
+.study-card-word-progress-track {
   display: flex;
   flex: 1 1 auto;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 2px;
-  width: 14px;
-  min-height: 0;
-  margin: 0;
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span {
-  flex: 1 1 0;
+  flex-direction: column-reverse;
+  gap: 3px;
   width: 100%;
-  min-width: 0;
   min-height: 0;
-  height: auto;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: rgba(150, 150, 150, .18);
 }
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span:nth-child(-n+2) {
-  border-color: rgba(104, 169, 83, .35);
-  background: rgba(104, 169, 83, .42);
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span:nth-child(n+3):nth-child(-n+4) {
-  border-color: rgba(220, 174, 64, .35);
-  background: rgba(220, 174, 64, .42);
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span:nth-child(n+5) {
-  border-color: rgba(205, 91, 83, .35);
-  background: rgba(205, 91, 83, .42);
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-track span.is-filled {
-  filter: saturate(1.12);
-  opacity: 1;
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-heading {
-  order: 2;
-  display: block;
-  flex: 0 0 auto;
-  width: 1ch;
-  margin-top: 7px;
-  text-align: center;
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-heading span {
-  display: block;
-  width: 1ch;
-  overflow-wrap: anywhere;
-  word-break: break-all;
-  writing-mode: horizontal-tb;
-  transform: none;
-  color: #66804f;
-  font-size: 8px;
-  line-height: 1.25;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: normal;
-}
-.study-card-shell:not(.audition-card-shell) .study-card-review-progress-heading strong {
-  display: none;
-}
-.study-card-shell:not(.audition-card-shell) > .study-card-review-progress:has(.study-card-review-reset) {
-  top: 10px;
-  bottom: 10px;
-  left: 9px;
-  width: 42px;
-  height: auto;
+.study-card-word-progress-track span {
+  flex: 1 1 0;
   min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid rgba(128, 190, 88, .24);
+  border-radius: 4px;
+  background: rgba(128, 190, 88, .08);
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-.study-card-shell:not(.audition-card-shell) .study-card-review-reset {
-  writing-mode: horizontal-tb;
-  transform: none;
-  margin-top: auto;
-  color: #66804f;
-  font-size: 9px;
-  text-align: center;
+.study-card-word-progress-track span.is-filled {
+  border-color: rgba(128, 190, 88, .9);
+  background: rgba(128, 190, 88, .88);
+  box-shadow: 0 0 7px rgba(128, 190, 88, .2);
 }
 @media (max-width: 600px) {
   .study-card-shell:not(.audition-card-shell) {
     padding-left: 54px;
   }
-  .study-card-shell:not(.audition-card-shell) > .study-card-review-progress,
-  .study-card-shell:not(.audition-card-shell) > .study-card-review-progress:has(.study-card-review-reset) {
+  .study-card-shell:not(.audition-card-shell) > .study-card-word-progress {
     left: 7px;
-    width: 38px;
+    width: 13px;
   }
 }
 
