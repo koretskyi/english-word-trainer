@@ -23,6 +23,8 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
   const [localOpened] = useState(() => new Set(createWordGapOpenedPositions(sentence.word)));
   const opened = openedPositions ? new Set(openedPositions) : localOpened;
   const inputRefs = useRef([]);
+  const [shakingIndex, setShakingIndex] = useState(-1);
+  const shakeTimerRef = useRef(null);
 
   // Открытые буквы показываются как подсказки,
   // но пользователь должен ввести каждую букву самостоятельно.
@@ -75,6 +77,11 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
     // В открытой ячейке принимается только показанная буква.
     if (character && opened.has(index) &&
       character.toLocaleLowerCase() !== letters[index].toLocaleLowerCase()) {
+      playLetterEffect(soundEnabled, true);
+      setShakingIndex(-1);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+      window.setTimeout(() => setShakingIndex(index), 0);
+      shakeTimerRef.current = window.setTimeout(() => setShakingIndex(-1), 420);
       focusAt(index);
       return;
     }
@@ -196,7 +203,7 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
                 lastInputRef.current = element;
               }
             }}
-            className={`word-gap word-gap-letter${value[index] ? " is-typed" : ""}${isMistake ? " word-gap-mistake" : ""}`}
+            className={`word-gap word-gap-letter${value[index] ? " is-typed" : ""}${isMistake ? " word-gap-mistake" : ""}${shakingIndex === index ? " is-shaking" : ""}`}
             type="text"
             inputMode="text"
             maxLength={1}
@@ -234,8 +241,8 @@ function WordGap({ sentence, value, onChange, disabled, containerRef, showMistak
               backgroundColor: isMistake
                 ? "#fee2e2"
                 : isOpened ? "#e7f6eb" : "#f0f3ff",
-              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : "#172033",
-              fontWeight: isMistake || isOpened ? 700 : 400,
+              color: isMistake ? "#dc2626" : isOpened ? "#15803d" : value[index] ? "#4f46a5" : "#172033",
+              fontWeight: isMistake || isOpened || value[index] ? 800 : 500,
               outlineOffset: "1px",
               opacity: 1,
             }}
