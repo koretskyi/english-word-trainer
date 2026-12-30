@@ -673,18 +673,18 @@ function StudyPage({
     input.setSelectionRange?.(0, 0);
   }, [showCorrectAnswer, answerFocusRequest, sentence?.id, checked]);
 
-  // Keep the lower edge of the active card (including its action buttons or result)
-  // in view whenever a new card appears or the answer state changes.
+  // Keep the full card visible; after an incorrect answer, bring its bottom edge
+  // (including the answer feedback and controls) into view.
   useLayoutEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       studyCardShellRef.current?.scrollIntoView({
-        block: "center",
+        block: showCorrectAnswer || (checked && !correct && !markedKnown) ? "end" : "center",
         inline: "nearest",
         behavior: "smooth",
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [sentence?.id, selectedLevel, cardSession, checked, showCorrectAnswer]);
+  }, [sentence?.id, selectedLevel, cardSession, checked, showCorrectAnswer, correct, markedKnown]);
 
   function beginVoiceCountdown(timerRef, onComplete) {
     if (timerRef.current) window.clearTimeout(timerRef.current);
