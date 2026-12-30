@@ -8087,29 +8087,29 @@ button:disabled {
 }
 
 /* Compact only Words cards whose answer-letter row wraps. */
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
+.study-card-shell.is-long-word:not(.audition-card-shell) {
   min-height: 580px;
 }
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
+.study-card-shell.is-long-word:not(.audition-card-shell) .study-card-image-slot {
   flex-basis: 160px;
   height: 160px;
   min-height: 160px;
 }
 @media (max-width: 700px) {
-  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
+  .study-card-shell.is-long-word:not(.audition-card-shell) {
     min-height: 570px;
   }
-  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
+  .study-card-shell.is-long-word:not(.audition-card-shell) .study-card-image-slot {
     flex-basis: 140px;
     height: 140px;
     min-height: 140px;
   }
 }
 @media (max-width: 420px) {
-  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
+  .study-card-shell.is-long-word:not(.audition-card-shell) {
     min-height: 560px;
   }
-  .study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-card-image-slot {
+  .study-card-shell.is-long-word:not(.audition-card-shell) .study-card-image-slot {
     flex-basis: 130px;
     height: 130px;
     min-height: 130px;
@@ -8152,7 +8152,7 @@ button:disabled {
 
 /* Wrapped long words use a natural compact Words card so controls stay directly
    below the answer field. Audition and other study modes are not affected. */
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) {
+.study-card-shell.is-long-word:not(.audition-card-shell) {
   height: auto;
   min-height: 0;
   max-height: none;
@@ -8160,22 +8160,22 @@ button:disabled {
   padding-top: 12px;
   padding-bottom: 12px;
 }
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-image-slot:not(.is-feedback) {
+.study-card-shell.is-long-word:not(.audition-card-shell) > .study-card-image-slot:not(.is-feedback) {
   flex: 0 0 145px;
   height: 145px;
   min-height: 145px;
 }
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-image-slot:not(.is-feedback) .word-image-card,
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-image-slot:not(.is-feedback) .word-image-placeholder {
+.study-card-shell.is-long-word:not(.audition-card-shell) > .study-card-image-slot:not(.is-feedback) .word-image-card,
+.study-card-shell.is-long-word:not(.audition-card-shell) > .study-card-image-slot:not(.is-feedback) .word-image-placeholder {
   height: 132px;
   min-height: 132px;
   max-height: 132px;
   flex-basis: 132px;
 }
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) .study-instruction {
+.study-card-shell.is-long-word:not(.audition-card-shell) .study-instruction {
   margin-top: 2px;
   margin-bottom: 2px;
 }
-.study-card-shell:not(.audition-card-shell):has(.word-gap-container.is-wrapped) > .study-card-footer {
+.study-card-shell.is-long-word:not(.audition-card-shell) > .study-card-footer {
   margin-top: 4px;
 }
