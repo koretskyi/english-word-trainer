@@ -1092,7 +1092,7 @@ function StudyPage({
             className="study-card-review-progress"
             role="progressbar"
             aria-label={t("review.wordProgress").replace("{stage}", String(Math.min(6, Math.max(1, reviewStage))))}
-            aria-valuemin={1}
+            aria-valuemin={0}
             aria-valuemax={6}
             aria-valuenow={checked && !correct && !markedKnown && wasReviewAtStart
               ? 0
